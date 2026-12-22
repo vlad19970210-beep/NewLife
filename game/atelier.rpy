@@ -217,8 +217,10 @@ init python:
             return build
         return shape
 
-    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None):
+    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None, wear=None):
         kind = kind or "skirt"
+        if wear is not None and visual18_can_render(wear, underwear_only=(kind == "base")):
+            return visual18_displayable(wear, hair=hair, hstyle=hstyle, eye=eye, lip=lip, build=build, shape=shape, skin=skin, underwear_only=(kind == "base"))
         hair = hair or hair_id
         hstyle = hstyle or hair_style
         eye = eye or eye_color
@@ -324,8 +326,8 @@ init python:
 
         return Composite((783, 1728), *args)
 
-    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None):
-        comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings)
+    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None, wear=None):
+        comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings, wear=wear)
         if face_zoom:
             cropped = Crop((186, 0, 412, 620), comp)
             return [(Transform(cropped, xysize=(w, h), fit="contain"), x, y)]
@@ -337,7 +339,7 @@ init python:
         return [(Transform(comp, xysize=(sw, sh)), sx, sy)]
 
     def render16(r, kind=None):
-        return hero_layers16(kind or look16(r), lingerie=underwear_render171(r), stockings=pick_stockings16(r))
+        return hero_layers16(kind or look16(r), lingerie=underwear_render171(r), stockings=pick_stockings16(r), wear=r)
 
     def studio16():
         r=wearing15()
