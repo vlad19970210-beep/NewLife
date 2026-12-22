@@ -54,18 +54,22 @@ init python:
         return (n+sum(rating(a) for a in linked)//len(linked))//2
 
     def hp_limit(): return 10*rating("vital")+5*rating("stren")
-    def stam_limit(): return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13
+    def stam_limit():
+        bonus = 20 if active9()==6 and archetype_tier(6)>=3 else 0
+        return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13 + bonus
     def will_limit(): return min(150,max(50,city_profiles[persona]["willpowermax"])+gl_will_bonus)
     def cafe_tips():
         t=sum(renpy.random.randint(1,125) for _ in range(4))+appearance()-100+rating("servng")
+        t=int(round(t * archetype_pay_mult("tips") * location_dresscode_check("cafe")["pay_mult"]))
         if t<100: return 110-renpy.random.randint(0,20)
-        if t>500: return 510-renpy.random.randint(0,20)
+        if t>750: return 760-renpy.random.randint(0,20)
         return t
     def appearance():
         makeup=5+rating("makupskl")//5 if madeup else 0
         if madeup and cosmetic9==6 and active9()==0: makeup+=inclinations[0]//25000
         if madeup and cosmetic9==7: makeup+=rating("makupskl")//10-5
-        return clamp(50+effect9("appearance")+makeup+outfit*2+(gl_skin+gl_hair+gl_teeth-225)//12+gl_tan//20-max(0,sweat-35)//5)
+        fbonus = check_full_set_bonus()["appearance_bonus"]
+        return clamp(50+effect9("appearance")+makeup+fbonus+outfit*2+(gl_skin+gl_hair+gl_teeth-225)//12+gl_tan//20-max(0,sweat-35)//5)
 
     def dimensions():
         h=int(traits[0][1][look[0]].split()[0])

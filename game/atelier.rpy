@@ -2,7 +2,7 @@ init python:
     def cloth16(j,w,h,cut=False):
         r=raw15[j]
         p="atelier/%d.png"%r[4]
-        if not renpy.loadable(p):
+        if len(r) < 6 or not renpy.loadable(p):
             return Fixed(Solid("#e6edf2"), xysize=(w, h))
         if cut:
             b=r[5]
@@ -21,41 +21,75 @@ init python:
         o.append(("atelier/%d.png"%raw15[c][4],0,0))
         return [(Transform(p,xysize=(316,580)),0,76) for p,x,y in o]
 
-    # Canonical realistic renders (1152x1728 RGBA, clean pulled-back hair base).
-    # Unified crop x0=184, width=783, height=1728.
+    # Canonical realistic renders (1152x1728 RGBA or 783x1728 precrop RGBA, clean pulled-back hair base).
     looks16 = {
-        "skirt":  ("art/new_outfits/pink_jacket_skirt.png",        "art/new_masks/mask_skirt.png",              184),
-        "jeans":  ("art/new_outfits/pink_jeans.png",               "art/new_masks/mask_jeans.png",              184),
-        "dress":  ("art/new_outfits/pink_dress.png",               "art/new_masks/mask_dress.png",              184),
-        "trench": ("art/new_outfits/fit_medium_trench.webp",       "art/new_masks/mask_fit_medium_trench.webp", 0),
-        "puffer": ("art/new_outfits/fit_medium_puffer.webp",       "art/new_masks/mask_fit_medium_puffer.webp", 0),
-        "hoodie": ("art/new_outfits/fit_medium_hoodie.webp",       "art/new_masks/mask_fit_medium_hoodie.webp", 0),
-        "floral": ("art/new_outfits/fit_medium_floral.webp",       "art/new_masks/mask_fit_medium_floral.webp", 0),
-        "plaid":  ("art/new_outfits/fit_medium_plaid.webp",        "art/new_masks/mask_fit_medium_plaid.webp",  0),
-        "base":   ("art/new_bodies/pink_base.png",                 "art/new_masks/mask_base.png",               184),
+        "skirt":         ("art/new_outfits/pink_jacket_skirt.png",              "art/new_masks/mask_skirt.png",                    184),
+        "jeans":         ("art/new_outfits/pink_jeans.png",                     "art/new_masks/mask_jeans.png",                    184),
+        "dress":         ("art/new_outfits/pink_dress.png",                     "art/new_masks/mask_dress.png",                    184),
+        "trench":        ("art/new_outfits/fit_medium_trench.webp",             "art/new_masks/mask_fit_medium_trench.webp",       0),
+        "puffer":        ("art/new_outfits/fit_medium_puffer.webp",             "art/new_masks/mask_fit_medium_puffer.webp",       0),
+        "hoodie":        ("art/new_outfits/fit_medium_hoodie.webp",             "art/new_masks/mask_fit_medium_hoodie.webp",       0),
+        "floral":        ("art/new_outfits/fit_medium_floral.webp",             "art/new_masks/mask_fit_medium_floral.webp",       0),
+        "plaid":         ("art/new_outfits/fit_medium_plaid.webp",              "art/new_masks/mask_fit_medium_plaid.webp",        0),
+        "club_mini":     ("art/new_outfits/fit_medium_club_mini.webp",          "art/new_masks/mask_fit_medium_club_mini.webp",    0),
+        "corset_mini":   ("art/new_outfits/fit_medium_corset_mini.webp",        "art/new_masks/mask_fit_medium_corset_mini.webp",  0),
+        "bimbo_glam":    ("art/new_outfits/fit_medium_bimbo_glam.webp",         "art/new_masks/mask_fit_medium_bimbo_glam.webp",   0),
+        "goth_lace":     ("art/new_outfits/fit_medium_goth_lace.webp",          "art/new_masks/mask_fit_medium_goth_lace.webp",    0),
+        "office_pencil": ("art/new_outfits/fit_medium_office_pencil.webp",      "art/new_masks/mask_fit_medium_office_pencil.webp",0),
+        "sport_crop":    ("art/new_outfits/fit_medium_sport_crop.webp",         "art/new_masks/mask_fit_medium_sport_crop.webp",   0),
+        "base":          ("art/new_bodies/pink_base.png",                       "art/new_masks/mask_base.png",                     184),
     }
 
-    # Dedicated body-adapted outfits (783x1728 RGBA .webp + skin masks) for all 10 shapes & 4 builds.
+    # Dedicated body-adapted outfits, lingerie, and stockings (783x1728 RGBA .webp + skin masks) for all 10 shapes & 4 builds.
     fitted_bodies16 = (
         "hourglass", "model", "pear", "inv_triangle", "rectangle",
         "soft_fem", "sport_v", "petite", "wide_hips", "lush",
-        "slim", "athletic", "curvy",
+        "slim", "medium", "athletic", "curvy",
     )
-    fitted_kinds16 = ("skirt", "jeans", "dress", "trench", "puffer", "hoodie", "floral", "plaid")
+    fitted_kinds16 = (
+        "skirt", "jeans", "dress", "trench", "puffer", "hoodie", "floral", "plaid",
+        "club_mini", "corset_mini", "bimbo_glam", "goth_lace", "office_pencil", "sport_crop",
+    )
+    fitted_lingerie_kinds16 = ("black_lace", "red_satin", "white_delicate", "strappy_provocative")
+    fitted_stocking_kinds16 = ("sheer_black", "fishnet", "lace_garters", "white_thigh")
+
     fitted_outfits16 = {}
+    fitted_lingerie16 = {}
+    fitted_stockings16 = {}
     for _bk in fitted_bodies16:
         for _ok in fitted_kinds16:
+            if _bk == "medium" and _ok in ("skirt", "jeans", "dress"):
+                continue
             fitted_outfits16[(_bk, _ok)] = (
                 "art/new_outfits/fit_%s_%s.webp" % (_bk, _ok),
                 "art/new_masks/mask_fit_%s_%s.webp" % (_bk, _ok),
             )
+        for _lk in fitted_lingerie_kinds16:
+            fitted_lingerie16[(_bk, _lk)] = (
+                "art/new_lingerie/ling_%s_%s.webp" % (_bk, _lk),
+                "art/new_masks/mask_ling_%s_%s.webp" % (_bk, _lk),
+            )
+        for _sk in fitted_stocking_kinds16:
+            fitted_stockings16[(_bk, _sk)] = "art/new_stockings/stock_%s_%s.webp" % (_bk, _sk)
 
     def pick_kind16(r):
         # Dresses (slot 3)
         if r[3] >= 0:
+            if r[3] == 146: return "club_mini"
+            if r[3] == 149: return "bimbo_glam"
+            if r[3] == 150: return "goth_lace"
             if r[3] in (4, 46, 49, 54, 55):
                 return "floral"
             return "dress"
+        # Provocative / archetype top & bottom combos
+        if r[1] in (147, 168) or r[2] == 148:
+            return "corset_mini"
+        if r[0] == 167 or r[2] == 151:
+            return "office_pencil"
+        if r[1] in (152, 169) or r[2] == 153:
+            return "sport_crop"
+        if r[1] == 166:
+            return "plaid"
         # Outerwear (slot 0)
         if r[0] >= 0:
             if r[0] in (1, 18, 20, 23, 24, 25):
@@ -86,6 +120,34 @@ init python:
                 return "plaid"
             return "jeans"
         return "base"
+
+    def pick_lingerie16(r):
+        if r[4] in (160,) or r[5] in (161,):
+            return "strappy_provocative"
+        if r[4] in (156,) or r[5] in (157,):
+            return "red_satin"
+        if r[4] in (158,) or r[5] in (159,):
+            return "white_delicate"
+        if r[4] in (154,) or r[5] in (155,):
+            return "black_lace"
+        return start_lingerie
+
+    def pick_stockings16(r):
+        if r[6] == 162: return "sheer_black"
+        if r[6] == 163: return "fishnet"
+        if r[6] == 164: return "lace_garters"
+        if r[6] == 165: return "white_thigh"
+        if r[6] >= 0:
+            nm = raw15[r[6]][0].lower()
+            if "сетк" in nm or "паутин" in nm: return "fishnet"
+            if "круж" in nm or "швом" in nm or "графит" in nm: return "sheer_black"
+            if "розов" in nm or "сердеч" in nm or "горох" in nm: return "white_thigh"
+            return "sheer_black"
+        if r[7] >= 0:
+            nm = raw15[r[7]][0].lower()
+            if "сетк" in nm: return "fishnet"
+            return "sheer_black"
+        return "none"
 
     def look16(r):
         return pick_kind16(r)
@@ -120,7 +182,12 @@ init python:
             m = m * BrightnessMatrix(br)
         return m
 
-    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None):
+    def _active_body_key16(build, shape):
+        if build != "medium" and shape == "hourglass":
+            return build
+        return shape
+
+    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None):
         kind = kind or "skirt"
         hair = hair or hair_id
         hstyle = hstyle or hair_style
@@ -129,15 +196,22 @@ init python:
         build = build or body_build
         shape = shape or body_shape
         skin = skin or skin_tone
+        lingerie = start_lingerie if lingerie is None else lingerie
+        stockings = start_stockings if stockings is None else stockings
 
         build_row = _lookup_row(creator_builds, build)
         shape_row = _lookup_row(creator_shapes, shape)
+        active_bk = _active_body_key16(build, shape)
         x0 = 184
         is_precrop = False
+
         if kind == "base":
-            # Use dedicated anatomical body-shape render (783x1728) when medium build or specific shape chosen,
-            # and dedicated body-build render (1152x1728) when slim/athletic/curvy with default hourglass shape!
-            if build != "medium" and shape == "hourglass":
+            if lingerie != "pink_basic" and (active_bk, lingerie) in fitted_lingerie16:
+                bpath, mpath = fitted_lingerie16[(active_bk, lingerie)]
+                is_precrop = True
+                bxzoom = 1.0 if (build == "medium" or shape == "hourglass") else (0.94 if build == "slim" else (1.01 if build == "athletic" else 1.08))
+                byzoom = 1.0
+            elif build != "medium" and shape == "hourglass":
                 bpath, mpath = build_row[3], build_row[4]
                 bxzoom, byzoom = 1.0, 1.0
             else:
@@ -173,6 +247,12 @@ init python:
         else:
             body_comp = base_crop
 
+        # Layer stockings overlay cleanly onto legs (masked by outfit's skin mask when clothed so boots/skirts/pants are never covered!)
+        if stockings and stockings != "none" and (active_bk, stockings) in fitted_stockings16:
+            stock_path = fitted_stockings16[(active_bk, stockings)]
+            stock_disp = stock_path if kind == "base" else AlphaMask(stock_path, mask_crop)
+            body_comp = Composite((783, 1728), (0, 0), body_comp, (0, 0), stock_disp)
+
         # Split at neck y=264 so proportional tweaks scale torso & legs while head/face stays 100% undistorted
         args = []
         if abs(bxzoom - 1.0) > 0.004 or abs(byzoom - 1.0) > 0.004:
@@ -204,8 +284,8 @@ init python:
 
         return Composite((783, 1728), *args)
 
-    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False):
-        comp = hero_displayable16(kind, hair=hair)
+    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None):
+        comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings)
         if face_zoom:
             cropped = Crop((186, 0, 412, 620), comp)
             return [(Transform(cropped, xysize=(w, h), fit="contain"), x, y)]
@@ -217,7 +297,7 @@ init python:
         return [(Transform(comp, xysize=(sw, sh)), sx, sy)]
 
     def render16(r, kind=None):
-        return hero_layers16(kind or look16(r))
+        return hero_layers16(kind or look16(r), lingerie=pick_lingerie16(r), stockings=pick_stockings16(r))
 
     def studio16():
         r=wearing15()
@@ -251,6 +331,8 @@ screen zoom16():
         text ("Глаза: " + eye_label16()) size 16 color "#efebe8"
         text ("Губы: " + lip_label16()) size 16 color "#efebe8"
         text ("Макияж: " + creator_makeups[start_makeup][0]) size 16 color "#efebe8"
+        text ("Бельё: " + lingerie_label16(pick_lingerie16(wearing15()))) size 16 color "#ffb5ce"
+        text ("Чулки: " + stockings_label16(pick_stockings16(wearing15()))) size 16 color "#ffb5ce"
     vbox:
         pos (862,100)
         spacing 14

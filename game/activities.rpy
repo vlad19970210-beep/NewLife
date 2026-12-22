@@ -9,14 +9,16 @@ define clothing = (("Базовый образ",0),("Платье с разре�
 
 init python:
     def desk_pay():
-        return 150+2*rating("intel")+rating("compskl")
+        base_pay = 150+2*rating("intel")+rating("compskl")
+        dcheck = location_dresscode_check("office")
+        return int(round(base_pay * archetype_pay_mult("desk") * dcheck["pay_mult"]))
 
     def travel_cost():
         return 3+(max(0,5-rating("heels")//10) if outfit==2 else 0)
 
     def options_here():
         if tab==1:
-            cost=25-rating("run")//10
+            cost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
             return [
                 ("run","Пробежка","1 ч   /   −%d сил"%cost,"Нужен отдых" if gl_last<cost else "Мало воды" if water<20 else "Нужно поесть" if fullness<15 else ""),
                 ("study","Почитать книгу","1 ч   /   опыт интеллекта",""),
@@ -54,10 +56,16 @@ init python:
             water=100
             note="Попила воды."
         elif key=="run":
-            gl_last-=25-rating("run")//10
+            rcost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
+            gl_last-=rcost
             sweat=clamp(sweat+12)
             water=clamp(water-12)
-            note="Пробежала круг в парке. Пора попить воды."
+            event9(6,"small","Пробежка")
+            if active9()==6 and archetype_tier(6)>=3:
+                mood=clamp(mood+5)
+            dcheck=location_dresscode_check("Парк")
+            mood=clamp(mood+dcheck["mood_mod"]+check_full_set_bonus()["mood_bonus"])
+            note="Пробежала круг в парке. "+dcheck["reaction"]
         elif key=="heels":
             gl_last-=5
             note="Тренирую походку. На каблуках теперь легче сохранять равновесие."
@@ -77,8 +85,10 @@ init python:
         elif key=="party":
             party=day
             gl_gain("inhib",90)
-            mood=clamp(mood+15+sum(rating(k) for k in ("danc","dancero","dancpol"))//20)
-            note="Провела вечер на танцполе. Выдержка — %d."%rating("inhib")
+            dcheck=location_dresscode_check("club")
+            t_bonus = 10 if active9() in (0,5) and archetype_tier()>=3 else 0
+            mood=clamp(mood+15+t_bonus+dcheck["mood_mod"]+check_full_set_bonus()["mood_bonus"]+sum(rating(k) for k in ("danc","dancero","dancpol"))//20)
+            note="Вечер в клубе (выдержка %d). %s"%(rating("inhib"), dcheck["reaction"])
         elif key=="flirt":
             mood=clamp(mood+15)
             note="Я первой подошла познакомиться. Мы обменялись номерами."
@@ -91,7 +101,10 @@ init python:
             gl_last-=10
             note="Выучила новую связку движений."
         elif key=="study":
-            gl_gain("intel",rating("chess")//3)
-            note="Закончила главу и выписала самое интересное."
+            extra_xp = 10 if active9() in (2,7) and archetype_tier()>=2 else 0
+            gl_gain("intel",rating("chess")//3 + extra_xp)
+            if active9()==7: event9(7,"tiny","Самообучение")
+            dcheck=location_dresscode_check("university")
+            note="Закончила главу и выписала самое интересное. "+dcheck["reaction"]
         elif key=="think":
             note="Выполнила план без отвлечений."

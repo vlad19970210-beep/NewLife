@@ -74,7 +74,9 @@ screen city():
         xysize (340,580)
         vbox:
             spacing 9
-            textbutton ("Архетип · "+title9()) action Show("progress_book") text_size 17 text_color (arch_colors[active9()] if active9()>=0 else "#91e3cc") padding (8,3)
+            $ _hud_ai = active_archetype_info()
+            $ _hud_fs = check_full_set_bonus()
+            textbutton ("Архетип · %s (T%d)%s"%(_hud_ai["name"], _hud_ai["tier"], (" ★" if _hud_fs["active"] else ""))) action Show("progress_book") text_size 16 text_color _hud_ai["color"] padding (8,3)
             for title,val in (("Запас сил",gl_last),("Вода",water),("Сытость",fullness),("Бодрость",gl_sleep),("Настроение",mood)):
                 fixed:
                     xysize (288,25)

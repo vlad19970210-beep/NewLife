@@ -8,9 +8,12 @@ default body_shape = "hourglass"
 default skin_tone = "natural"
 default height_id = "168"
 default start_outfit = "skirt"
+default start_lingerie = "pink_basic"
+default start_stockings = "none"
 default start_makeup = 0
 default creator_tab = 0
 default creator_face_zoom = False
+default creator_show_lingerie = False
 
 # 10 Hairstyles: (code, label, legacy_look5_idx, overlay_path, x, y)
 define creator_hairstyles = (
@@ -108,15 +111,37 @@ define creator_heights = (
 )
 
 define creator_outfits = (
-    ("skirt",  "Косуха и юбка",   [2, 32, 7, -1, 13, 15, -1, 104, 107, 117, 127, -1]),
-    ("jeans",  "Джинсы и топ",    [-1, 27, 8, -1, 12, 14, -1, -1, 112, 117, 127, -1]),
-    ("dress",  "Чёрное платье",   [-1, -1, -1, 5, 13, 15, -1, 104, 110, 117, 127, -1]),
-    ("trench", "Тренч и брюки",   [1, 30, 9, -1, 12, 14, -1, -1, 113, 120, 127, -1]),
-    ("puffer", "Голубой пуховик", [3, 32, 8, -1, 12, 14, -1, -1, 108, 116, 127, -1]),
-    ("hoodie", "Худи и карго",    [-1, 11, 77, -1, 12, 14, -1, -1, 112, 116, 127, -1]),
-    ("floral", "Платье в цветах", [-1, -1, -1, 4, 12, 14, -1, -1, 109, 124, 127, -1]),
-    ("plaid",  "Блуза и клетка",  [-1, 30, 6, -1, 12, 14, -1, 97, 114, 120, 127, -1]),
-    ("base",   "База (бельё)",    [-1, -1, -1, -1, 13, 15, -1, -1, -1, -1, 127, -1]),
+    ("skirt",         "Косуха и юбка · Панк",   [2, 32, 7, -1, 13, 15, -1, 104, 107, 117, 127, -1]),
+    ("jeans",         "Джинсы и топ",           [-1, 27, 8, -1, 12, 14, -1, -1, 112, 117, 127, -1]),
+    ("dress",         "Чёрное платье · Готка",  [-1, -1, -1, 5, 13, 15, -1, 104, 110, 117, 127, -1]),
+    ("trench",        "Тренч и брюки · Преппи", [1, 30, 9, -1, 12, 14, -1, -1, 113, 120, 127, -1]),
+    ("puffer",        "Пуховик · Скромница",    [3, 32, 8, -1, 12, 14, -1, -1, 108, 116, 127, -1]),
+    ("hoodie",        "Худи и карго",           [-1, 11, 77, -1, 12, 14, -1, -1, 112, 116, 127, -1]),
+    ("floral",        "В цветах · Скромница",   [-1, -1, -1, 4, 12, 14, -1, -1, 109, 124, 127, -1]),
+    ("plaid",         "Блуза и клетка · Преппи",[-1, 30, 6, -1, 12, 14, -1, 97, 114, 120, 127, -1]),
+    ("club_mini",     "Клубное мини · Шлюха",   [-1, -1, -1, 146, 160, 161, 164, -1, 106, 116, 127, -1]),
+    ("corset_mini",   "Корсет и кожа · Шлюха",  [-1, 147, 148, -1, 154, 155, 163, -1, 107, 117, 127, -1]),
+    ("bimbo_glam",    "Розовый гламур · Бимбо", [-1, -1, -1, 149, 13, 15, -1, -1, 106, 116, 127, -1]),
+    ("goth_lace",     "Готик кружево · Готка",  [-1, -1, -1, 150, 154, 155, 163, -1, 108, 118, 127, -1]),
+    ("office_pencil", "Офис карандаш · Преппи", [-1, 30, 151, -1, 12, 14, 162, -1, 110, 120, 127, -1]),
+    ("sport_crop",    "Фитнес кроп · Панк",     [-1, 152, 153, -1, 12, 14, -1, -1, 112, 116, 127, -1]),
+    ("base",          "Только бельё",           [-1, -1, -1, -1, 13, 15, -1, -1, -1, -1, 127, -1]),
+)
+
+define creator_lingeries = (
+    ("pink_basic",          "Базовое",          13,  15),
+    ("black_lace",          "Чёрное кружево",   154, 155),
+    ("red_satin",           "Красный атлас",    156, 157),
+    ("white_delicate",      "Белое кружево",    158, 159),
+    ("strappy_provocative", "Со стрепами",      160, 161),
+)
+
+define creator_stockings = (
+    ("none",         "Без чулок",    -1),
+    ("sheer_black",  "Чёрные чулки", 162),
+    ("fishnet",      "В сетку",      163),
+    ("lace_garters", "С подвязками", 164),
+    ("white_thigh",  "Белые чулки",  165),
 )
 
 define creator_makeups = (
@@ -161,11 +186,24 @@ init python:
     def outfit_label16(oid=None):
         return _lookup_row(creator_outfits, oid or start_outfit)[1]
 
-    def creator_outfit_wear(oid=None, mk=None):
+    def lingerie_label16(lid=None):
+        return _lookup_row(creator_lingeries, lid or start_lingerie)[1]
+
+    def stockings_label16(sid=None):
+        return _lookup_row(creator_stockings, sid or start_stockings)[1]
+
+    def creator_outfit_wear(oid=None, mk=None, lid=None, sid=None):
         oid = oid or start_outfit
         mk = start_makeup if mk is None else mk
+        lid = lid or start_lingerie
+        sid = sid or start_stockings
         base_set = _lookup_row(creator_outfits, oid)[2]
         w = list(base_set)
+        lrow = _lookup_row(creator_lingeries, lid)
+        w[4], w[5] = lrow[2], lrow[3]
+        srow = _lookup_row(creator_stockings, sid)
+        w[6] = srow[2]
+        if srow[2] >= 0: w[7] = -1
         w[10] = 126 + (4, 8, 7, 5, 3, 0)[look[5] % 6]
         w[11] = creator_makeups[mk % len(creator_makeups)][1]
         return w
@@ -215,11 +253,27 @@ init python:
         look = [idx] + look[1:]
 
     def set_outfit16(code, apply_now=False):
-        global start_outfit, wear13
+        global start_outfit, creator_show_lingerie, wear13
         start_outfit = code
+        creator_show_lingerie = (code == "base")
         if apply_now:
-            wear13 = creator_outfit_wear(code, start_makeup)
+            wear13 = creator_outfit_wear(code, start_makeup, start_lingerie, start_stockings)
             activate13("Образ обновлён в редакторе.")
+
+    def set_lingerie16(code, apply_now=False):
+        global start_lingerie, creator_show_lingerie, wear13
+        start_lingerie = code
+        creator_show_lingerie = True
+        if apply_now:
+            wear13 = creator_outfit_wear(start_outfit, start_makeup, code, start_stockings)
+            activate13("Нижнее бельё обновлено.")
+
+    def set_stockings16(code, apply_now=False):
+        global start_stockings, wear13
+        start_stockings = code
+        if apply_now:
+            wear13 = creator_outfit_wear(start_outfit, start_makeup, start_lingerie, code)
+            activate13("Чулки обновлены.")
 
     def set_makeup16(idx, apply_now=False):
         global start_makeup, madeup, cosmetic9, wear13
@@ -247,6 +301,8 @@ init python:
         set_skin16(renpy.random.choice(creator_skins)[0])
         set_height16(renpy.random.choice(creator_heights)[0])
         start_outfit = renpy.random.choice(creator_outfits)[0]
+        start_lingerie = renpy.random.choice(creator_lingeries)[0]
+        start_stockings = renpy.random.choice(creator_stockings)[0]
         start_makeup = renpy.random.randrange(len(creator_makeups))
         if apply_now:
             apply_creator_to_game(True)
@@ -306,8 +362,9 @@ screen creator_ui(in_game=False):
     hbox:
         pos (28, 76)
         spacing 6
-        textbutton "В полный рост" style "creator_chip" text_style "creator_chip_text" xsize 141 selected (not creator_face_zoom) action SetVariable("creator_face_zoom", False)
-        textbutton "Крупно: лицо" style "creator_chip" text_style "creator_chip_text" xsize 141 selected creator_face_zoom action SetVariable("creator_face_zoom", True)
+        textbutton "Рост" style "creator_chip" text_style "creator_chip_text" xsize 92 selected (not creator_face_zoom and not creator_show_lingerie) action [SetVariable("creator_face_zoom", False), SetVariable("creator_show_lingerie", False)]
+        textbutton "Лицо" style "creator_chip" text_style "creator_chip_text" xsize 92 selected creator_face_zoom action [SetVariable("creator_face_zoom", True), SetVariable("creator_show_lingerie", False)]
+        textbutton "Бельё" style "creator_chip" text_style "creator_chip_text" xsize 92 selected (creator_show_lingerie and not creator_face_zoom) action [SetVariable("creator_face_zoom", False), SetVariable("creator_show_lingerie", True)]
 
     frame:
         pos (28, 112)
@@ -317,7 +374,7 @@ screen creator_ui(in_game=False):
         fixed:
             xysize (276, 528)
             add Solid("#fffefe") pos (3, 2) xysize (270, 524)
-            for pic, xx, yy in hero_layers16(start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom):
+            for pic, xx, yy in hero_layers16("base" if creator_show_lingerie else start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom, lingerie=start_lingerie, stockings=start_stockings):
                 add pic pos (xx, yy)
 
     frame:
@@ -337,7 +394,7 @@ screen creator_ui(in_game=False):
         spacing 8
         textbutton "1. Лицо и волосы" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 0) action SetVariable("creator_tab", 0)
         textbutton "2. Фигура и кожа" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
-        textbutton "3. Стиль и старт" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
+        textbutton "3. Гардероб и архетип" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
 
     frame:
         pos (332, 116)
@@ -429,27 +486,43 @@ screen creator_ui(in_game=False):
 
         elif creator_tab == 2:
             vbox:
-                spacing 12
-                text ("Стартовый образ (9):  " + outfit_label16()) size 16 bold True color "#f6f3ef"
-                grid 3 3:
-                    spacing 8
+                spacing 8
+                text ("1. Основная одежда (15):  " + outfit_label16()) size 15 bold True color "#f6f3ef"
+                grid 3 5:
+                    spacing 5
                     for code, title, items in creator_outfits:
-                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 286 selected (start_outfit == code) action Function(set_outfit16, code, in_game)
+                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 288 selected (start_outfit == code) action Function(set_outfit16, code, in_game)
 
-                null height 4
-                text "Откуда я приехала" size 15 bold True color "#f6f3ef"
-                grid 4 1:
-                    spacing 8
-                    for i, row in enumerate(origins):
-                        textbutton row[0] style "creator_chip" text_style "creator_chip_text" xsize 212 selected (city_id == i) action Function(origin14, i)
-                text origins[city_id][1] size 15 color "#f9cd9f" xmaximum 880
+                text ("2. Нижнее бельё (5):  " + lingerie_label16()) size 15 bold True color "#ffb5ce"
+                hbox:
+                    spacing 6
+                    for code, title, brf_id, bra_id in creator_lingeries:
+                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_lingerie == code) action Function(set_lingerie16, code, in_game)
 
+                text ("3. Чулки (5):  " + stockings_label16()) size 15 bold True color "#ffb5ce"
+                hbox:
+                    spacing 6
+                    for code, title, st_id in creator_stockings:
+                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_stockings == code) action Function(set_stockings16, code, in_game)
+
+                $ _cfset = check_full_set_bonus(creator_outfit_wear())
+                if _cfset["active"]:
+                    text ("★ " + _cfset["label"]) size 13 bold True color "#ffe08a"
                 if not in_game:
-                    null height 4
                     hbox:
                         spacing 10
-                        textbutton "Архетипы" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
+                        text ("Архетип (8 шаблонов / 10 в игре):  " + types_ru[persona] + "  ·  " + path_hints[persona]) size 13 bold True color types_accent[persona] yalign 0.5
+                        textbutton "Очки (10)" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
                         textbutton "Характер" action Show("personality10") style "creator_chip" text_style "creator_chip_text"
+                    grid 4 2:
+                        spacing 5
+                        for i, title in enumerate(types_ru):
+                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 214 selected (persona == i) action Function(select_template, i)
+                    hbox:
+                        spacing 6
+                        text "Город:" size 13 color "#a6bbc9" yalign 0.5
+                        for i, row in enumerate(origins):
+                            textbutton row[0] style "creator_chip" text_style "creator_chip_text" selected (city_id == i) action Function(origin14, i)
 
     # Bottom action bar
     if in_game:

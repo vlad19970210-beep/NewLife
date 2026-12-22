@@ -8,7 +8,7 @@ default hidden13 = False
 define slots13 = ("Верхняя одежда","Верх","Низ","Платье","Трусы","Бюстгальтер")
 define titles13 = ("Утренний поезд","У набережной","После концерта","Розовый глянец")
 define notes13 = ("Блонд, коса и вязаный джемпер. Размер груди — 4.","Рыжее каре, светлый тренч и книга под рукой.","Розовые пряди, косуха и клетчатая юбка. Размер груди — 3.","Бимбо • Платиновый блонд и яркий макияж. Размер груди — 4.")
-define tags13 = {"Goth":"Готка","Punk":"Панк","Prep":"Выпендрёжница","Prude":"Скромница"}
+define tags13 = {"Bimbo":"Бимбо","Goth":"Готка","Punk":"Панк","Prep":"Выпендрёжница","Prude":"Скромница","Slut":"Шлюха","Sport":"Спортсменка","Career":"Карьеристка","Domina":"Роковая","Alt":"Альт"}
 init python:
     def start13():
         global madeup,cosmetic9,wear13,owned15
@@ -25,12 +25,53 @@ init python:
         return set(pieces13[j][3] for j in wear13[:4] if j>=0 and pieces13[j][3])
 
     def outfit13():
-        # Underwear is private, only the outer garments affect the existing wardrobe model.
-        v=dict(clothingworntype="layers",PCloQuality=4,PCloInhibit=15)
+        kind = pick_kind16(wear13)
+        ling = pick_lingerie16(wear13)
+        stock = pick_stockings16(wear13)
+        inhibit_map = {"club_mini":45,"corset_mini":42,"bimbo_glam":32,"goth_lace":25,"skirt":20,"dress":22,"office_pencil":12,"plaid":15,"floral":10,"jeans":8,"sport_crop":18,"trench":5,"puffer":5,"hoodie":5,"base":45}
+        qual_map = {"office_pencil":5,"trench":5,"bimbo_glam":5,"goth_lace":5,"club_mini":4,"corset_mini":5,"dress":4}
+        v=dict(clothingworntype="layers",PCloQuality=qual_map.get(kind,4),PCloInhibit=inhibit_map.get(kind,15))
+        if kind == "club_mini":
+            v["PCloSlut"]=1; v["PCloStrip"]=1
+        elif kind == "corset_mini":
+            v["PCloSlut"]=1; v["PCloDomina"]=1; v["PCloStrip"]=1
+        elif kind == "bimbo_glam":
+            v["PCloBimbo"]=1
+        elif kind == "goth_lace":
+            v["PCloGoth"]=1; v["PCloAlt"]=1
+        elif kind == "office_pencil":
+            v["PCloCareer"]=1; v["PCloPrep"]=1; v["PCloOffice"]=1
+        elif kind == "trench":
+            v["PCloCareer"]=1; v["PCloOffice"]=1
+        elif kind == "sport_crop":
+            v["PCloSport"]=1
+        elif kind == "dress":
+            v["PCloDomina"]=1
+        elif kind == "plaid":
+            v["PCloAlt"]=1
+        elif kind == "hoodie":
+            v["PCloAlt"]=1; v["PCloPrude"]=1
+        elif kind in ("floral","puffer"):
+            v["PCloPrude"]=1
+        if ling in ("strappy_provocative","black_lace"):
+            v["PLingProvocative"]=1; v["PLingDomina"]=1
+        elif ling == "red_satin":
+            v["PLingProvocative"]=1
+        elif ling == "pink_basic":
+            v["PLingSport"]=1
+        if stock == "sheer_black":
+            v["PStockingCareer"]=1; v["PStockingProvocative"]=1
+        elif stock == "lace_garters":
+            v["PStockingDomina"]=1; v["PStockingProvocative"]=1
+        elif stock == "fishnet":
+            v["PStockingAlt"]=1; v["PStockingProvocative"]=1
+        elif stock == "white_thigh":
+            v["PStockingAlt"]=1
         for tag in flags13(): v["PClo"+tag]=1
         if wear13[8]>=0 and wardrobe9[1]<0:
             v['shoeworntype']='studio'
-            v['PSho'+pieces13[wear13[8]][3]]=1
+            sh_tag = pieces13[wear13[8]][3]
+            if sh_tag: v['PSho'+sh_tag]=1
         return v
 
     def choose13(j):

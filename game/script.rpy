@@ -1,7 +1,7 @@
 define config.name = "Новая жизнь"
-define config.version = "0.16"
+define config.version = "0.17"
 define build.name = "NewLife"
-define config.save_directory = "NewLife-Moscow-016"
+define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
 define config.screen_height = 720
 define config.has_sound = False
@@ -64,7 +64,9 @@ init python:
                 return
             tab = 0
             place = key
-            note = descriptions[places.index(place)]
+            dcheck = location_dresscode_check(place)
+            mood = clamp(mood + dcheck["mood_mod"])
+            note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != "Квартира" else "")
         elif key == "drink":
             pass
         elif key == "wait":
@@ -84,12 +86,14 @@ init python:
         if key in places:
             gl_last = max(0,gl_last - travel_cost())
         if key == "gig":
-            pay = gig_pay() + (appearance()*2+rating("photoskl") if place=="Арбат" else 0)
+            dcheck = location_dresscode_check(place)
+            pay = int(round((gig_pay() + (appearance()*2+rating("photoskl") if place=="Арбат" else 0)) * archetype_pay_mult("gig") * dcheck["pay_mult"]))
             money += pay
             gigs += 1
             last_job = day
             gl_last -= 18
-            note = current_job()[3] + " Получила %d ₽." % pay
+            mood = clamp(mood + dcheck["mood_mod"] + check_full_set_bonus()["mood_bonus"])
+            note = current_job()[3] + " Получила %d ₽. %s" % (pay, dcheck["reaction"])
         elif key == "desk":
             money += desk_pay()
             gl_last -= 15
@@ -103,12 +107,14 @@ init python:
                 note = "Собрала три снимка Москвы. Редакция районного журнала купила серию за %d ₽!" % bonus
         elif key == "work":
             tips = cafe_tips()
-            wage = (1200 if shifts >= 3 else 900) + tips
+            dcheck = location_dresscode_check("cafe")
+            career_bonus = 200 if active9()==7 and archetype_tier(7)>=3 else 0
+            wage = (1200 if shifts >= 3 else 900) + tips + career_bonus
             shifts += 1
             money += wage
             gl_last -= 35
-            mood = clamp(mood - 10)
-            note = "Смена закончилась. Я заработала %d ₽, из них чаевые — %d ₽." % (wage,tips)
+            mood = clamp(mood - 10 + dcheck["mood_mod"])
+            note = "Смена закончилась. Заработала %d ₽ (чаевые %d ₽). %s" % (wage, tips, dcheck["reaction"])
             if shifts == 3:
                 note += " Меня взяли в штат! Ставка выросла до 1 200 ₽ плюс чаевые."
         elif key == "buy":
