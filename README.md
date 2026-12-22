@@ -2,10 +2,13 @@
 
 Игра на Ren'Py по мотивам Girl Life. Реалистичный стиль, редактор персонажа, 10 архетипов с тирами, дресс-кодом локаций и цельными сетами, примерочная с отдельными слотами одежды, нижнего белья и чулок под 14 фигур.
 
-## Готовые билды
+## Windows · 0.17.1
 
-Готовые к запуску сборки для **Windows / PC (Windows+Linux)** лежат в [GitHub Releases — v0.17](https://github.com/vlad19970210-beep/NewLife/releases/tag/v0.17).
-Скачай архив `NewLife-0.17-win.zip` (или `NewLife-0.17-pc.zip`), распакуй и запусти `NewLife.exe` (Windows) или `NewLife.sh` (Linux).
+[Скачать NewLife 0.17.1 для Windows](https://github.com/vlad19970210-beep/NewLife/archive/refs/heads/downloads-0.17.1.zip) · [Пакет для Grok](https://github.com/vlad19970210-beep/NewLife/raw/refs/heads/downloads-0.17.1/downloads/NewLife-0.17.1-Grok.zip)
+
+Распакуйте ZIP в новую папку. Внутри `downloads` запустите `Unpack.cmd` или откройте файл `NewLife-0.17.1-win.zip.001` в 7-Zip и извлеките игру. Оставьте все 13 частей рядом. Затем запустите `NewLife-0.17.1-win/NewLife.exe`.
+
+[Предыдущая версия 0.17 для Windows и PC](https://github.com/vlad19970210-beep/NewLife/releases/tag/v0.17).
 
 ## История изменений и синхронизация
 
@@ -14,7 +17,8 @@
 ## Исходники
 
 Полный играбельный исходный код и вся графика лежат в папке `game/`:
-- `game/*.rpy` — 22 скрипта игры;
+- `game/*.rpy` — 23 скрипта игры.
+- `game/catalog171/` — семь атласов миниатюр.
 - `game/art/` — фоны, 14 тел, 15 образов одежды, 5 комплектов белья, 5 видов чулок, маски, причёски, глаза, губы (618 файлов).
 
 Чтобы запустить из исходников, открой папку проекта в Ren'Py SDK 8.3+ и нажми «Launch Project».
