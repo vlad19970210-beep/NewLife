@@ -357,7 +357,7 @@ screen creator_ui(in_game=False):
         fixed:
             xysize (276, 528)
             add Solid("#fffefe") pos (3, 2) xysize (270, 524)
-            for pic, xx, yy in hero_layers16("base" if creator_show_lingerie else start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom, lingerie=start_lingerie, stockings=start_stockings):
+            for pic, xx, yy in hero_layers16("base" if creator_show_lingerie else start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom, lingerie=start_lingerie, stockings=start_stockings, wear=creator_outfit_wear(), prefer_creator_hair=True):
                 add pic pos (xx, yy)
 
     frame:

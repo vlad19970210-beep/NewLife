@@ -1,63 +1,252 @@
-# NewLife visual-0.18 — Independent Per-Item Layered Wardrobe Renderer (Stage 1 Prototype)
+# NewLife visual-0.18 — Independent Per-Item Layered Wardrobe Renderer (Stage 2: All 170/170 Items)
 # Zone: visualization only. Does NOT modify raw15, wardrobe171, archetypes, economy, or saves.
 
 init -1 python:
-    # Stage 1 prototype item registry: maps raw15[j] index -> independent RGBA layer metadata.
+    # Complete 170-item registry: maps every raw15[j] index (0..169) -> independent RGBA layer metadata.
     # Assets live in:
-    #   game/art/v18_items/<body_key>_<code>.webp  (783x1728 RGBA, aligned to canonical pose)
-    #   game/art/v18_aux/<body_key>_hands.webp     (foreground hands)
-    #   game/art/v18_aux/<body_key>_chest.webp     (bare upper-chest patch for low-cut tops/dresses)
-    #   game/art/v18_aux/<body_key>_thigh.webp     (bare upper-thigh patch for ultra-mini hems)
-    #   game/art/v18_aux/<body_key>_occ_<a0|a1>_<none|hips|legs>.webp (base-body occlusion masks)
+    #   game/art/v18_items/<body_key>_<code>.webp   (783x1728 RGBA, 42 audited templates x 14 bodies = 588 files)
+    #   game/art/new_stockings/stock_<bk>_<code>.webp (4 stocking styles x 14 bodies = 56 files)
+    #   game/art/v18_acc/acc_j<id>.webp             (10 canonical jewelry overlays)
+    #   game/art/v18_makeup/mk_j<id>.webp           (10 canonical makeup overlays)
+    #   game/art/v18_aux/<bk>_*.webp                (hands, chest, thigh, j110_skin, occlusion masks)
     V18_ITEMS = {
-        # 3 Jackets (slot 0)
-        1:   {"code": "j001", "slot": 0, "subtype": "jacket", "sleeves": True},   # Тренч
-        2:   {"code": "j002", "slot": 0, "subtype": "jacket", "sleeves": True},   # Косуха
-        3:   {"code": "j003", "slot": 0, "subtype": "jacket", "sleeves": True},   # Пуховик голубой
-        # 3 Tops (slot 1)
-        11:  {"code": "j011", "slot": 1, "subtype": "top",    "sleeves": True,  "tuck": False, "low_cut": False}, # Худи
-        30:  {"code": "j030", "slot": 1, "subtype": "top",    "sleeves": True,  "tuck": True,  "low_cut": False}, # Рубашка
-        147: {"code": "j147", "slot": 1, "subtype": "top",    "sleeves": False, "tuck": True,  "low_cut": True},  # Корсет со шнуровкой
-        # 3 Skirts (slot 2, k=2)
-        6:   {"code": "j006", "slot": 2, "subtype": "skirt"},  # Юбка в клетку
-        7:   {"code": "j007", "slot": 2, "subtype": "skirt"},  # Джинсовая юбка
-        151: {"code": "j151", "slot": 2, "subtype": "skirt"},  # Юбка-карандаш офисная
-        # 3 Pants (slot 2, k=6)
-        8:   {"code": "j008", "slot": 2, "subtype": "pants",  "pant_fit": "straight"}, # Джинсы
-        77:  {"code": "j077", "slot": 2, "subtype": "pants",  "pant_fit": "straight"}, # Карго
-        153: {"code": "j153", "slot": 2, "subtype": "pants",  "pant_fit": "slim"},     # Леггинсы спортивные
-        # 3 Dresses (slot 3)
-        4:   {"code": "j004", "slot": 3, "subtype": "dress",  "sleeves": False, "low_cut": True,  "high_hem": False}, # Платье в цветах
-        5:   {"code": "j005", "slot": 3, "subtype": "dress",  "sleeves": False, "low_cut": False, "high_hem": False}, # Платье из сатина
-        146: {"code": "j146", "slot": 3, "subtype": "dress",  "sleeves": False, "low_cut": True,  "high_hem": True},  # Клубное мини-платье
-        # 3 Lingerie Sets — independent Panties (slot 4) & Bra (slot 5)
-        154: {"code": "j154", "slot": 4, "subtype": "panties"}, # Чёрное кружево (трусы)
-        155: {"code": "j155", "slot": 5, "subtype": "bra"},     # Чёрное кружево (бра)
-        156: {"code": "j156", "slot": 4, "subtype": "panties"}, # Красный атлас (трусы)
-        157: {"code": "j157", "slot": 5, "subtype": "bra"},     # Красный атлас (бра)
-        158: {"code": "j158", "slot": 4, "subtype": "panties"}, # Белое кружево (трусы)
-        159: {"code": "j159", "slot": 5, "subtype": "bra"},     # Белое кружево (бра)
-        # 3 Stockings (slot 6) — reuse existing fitted_stockings16 RGBA leg overlays
-        162: {"code": "sheer_black",  "slot": 6, "subtype": "stockings"}, # Чёрные чулки с кружевом
-        163: {"code": "fishnet",      "slot": 6, "subtype": "stockings"}, # Чулки в сетку
-        164: {"code": "lace_garters", "slot": 6, "subtype": "stockings"}, # Чулки с подвязками
-        # 3 Pairs of Shoes (slot 8)
-        107: {"code": "j107", "slot": 8, "subtype": "shoes",  "shoe_height": "high"}, # Берцы
-        110: {"code": "j110", "slot": 8, "subtype": "shoes",  "shoe_height": "low"},  # Лодочки
-        112: {"code": "j112", "slot": 8, "subtype": "shoes",  "shoe_height": "low"},  # Кеды
+        # =====================================================================
+        # CAT 0: Куртки и пальто (slot 0 — 15 items)
+        # =====================================================================
+        0:   {"code": "j002",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#90a078", "br": 0.14, "sat": 0.85},  # Бомбер (хаки)
+        1:   {"code": "j001",       "slot": 0, "subtype": "jacket", "sleeves": True},                                                # Тренч (беж)
+        2:   {"code": "j002",       "slot": 0, "subtype": "jacket", "sleeves": True},                                                # Косуха (чёрная кожа)
+        3:   {"code": "j003",       "slot": 0, "subtype": "jacket", "sleeves": True},                                                # Пуховик голубой
+        16:  {"code": "j003",       "slot": 0, "subtype": "jacket", "sleeves": True, "hue": 145, "tint": "#ffd0e4", "sat": 1.15},    # Пуховик (Bimbo розовый)
+        17:  {"code": "j002",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#9e3c4c", "br": 0.08, "con": 1.12},    # Байкерка (бордо панк)
+        18:  {"code": "j001",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#4a505c", "sat": 0.18, "br": -0.30, "con": 1.18}, # Шинель (графит)
+        19:  {"code": "j003",       "slot": 0, "subtype": "jacket", "sleeves": True, "hue": -105, "tint": "#8ea078", "br": -0.14},   # Парка (олива)
+        20:  {"code": "tpl_blazer", "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#ede4d6", "br": 0.06, "con": 1.05},    # Жакет (кремовый)
+        21:  {"code": "j001",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#f8e2ec", "br": 0.14, "con": 0.92},    # Меховое пальто (пудровое)
+        22:  {"code": "j002",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#7294cc", "br": 0.22, "sat": 1.20},    # Джинсовка (индиго)
+        23:  {"code": "j001",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#363842", "sat": 0.12, "br": -0.38, "con": 1.22}, # Плащ (чёрный гот)
+        24:  {"code": "j001",       "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#cc9866", "sat": 1.25, "br": -0.08},   # Дафлкот (кэмел)
+        25:  {"code": "tpl_blazer", "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#445a84", "br": -0.22, "con": 1.12},   # Блейзер (тёмно-синий)
+        167: {"code": "tpl_blazer", "slot": 0, "subtype": "jacket", "sleeves": True, "tint": "#4a4e5a", "sat": 0.14, "br": -0.18, "con": 1.10}, # Блейзер карьеристки
+
+        # =====================================================================
+        # CAT 1: Верх (slot 1 — 17 items)
+        # =====================================================================
+        10:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#d8c4b0", "br": 0.04},         # Джемпер (тёплый беж)
+        11:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False},                                         # Худи
+        26:  {"code": "j152", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True, "cropped": True,  "tint": "#ffb8d6", "br": 0.18, "sat": 1.35}, # Топ с бантом (розовый)
+        27:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#3c3e48", "br": -0.45, "con": 1.15}, # Лонгслив (чёрный)
+        28:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#6e3850", "br": -0.32, "con": 1.12}, # Блуза (бордо гот)
+        29:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#96a89c", "br": 0.02},         # Свитер (шалфей)
+        30:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False},                                         # Рубашка (белая шёлк)
+        31:  {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#f498c0", "br": 0.36, "sat": 1.35}, # Бюстье (розовое)
+        32:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#4a4e58", "br": -0.42, "con": 1.18}, # Водолазка (графит)
+        33:  {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#842640", "br": 0.08, "con": 1.15}, # Корсаж (винный)
+        34:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#c8b0c8", "br": 0.06},         # Кардиган (лавандовый)
+        35:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#b8d0ee", "br": -0.05},        # Поло (небесно-голубое)
+        147: {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True},                                          # Корсет со шнуровкой
+        152: {"code": "j152", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": False, "cropped": True},                                         # Фитнес кроп-топ
+        166: {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#a882ee", "br": 0.02, "sat": 1.35}, # Стримерский оверсайз-топ
+        168: {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#26222c", "con": 1.38, "br": -0.04}, # VIP латекс-корсет
+        169: {"code": "j152", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": False, "cropped": True, "tint": "#44a8c8", "br": 0.04, "sat": 1.35}, # Про-компрессионный топ
+
+        # =====================================================================
+        # CAT 2: Юбки (slot 2 — 14 items)
+        # =====================================================================
+        6:   {"code": "j006",     "slot": 2, "subtype": "skirt"},                                                      # Юбка в клетку
+        7:   {"code": "j007",     "slot": 2, "subtype": "skirt"},                                                      # Джинсовая юбка
+        36:  {"code": "j006",     "slot": 2, "subtype": "skirt", "tint": "#f8b4d4", "br": 0.22, "sat": 1.25},          # Баллон (розовая)
+        37:  {"code": "j006",     "slot": 2, "subtype": "skirt", "tint": "#c44454", "sat": 1.30},                      # Шотландка (красная клетка)
+        38:  {"code": "j151",     "slot": 2, "subtype": "skirt", "tint": "#4e3454", "br": 0.04, "con": 1.10},          # Годе (сливовая)
+        39:  {"code": "j151",     "slot": 2, "subtype": "skirt", "tint": "#8a9a8c", "br": 0.26},                       # Миди (оливковая)
+        40:  {"code": "j151",     "slot": 2, "subtype": "skirt", "tint": "#485c82", "br": 0.14},                       # Карандаш (синяя)
+        41:  {"code": "j007",     "slot": 2, "subtype": "skirt", "tint": "#f2a8c2", "hue": 145, "br": 0.16},           # Тюльпан (нежно-розовая)
+        42:  {"code": "j148",     "slot": 2, "subtype": "skirt", "tint": "#4e4856", "con": 1.22, "br": 0.04},          # Мини с цепью (чёрная панк)
+        43:  {"code": "tpl_maxi", "slot": 2, "subtype": "skirt"},                                                      # Макси (длинная гот)
+        44:  {"code": "j006",     "slot": 2, "subtype": "skirt", "tint": "#e8d6b8", "br": 0.18, "sat": 0.85},          # Солнце (кремовая)
+        45:  {"code": "j007",     "slot": 2, "subtype": "skirt", "tint": "#b49e8a", "sat": 0.55, "br": 0.08},          # Твидовая (коричневый твид)
+        148: {"code": "j148",     "slot": 2, "subtype": "skirt"},                                                      # Кожаная мини-юбка
+        151: {"code": "j151",     "slot": 2, "subtype": "skirt"},                                                      # Юбка-карандаш офисная
+
+        # =====================================================================
+        # CAT 3: Платья (slot 3 — 15 items)
+        # =====================================================================
+        4:   {"code": "j004", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False},                                          # Платье в цветах
+        5:   {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False},                                          # Платье из сатина
+        46:  {"code": "j149", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False,  "tint": "#ffe0f0", "br": 0.08},           # Зефир (нежно-розовое)
+        47:  {"code": "j150", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False, "tint": "#843648", "br": 0.08},           # Гранж (тёмно-бордовое)
+        48:  {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False, "tint": "#7c2642", "br": 0.14, "con": 1.15}, # Вечернее (бордовый бархат)
+        49:  {"code": "j004", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False, "tint": "#c8e0f8", "hue": -35},           # Сарафан (голубой летний)
+        50:  {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False, "tint": "#445a88", "br": 0.16},           # Футляр (тёмно-синий)
+        51:  {"code": "j146", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": True,  "tint": "#c8385c", "br": 0.18, "sat": 1.30}, # Коктейльное (рубиновое)
+        52:  {"code": "j146", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": True,  "tint": "#d838c8", "br": 0.22, "sat": 1.45}, # Неон (фуксия)
+        53:  {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False, "tint": "#383e66", "br": 0.08, "con": 1.15}, # Полночь (ночной синий)
+        54:  {"code": "j004", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False, "tint": "#e6d0f4", "hue": 45},            # Прованс (лавандовое)
+        55:  {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False, "tint": "#ece4da", "br": 0.42, "sat": 0.35}, # Жемчуг (жемчужно-белое)
+        146: {"code": "j146", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": True},                                           # Клубное мини-платье
+        149: {"code": "j149", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False},                                           # Розовое атласное мини
+        150: {"code": "j150", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False},                                          # Готическое кружевное
+
+        # =====================================================================
+        # CAT 4: Трусы (slot 4 — 16 items)
+        # =====================================================================
+        12:  {"code": "j158", "slot": 4, "subtype": "panties", "tint": "#f4d8e2"},                                    # Трусы из хлопка (нежно-розовые)
+        13:  {"code": "j154", "slot": 4, "subtype": "panties"},                                                       # Кружевные трусы (чёрные)
+        56:  {"code": "j158", "slot": 4, "subtype": "panties", "tint": "#ffb8d8", "sat": 1.30},                       # Слипы (розовые)
+        57:  {"code": "j160", "slot": 4, "subtype": "panties", "tint": "#524c62", "br": 0.08},                        # Контраст (панк)
+        58:  {"code": "j154", "slot": 4, "subtype": "panties", "tint": "#4a3254", "br": 0.06},                        # Гипюр (тёмно-сливовый)
+        59:  {"code": "j158", "slot": 4, "subtype": "panties", "tint": "#e8dfd2"},                                    # Рубчик (кремовые)
+        60:  {"code": "j156", "slot": 4, "subtype": "panties", "tint": "#e8c4a8", "hue": 35, "br": 0.14},             # Атлас (шампань)
+        61:  {"code": "j158", "slot": 4, "subtype": "panties", "tint": "#f8a8c4", "sat": 1.25},                       # Бантик (розовые)
+        62:  {"code": "j156", "slot": 4, "subtype": "panties", "tint": "#a83444", "con": 1.15},                       # Клетка (красные панк)
+        63:  {"code": "j154", "slot": 4, "subtype": "panties", "con": 1.18, "alpha": 0.88},                           # Сеточка (полупрозрачные)
+        64:  {"code": "j158", "slot": 4, "subtype": "panties", "tint": "#fff6d8"},                                    # Ромашки (молочные)
+        65:  {"code": "j158", "slot": 4, "subtype": "panties", "tint": "#c8daf0"},                                    # Кант (небесно-голубые)
+        154: {"code": "j154", "slot": 4, "subtype": "panties"},                                                       # Чёрное кружево (трусы)
+        156: {"code": "j156", "slot": 4, "subtype": "panties"},                                                       # Красный атлас (трусы)
+        158: {"code": "j158", "slot": 4, "subtype": "panties"},                                                       # Белое кружево (трусы)
+        160: {"code": "j160", "slot": 4, "subtype": "panties"},                                                       # Стрепы откровенные (трусы)
+
+        # =====================================================================
+        # CAT 5: Бюстгальтеры (slot 5 — 16 items)
+        # =====================================================================
+        14:  {"code": "j159", "slot": 5, "subtype": "bra", "tint": "#f4d8e2"},                                        # Бюстгальтер (хлопок)
+        15:  {"code": "j155", "slot": 5, "subtype": "bra"},                                                           # Кружевной лиф (чёрный)
+        66:  {"code": "j159", "slot": 5, "subtype": "bra", "tint": "#ffb8d8", "sat": 1.30},                           # Балконет (розовый)
+        67:  {"code": "j161", "slot": 5, "subtype": "bra", "tint": "#524c62", "br": 0.08},                            # Спортивный (панк)
+        68:  {"code": "j155", "slot": 5, "subtype": "bra", "tint": "#4a3254", "br": 0.06},                            # Гипюр (тёмно-сливовый)
+        69:  {"code": "j159", "slot": 5, "subtype": "bra", "tint": "#e8dfd2"},                                        # Хлопок (кремовый)
+        70:  {"code": "j159", "slot": 5, "subtype": "bra", "tint": "#c8daf0"},                                        # Классика (голубой)
+        71:  {"code": "j157", "slot": 5, "subtype": "bra", "tint": "#f292b8", "hue": -18, "br": 0.14},                # Пуш-ап (розовый атлас)
+        72:  {"code": "j157", "slot": 5, "subtype": "bra", "tint": "#a83444", "con": 1.15},                           # Топ в клетку (панк)
+        73:  {"code": "j155", "slot": 5, "subtype": "bra", "con": 1.18, "alpha": 0.90},                               # Бралетт (кружевной)
+        74:  {"code": "j159", "slot": 5, "subtype": "bra", "tint": "#fff6d8"},                                        # Мягкая чашка (молочный)
+        75:  {"code": "j157", "slot": 5, "subtype": "bra", "tint": "#e8c4a8", "hue": 35, "br": 0.14},                 # Бандо (шампань)
+        155: {"code": "j155", "slot": 5, "subtype": "bra"},                                                           # Чёрное кружево (бра)
+        157: {"code": "j157", "slot": 5, "subtype": "bra"},                                                           # Красный атлас (бра)
+        159: {"code": "j159", "slot": 5, "subtype": "bra"},                                                           # Белое кружево (бра)
+        161: {"code": "j161", "slot": 5, "subtype": "bra"},                                                           # Стрепы откровенные (бра)
+
+        # =====================================================================
+        # CAT 6: Брюки и джинсы (slot 2 — 13 items)
+        # =====================================================================
+        8:   {"code": "j008",         "slot": 2, "subtype": "pants", "pant_fit": "straight"},                                                    # Джинсы
+        9:   {"code": "j009",         "slot": 2, "subtype": "pants", "pant_fit": "straight"},                                                    # Брюки (чёрные)
+        76:  {"code": "j077",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#84a4d8", "hue": 140, "br": 0.08},         # Клёш (голубой деним)
+        77:  {"code": "j077",         "slot": 2, "subtype": "pants", "pant_fit": "straight"},                                                    # Карго (хаки)
+        78:  {"code": "j077",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#44424e", "sat": 0.15, "br": -0.26},       # Палаццо (графит)
+        79:  {"code": "j008",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#b8c6d8", "br": 0.16, "sat": 0.65},        # Прямые (светлый деним)
+        80:  {"code": "j009",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#687898", "br": 0.12},                     # Со стрелкой (тёмно-синие)
+        81:  {"code": "j153",         "slot": 2, "subtype": "pants", "pant_fit": "slim",     "tint": "#6e88b8", "br": 0.16},                     # Скинни (синие)
+        82:  {"code": "j008",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#586070", "sat": 0.35, "br": -0.14, "con": 1.18}, # Джинсы гранж
+        83:  {"code": "j009",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#843652", "br": 0.12, "con": 1.15},        # Бархат (винный)
+        84:  {"code": "tpl_culottes", "slot": 2, "subtype": "pants", "pant_fit": "straight", "short_legs": True, "tint": "#c4b098", "br": 0.12},                     # Кюлоты (бежевые)
+        85:  {"code": "j009",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#c8b294", "br": 0.32},                     # Чиносы (песочные)
+        153: {"code": "j153",         "slot": 2, "subtype": "pants", "pant_fit": "slim"},                                                        # Леггинсы спортивные
+
+        # =====================================================================
+        # CAT 7: Чулки (slot 6 — 14 items)
+        # =====================================================================
+        86:  {"code": "white_thigh",  "slot": 6, "subtype": "stockings", "tint": "#ffb8d8", "alpha": 0.85},           # Розовый шёлк
+        87:  {"code": "sheer_black",  "slot": 6, "subtype": "stockings", "tint": "#6e5288", "con": 1.20},             # Полосатые (панк)
+        88:  {"code": "fishnet",      "slot": 6, "subtype": "stockings", "con": 1.25},                                # Паутинка
+        89:  {"code": "white_thigh",  "slot": 6, "subtype": "stockings", "tint": "#e6dcc8", "alpha": 0.92},           # Вязаные (кремовые)
+        90:  {"code": "sheer_black",  "slot": 6, "subtype": "stockings", "tint": "#9098a8", "br": 0.12},              # Графит
+        91:  {"code": "white_thigh",  "slot": 6, "subtype": "stockings", "tint": "#f8c8dc", "alpha": 0.88},           # С сердечками
+        92:  {"code": "fishnet",      "slot": 6, "subtype": "stockings"},                                             # Сетка
+        93:  {"code": "lace_garters", "slot": 6, "subtype": "stockings"},                                             # Кружево
+        94:  {"code": "sheer_black",  "slot": 6, "subtype": "stockings", "alpha": 0.80},                              # В горох
+        95:  {"code": "sheer_black",  "slot": 6, "subtype": "stockings", "con": 1.15},                                # Со швом
+        162: {"code": "sheer_black",  "slot": 6, "subtype": "stockings"},                                             # Чёрные чулки с кружевом
+        163: {"code": "fishnet",      "slot": 6, "subtype": "stockings"},                                             # Чулки в сетку
+        164: {"code": "lace_garters", "slot": 6, "subtype": "stockings"},                                             # Чулки с подвязками
+        165: {"code": "white_thigh",  "slot": 6, "subtype": "stockings"},                                             # Белые высокие чулки
+
+        # =====================================================================
+        # CAT 8: Колготки (slot 7 — 10 items)
+        # =====================================================================
+        96:  {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#f2cfd6", "alpha": 0.65},              # Пудровые
+        97:  {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#584c5e", "alpha": 0.85, "con": 1.25}, # В клетку
+        98:  {"code": "fishnet",      "slot": 7, "subtype": "stockings"},                                             # Сетка (колготки)
+        99:  {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#847872", "alpha": 0.88},              # Лапша (плотные)
+        100: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#565a66", "alpha": 0.72},              # Дымчатые
+        101: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#e8c4d8", "br": 0.10, "alpha": 0.70},  # С искрами
+        102: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#443a4e", "alpha": 0.82},              # Ромбики
+        103: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#24242c", "alpha": 0.92},              # Ночные (чёрные плотные)
+        104: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#383842", "alpha": 0.75},              # Горошек
+        105: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#9c7c66", "alpha": 0.78},              # Капучино
+
+        # =====================================================================
+        # CAT 9: Обувь (slot 8 — 10 items)
+        # =====================================================================
+        106: {"code": "j106", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},               # Туфли с бантом (розовые)
+        107: {"code": "j107", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Берцы
+        108: {"code": "j108", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Сапоги (до колена)
+        109: {"code": "j109", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},              # Балетки
+        110: {"code": "j110", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},               # Лодочки
+        111: {"code": "j111", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},               # Платформа (босоножки на каблуке)
+        112: {"code": "j112", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": False},              # Кеды
+        113: {"code": "j113", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Ботильоны
+        114: {"code": "j114", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": False},              # Лоферы
+        115: {"code": "j115", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Ботфорты (выше колена)
+
+        # =====================================================================
+        # CAT 10: Украшения (slot 9 — 10 items)
+        # =====================================================================
+        116: {"code": "acc_j116", "slot": 9, "subtype": "jewelry"},  # Сердце
+        117: {"code": "acc_j117", "slot": 9, "subtype": "jewelry"},  # Цепочка
+        118: {"code": "acc_j118", "slot": 9, "subtype": "jewelry"},  # Чокер
+        119: {"code": "acc_j119", "slot": 9, "subtype": "jewelry"},  # Камея
+        120: {"code": "acc_j120", "slot": 9, "subtype": "jewelry"},  # Жемчуг
+        121: {"code": "acc_j121", "slot": 9, "subtype": "jewelry"},  # Кристалл
+        122: {"code": "acc_j122", "slot": 9, "subtype": "jewelry"},  # Кольца
+        123: {"code": "acc_j123", "slot": 9, "subtype": "jewelry"},  # Крест
+        124: {"code": "acc_j124", "slot": 9, "subtype": "jewelry"},  # Цветок
+        125: {"code": "acc_j125", "slot": 9, "subtype": "jewelry"},  # Соты
+
+        # =====================================================================
+        # CAT 11: Причёски (slot 10 — 10 items -> mapped to canonical hair overlays)
+        # =====================================================================
+        126: {"code": "high_pony",     "slot": 10, "subtype": "hair"},                 # Высокий хвост
+        127: {"code": "long_straight", "slot": 10, "subtype": "hair", "pink_hint": True}, # Розовые пряди
+        128: {"code": "bangs_layers",  "slot": 10, "subtype": "hair"},                 # Чёлка
+        129: {"code": "twin_tails",    "slot": 10, "subtype": "hair"},                 # Коса / два хвоста
+        130: {"code": "shoulder_bob",  "slot": 10, "subtype": "hair"},                 # Каре
+        131: {"code": "long_waves",    "slot": 10, "subtype": "hair"},                 # Волны
+        132: {"code": "messy_bun",     "slot": 10, "subtype": "hair"},                 # Два пучка / пучок
+        133: {"code": "long_straight", "slot": 10, "subtype": "hair"},                 # Длинные
+        134: {"code": "pixie",         "slot": 10, "subtype": "hair"},                 # Пикси
+        135: {"code": "short_bob",     "slot": 10, "subtype": "hair"},                 # Низкий хвост / боб
+
+        # =====================================================================
+        # CAT 12: Макияж (slot 11 — 10 items)
+        # =====================================================================
+        136: {"code": "mk_j136", "slot": 11, "subtype": "makeup"},  # Глянец
+        137: {"code": "mk_j137", "slot": 11, "subtype": "makeup"},  # Стрелки
+        138: {"code": "mk_j138", "slot": 11, "subtype": "makeup"},  # Смоки
+        139: {"code": "mk_j139", "slot": 11, "subtype": "makeup"},  # Нюд
+        140: {"code": "mk_j140", "slot": 11, "subtype": "makeup"},  # Классика
+        141: {"code": "mk_j141", "slot": 11, "subtype": "makeup"},  # Сияние
+        142: {"code": "mk_j142", "slot": 11, "subtype": "makeup"},  # Неон
+        143: {"code": "mk_j143", "slot": 11, "subtype": "makeup"},  # Вишня
+        144: {"code": "mk_j144", "slot": 11, "subtype": "makeup"},  # Персик
+        145: {"code": "mk_j145", "slot": 11, "subtype": "makeup"},  # Вино
     }
 
     def visual18_physiology_state():
         """
-        Read-only visual adapter for future physiology parameters calculated by [GPT Chat].
-        Reads optional store attributes without mutating gameplay state or inventing formulas:
+        Read-only visual adapter for physiology parameters calculated by [GPT Chat].
+        Reads optional store attributes safely without mutating gameplay state or inventing formulas:
           - phys_weight   (float, kg, baseline ~56.0)
           - phys_body_fat (float, %,  baseline ~22.0)
           - phys_muscle   (float, 0..100, baseline ~35.0)
           - phys_bust     (float, cm, baseline ~88.0)
           - phys_waist    (float, cm, baseline ~62.0)
           - phys_hips     (float, cm, baseline ~92.0)
-        Returns dict: {"active": bool, "xzoom": float, "yzoom": float, "suggested_shape": str|None, "raw": dict}
+          - phys_tan      (float, 0..100, optional skin tan hook)
+          - phys_blush    (float, 0..100, optional blush hook)
+          - phys_fatigue  (float, 0..100, optional fatigue hook)
+        Returns read-only dict of visual hints.
         """
         raw = {
             "weight":   getattr(store, "phys_weight", None),
@@ -66,14 +255,20 @@ init -1 python:
             "bust":     getattr(store, "phys_bust", None),
             "waist":    getattr(store, "phys_waist", None),
             "hips":     getattr(store, "phys_hips", None),
+            "tan":      getattr(store, "phys_tan", None),
+            "blush":    getattr(store, "phys_blush", None),
+            "fatigue":  getattr(store, "phys_fatigue", None),
         }
         active = any(v is not None for v in raw.values())
         if not active:
-            return {"active": False, "xzoom": 1.0, "yzoom": 1.0, "suggested_shape": None, "raw": raw}
+            return {
+                "active": False, "xzoom": 1.0, "yzoom": 1.0,
+                "suggested_shape": None, "tan_br": 0.0, "blush_alpha": 0.0, "fatigue_alpha": 0.0,
+                "raw": raw,
+            }
 
         xzoom = 1.0
         if raw["weight"] is not None:
-            # Gentle clamped visual horizontal scale around 56 kg baseline
             delta = (float(raw["weight"]) - 56.0) / 140.0
             xzoom = max(0.90, min(1.14, 1.0 + delta))
         elif raw["body_fat"] is not None:
@@ -95,43 +290,71 @@ init -1 python:
         elif raw["muscle"] is not None and float(raw["muscle"]) >= 65.0:
             suggested = "sport_v"
 
-        return {"active": True, "xzoom": xzoom, "yzoom": 1.0, "suggested_shape": suggested, "raw": raw}
+        tan_br = 0.0
+        if raw["tan"] is not None:
+            tan_br = -0.10 * max(0.0, min(1.0, float(raw["tan"]) / 100.0))
+        blush_alpha = max(0.0, min(1.0, float(raw["blush"]) / 100.0)) if raw["blush"] is not None else 0.0
+        fatigue_alpha = max(0.0, min(1.0, float(raw["fatigue"]) / 100.0)) if raw["fatigue"] is not None else 0.0
+
+        return {
+            "active": True, "xzoom": xzoom, "yzoom": 1.0,
+            "suggested_shape": suggested, "tan_br": tan_br,
+            "blush_alpha": blush_alpha, "fatigue_alpha": fatigue_alpha,
+            "raw": raw,
+        }
 
     def visual18_item_path(bk, j):
         meta = V18_ITEMS.get(j)
         if not meta:
             return None
-        if meta["subtype"] == "stockings":
+        sub = meta["subtype"]
+        if sub == "stockings":
             return "art/new_stockings/stock_%s_%s.webp" % (bk, meta["code"])
+        if sub == "jewelry":
+            return "art/v18_acc/%s.webp" % meta["code"]
+        if sub == "makeup":
+            return "art/v18_makeup/%s.webp" % meta["code"]
+        if sub == "hair":
+            return None
         return "art/v18_items/%s_%s.webp" % (bk, meta["code"])
+
+    def _v18_styled(path, j):
+        """Wrap an item layer path with per-item Ren'Py color/material/alpha Transform when defined."""
+        meta = V18_ITEMS.get(j)
+        if not meta:
+            return path
+        tint = meta.get("tint")
+        hue = meta.get("hue", 0)
+        sat = meta.get("sat", 1.0)
+        con = meta.get("con", 1.0)
+        br = meta.get("br", 0.0)
+        alp = meta.get("alpha", 1.0)
+        has_mat = (tint is not None) or (hue != 0) or (sat != 1.0) or (con != 1.0) or (br != 0.0)
+        if not has_mat and alp >= 0.999:
+            return path
+        m = IdentityMatrix()
+        if hue != 0:
+            m = m * HueMatrix(hue)
+        if tint is not None:
+            m = m * TintMatrix(tint)
+        if sat != 1.0:
+            m = m * SaturationMatrix(sat)
+        if con != 1.0:
+            m = m * ContrastMatrix(con)
+        if br != 0.0:
+            m = m * BrightnessMatrix(br)
+        return Transform(path, matrixcolor=(m if has_mat else None), alpha=alp)
 
     def visual18_can_render(r, underwear_only=False):
         """
-        Returns True when the equipped outfit r (wear13) can be rendered natively by the
-        Stage 1 independent layered renderer (all equipped main slots in V18_ITEMS, and at
-        least one V18_ITEMS garment is active). Falls back gracefully to legacy atelier16
-        for unmigrated Stage 2 items so all 170 items remain functional.
+        Stage 2: All 170/170 raw15 items are registered in V18_ITEMS, so any valid wear13
+        array renders natively through the independent per-item layered renderer.
         """
         if not r or len(r) < 12:
             return False
-        if underwear_only:
-            return (r[4] in V18_ITEMS) or (r[5] in V18_ITEMS) or (r[6] in V18_ITEMS)
-        # Main clothing slots: 0=jacket, 1=top, 2=bottom, 3=dress
-        has_v18 = False
-        for s in (0, 1, 2, 3):
-            j = r[s]
-            if j >= 0:
-                if j not in V18_ITEMS:
-                    return False
-                has_v18 = True
-        if not has_v18:
-            # Pure underwear / stockings / shoes combo
-            for s in (4, 5, 6, 8):
-                if r[s] in V18_ITEMS:
-                    has_v18 = True
-        return has_v18
+        return True
 
-    def visual18_displayable(r, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, underwear_only=False):
+    def visual18_displayable(r, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, underwear_only=False, prefer_creator_hair=False):
         hair = hair or hair_id
         hstyle = hstyle or hair_style
         eye = eye or eye_color
@@ -141,29 +364,26 @@ init -1 python:
         skin = skin or skin_tone
 
         phys = visual18_physiology_state()
-        eff_shape = phys["suggested_shape"] if (phys["active"] and phys["suggested_shape"] and shape == "hourglass") else shape
+        if phys["suggested_shape"] and shape == "hourglass" and build == "medium":
+            shape = phys["suggested_shape"]
 
         build_row = _lookup_row(creator_builds, build)
-        shape_row = _lookup_row(creator_shapes, eff_shape)
-        active_bk = _active_body_key16(build, eff_shape)
+        shape_row = _lookup_row(creator_shapes, shape)
+        active_bk = _active_body_key16(build, shape)
         x0 = 184
 
-        # Base body path + skin mask (cropped to canonical 783x1728)
-        if build != "medium" and eff_shape == "hourglass":
+        # Base anatomical body & skin mask
+        if build != "medium" and shape == "hourglass":
             bpath, mpath = build_row[3], build_row[4]
-            base_crop = Crop((x0, 0, 783, 1728), bpath)
-            mask_crop = Crop((x0, 0, 783, 1728), mpath)
-            bxzoom = 1.0 * phys["xzoom"]
-            byzoom = 1.0 * phys["yzoom"]
+            is_precrop = False
+            bxzoom, byzoom = 1.0 * phys["xzoom"], 1.0 * phys["yzoom"]
         else:
             bpath, mpath = shape_row[2], shape_row[3]
-            base_crop = bpath
-            mask_crop = mpath
-            b_scale = 1.0 if build == "medium" else (0.94 if build == "slim" else (1.01 if build == "athletic" else 1.08))
-            bxzoom = b_scale * phys["xzoom"]
+            is_precrop = True
+            bxzoom = (1.0 if build == "medium" else (0.94 if build == "slim" else (1.01 if build == "athletic" else 1.08))) * phys["xzoom"]
             byzoom = 1.0 * phys["yzoom"]
 
-        # Resolve active V18 items by slot
+        # Unpack wear13 slots safely
         j_jacket  = -1 if underwear_only else (r[0] if r[0] in V18_ITEMS else -1)
         j_top     = -1 if underwear_only else (r[1] if r[1] in V18_ITEMS else -1)
         j_bottom  = -1 if underwear_only else (r[2] if r[2] in V18_ITEMS else -1)
@@ -171,39 +391,53 @@ init -1 python:
         j_panties = r[4] if r[4] in V18_ITEMS else -1
         j_bra     = r[5] if r[5] in V18_ITEMS else -1
         j_stock   = r[6] if r[6] in V18_ITEMS else -1
+        j_tights  = r[7] if r[7] in V18_ITEMS else -1
         j_shoes   = -1 if underwear_only else (r[8] if r[8] in V18_ITEMS else -1)
+        j_jewelry = r[9] if r[9] in V18_ITEMS else -1
+        j_hair    = r[10] if r[10] in V18_ITEMS else -1
+        j_makeup  = r[11] if r[11] in V18_ITEMS else -1
 
-        m_jacket = V18_ITEMS.get(j_jacket)
-        m_top    = V18_ITEMS.get(j_top)
-        m_bottom = V18_ITEMS.get(j_bottom)
-        m_dress  = V18_ITEMS.get(j_dress)
-        m_shoes  = V18_ITEMS.get(j_shoes)
+        meta_bot   = V18_ITEMS.get(j_bottom)
+        meta_dress = V18_ITEMS.get(j_dress)
+        meta_top   = V18_ITEMS.get(j_top)
+        meta_shoe  = V18_ITEMS.get(j_shoes)
+        meta_jack  = V18_ITEMS.get(j_jacket)
 
-        is_pants = bool(m_bottom and m_bottom["subtype"] == "pants")
-        is_skirt = bool(m_bottom and m_bottom["subtype"] == "skirt")
-        low_cut  = bool((m_top and m_top.get("low_cut")) or (m_dress and m_dress.get("low_cut")))
-        high_hem = bool(m_dress and m_dress.get("high_hem"))
-        hide_arms = bool((m_jacket and m_jacket.get("sleeves")) or (m_top and m_top.get("sleeves")) or (m_dress and m_dress.get("sleeves")))
-        lower_occ = "legs" if is_pants else ("hips" if (is_skirt or (m_dress and not high_hem)) else "none")
+        is_pants = bool(meta_bot and meta_bot["subtype"] == "pants")
+        is_skirt = bool(meta_bot and meta_bot["subtype"] == "skirt")
+        low_cut  = bool((meta_top and meta_top.get("low_cut")) or (meta_dress and meta_dress.get("low_cut")))
+        high_hem = bool(meta_dress and meta_dress.get("high_hem"))
+        hide_arms = bool((meta_jack and meta_jack.get("sleeves")) or (meta_top and meta_top.get("sleeves")))
 
-        # 1. Base body + optional bare-chest/upper-thigh skin patches BEFORE skin-tone recolor
-        base_layers = [(0, 0), base_crop]
+        # Occlusion band for base body
+        if is_pants and not meta_bot.get("short_legs"):
+            lower_occ = "legs"
+        elif is_skirt or (meta_dress and not high_hem):
+            lower_occ = "hips"
+        else:
+            lower_occ = "none"
+
+        # 1. Base body + skin tone recoloring (plus read-only physiology tan hook if active)
+        base_crop = bpath if is_precrop else Crop((x0, 0, 783, 1728), bpath)
+        mask_crop = mpath if is_precrop else Crop((x0, 0, 783, 1728), mpath)
+        smat = _skin_matrix16(skin)
+        if phys["tan_br"] != 0.0:
+            smat = (smat if smat is not None else IdentityMatrix()) * BrightnessMatrix(phys["tan_br"])
+
+        base_args = [(0, 0), base_crop]
         if low_cut:
             cpath = "art/v18_aux/%s_chest.webp" % active_bk
             if renpy.loadable(cpath):
-                base_layers.extend([(0, 0), cpath])
+                base_args.extend([(0, 0), cpath])
         if high_hem:
             tpath = "art/v18_aux/%s_thigh.webp" % active_bk
             if renpy.loadable(tpath):
-                base_layers.extend([(0, 0), tpath])
+                base_args.extend([(0, 0), tpath])
 
-        base_comp = Composite((783, 1728), *base_layers) if len(base_layers) > 2 else base_crop
-
-        # Apply skin-tone recolor to skin pixels (base + chest/thigh patches)
-        smat = _skin_matrix16(skin)
+        base_comp = Composite((783, 1728), *base_args) if len(base_args) > 2 else base_crop
         if smat is not None:
-            # Recolor base skin via mask_crop, plus recolor chest/thigh patches directly
-            recolor_args = [(0, 0), base_comp, (0, 0), AlphaMask(Transform(base_crop, matrixcolor=smat), mask_crop)]
+            skin_layer = AlphaMask(Transform(base_crop, matrixcolor=smat), mask_crop)
+            recolor_args = [(0, 0), base_comp, (0, 0), skin_layer]
             if low_cut:
                 cpath = "art/v18_aux/%s_chest.webp" % active_bk
                 if renpy.loadable(cpath):
@@ -214,12 +448,12 @@ init -1 python:
                     recolor_args.extend([(0, 0), Transform(tpath, matrixcolor=smat)])
             base_comp = Composite((783, 1728), *recolor_args)
 
-        # Apply anatomical base-body occlusion mask (prevents skin/shorts/arm bleed-through!)
+        # Apply anatomical base-body occlusion mask
         occ_path = "art/v18_aux/%s_occ_%s_%s.webp" % (active_bk, "a1" if hide_arms else "a0", lower_occ)
         if (hide_arms or lower_occ != "none") and renpy.loadable(occ_path):
             base_comp = AlphaMask(base_comp, occ_path)
 
-        # Hide flat bare feet beneath closed/heeled shoes so bare toes NEVER stick out beside shoes!
+        # Hide flat bare feet beneath shoes so bare toes never poke out
         if j_shoes >= 0:
             nf_path = "art/v18_aux/%s_occ_nofeet.webp" % active_bk
             if renpy.loadable(nf_path):
@@ -228,95 +462,89 @@ init -1 python:
         # 2. Build independent Z-order garment stack
         stack = [(0, 0), base_comp]
 
-        # Panties (slot 4) — only visible when not covered by opaque pants/skirt/dress
+        # Restore natural bare midriff skin when wearing a crop-top over pants/skirt
+        if meta_top and meta_top.get("cropped") and lower_occ != "none":
+            mpath_mid = "art/v18_aux/%s_midriff.webp" % active_bk
+            if renpy.loadable(mpath_mid):
+                mdisp = Transform(mpath_mid, matrixcolor=smat) if smat is not None else mpath_mid
+                stack.extend([(0, 0), mdisp])
+
+        # Panties (slot 4) — visible when not covered by opaque pants/skirt/dress
         if j_panties >= 0 and lower_occ == "none" and not high_hem:
             p = visual18_item_path(active_bk, j_panties)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), p])
+                stack.extend([(0, 0), _v18_styled(p, j_panties)])
 
-        # Bra (slot 5) — only visible when no top/dress covers bust
+        # Bra (slot 5) — visible when no top/dress covers bust
         if j_bra >= 0 and j_top < 0 and j_dress < 0:
             p = visual18_item_path(active_bk, j_bra)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), p])
+                stack.extend([(0, 0), _v18_styled(p, j_bra)])
 
-        # Stockings (slot 6) — hidden under opaque pants; sits cleanly BELOW shoes/boots/skirts/dresses!
+        # Stockings (slot 6) or Full Tights (slot 7) — hidden under opaque pants, sits BELOW shoes/skirts/dresses
         if not is_pants:
-            stock_key = None
-            if j_stock >= 0:
-                stock_key = V18_ITEMS[j_stock]["code"]
-            else:
-                # Support non-Stage1 stocking items via existing pick_stockings16 fallback
-                sk_fb = pick_stockings16(r)
-                if sk_fb and sk_fb != "none":
-                    stock_key = sk_fb
-            if stock_key and (active_bk, stock_key) in fitted_stockings16:
-                sp = fitted_stockings16[(active_bk, stock_key)]
-                if renpy.loadable(sp):
-                    stack.extend([(0, 0), sp])
+            leg_j = j_stock if j_stock >= 0 else j_tights
+            if leg_j >= 0:
+                p = visual18_item_path(active_bk, leg_j)
+                if p and renpy.loadable(p):
+                    stack.extend([(0, 0), _v18_styled(p, leg_j)])
 
-        # Pants vs Shoe height Z-order interaction:
-        #   - High boots (Берцы) + slim leggings -> boots render OVER leggings!
-        #   - High boots + straight jeans/cargo -> pants drape OVER boot shaft!
-        #   - Low shoes (sneakers/pumps) + any pants -> pants drape OVER shoe collar!
+        # High boots go ABOVE leggings/skirts/dresses; low shoes go BELOW straight/wide pants
         boots_over_pants = bool(
-            m_shoes and m_shoes.get("shoe_height") == "high" and (
-                not is_pants or (m_bottom and m_bottom.get("pant_fit") == "slim")
-            )
+            meta_shoe and meta_shoe.get("shoe_height") == "high"
+            and (not is_pants or meta_bot.get("pant_fit") == "slim")
         )
 
-        # Arched instep skin for heeled pumps (recolored to active skin tone!)
-        if j_shoes == 110:
-            ps_path = "art/v18_aux/%s_j110_skin.webp" % active_bk
-            if renpy.loadable(ps_path):
-                ps_disp = Transform(ps_path, matrixcolor=smat) if smat is not None else ps_path
-                stack.extend([(0, 0), ps_disp])
+        # Heeled pumps/sandals arched-instep skin patch (recolored with skin tone!)
+        if meta_shoe and meta_shoe.get("heel_skin"):
+            skp = "art/v18_aux/%s_j110_skin.webp" % active_bk
+            if renpy.loadable(skp):
+                skd = Transform(skp, matrixcolor=smat) if smat is not None else skp
+                stack.extend([(0, 0), skd])
 
-        # Shoes under pants (if low shoes or straight pants over boots)
         if j_shoes >= 0 and not boots_over_pants:
             p = visual18_item_path(active_bk, j_shoes)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), p])
+                stack.extend([(0, 0), _v18_styled(p, j_shoes)])
 
-        # Dress OR Top + Bottom (with waist tucking Z-order!)
+        # Dress OR Top + Bottom
         if j_dress >= 0:
             p = visual18_item_path(active_bk, j_dress)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), p])
+                stack.extend([(0, 0), _v18_styled(p, j_dress)])
         else:
-            tuck_top = bool(m_top and m_top.get("tuck", True))
-            if tuck_top:
+            tuck = True if (meta_top is None or meta_top.get("tuck", True)) else False
+            if tuck:
                 if j_top >= 0:
                     p = visual18_item_path(active_bk, j_top)
                     if p and renpy.loadable(p):
-                        stack.extend([(0, 0), p])
+                        stack.extend([(0, 0), _v18_styled(p, j_top)])
                 if j_bottom >= 0:
                     p = visual18_item_path(active_bk, j_bottom)
                     if p and renpy.loadable(p):
-                        stack.extend([(0, 0), p])
+                        stack.extend([(0, 0), _v18_styled(p, j_bottom)])
             else:
                 if j_bottom >= 0:
                     p = visual18_item_path(active_bk, j_bottom)
                     if p and renpy.loadable(p):
-                        stack.extend([(0, 0), p])
+                        stack.extend([(0, 0), _v18_styled(p, j_bottom)])
                 if j_top >= 0:
                     p = visual18_item_path(active_bk, j_top)
                     if p and renpy.loadable(p):
-                        stack.extend([(0, 0), p])
+                        stack.extend([(0, 0), _v18_styled(p, j_top)])
 
-        # Shoes over leggings / bare legs / skirts / dresses
         if j_shoes >= 0 and boots_over_pants:
             p = visual18_item_path(active_bk, j_shoes)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), p])
+                stack.extend([(0, 0), _v18_styled(p, j_shoes)])
 
-        # Outerwear / Jacket (slot 0) — always above tops, bottoms, dresses
+        # Outerwear / Jacket (slot 0)
         if j_jacket >= 0:
             p = visual18_item_path(active_bk, j_jacket)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), p])
+                stack.extend([(0, 0), _v18_styled(p, j_jacket)])
 
-        # Foreground hands (recolored with skin tone!) so hands never get clipped by skirts/coats
+        # Foreground hands (recolored with skin tone!)
         hpath = "art/v18_aux/%s_hands.webp" % active_bk
         if renpy.loadable(hpath):
             hdisp = Transform(hpath, matrixcolor=smat) if smat is not None else hpath
@@ -334,7 +562,13 @@ init -1 python:
         else:
             args.extend([(0, 0), body_comp])
 
-        # 4. Eyes, Lips, Hair (canonical Creator v9 overlays)
+        # 4. Jewelry (slot 9) — sits cleanly on canonical neck/collarbone/ears above neckline
+        if j_jewelry >= 0:
+            jp = visual18_item_path(active_bk, j_jewelry)
+            if jp and renpy.loadable(jp):
+                args.extend([(0, 0), jp])
+
+        # 5. Eyes, Lips, Makeup (slot 11)
         erow = _lookup_row(creator_eyes, eye)
         if erow[3]:
             args.extend([(erow[4] - x0, erow[5]), erow[3]])
@@ -343,11 +577,24 @@ init -1 python:
         if lrow[2]:
             args.extend([(lrow[3] - x0, lrow[4]), lrow[2]])
 
-        if hstyle == "long_straight" and hair == "pink":
+        if j_makeup >= 0:
+            mp = visual18_item_path(active_bk, j_makeup)
+            if mp and renpy.loadable(mp):
+                args.extend([(0, 0), mp])
+
+        # 6. Hair (slot 10 overrides hstyle when in wardrobe/game; Creator UI preserves hair_style)
+        eff_hstyle = hstyle
+        eff_hair = hair
+        if (not prefer_creator_hair) and j_hair >= 0:
+            hmeta = V18_ITEMS.get(j_hair)
+            if hmeta:
+                eff_hstyle = hmeta["code"]
+
+        if eff_hstyle == "long_straight" and eff_hair == "pink":
             args.extend([(407 - x0, 48), "art/new_hair/style_long_straight_pink.png"])
         else:
-            hrow = _lookup_row(creator_hairstyles, hstyle)
-            hmat = _hair_matrix16(hair)
+            hrow = _lookup_row(creator_hairstyles, eff_hstyle)
+            hmat = _hair_matrix16(eff_hair)
             hdisp = Transform(hrow[3], matrixcolor=hmat) if hmat is not None else hrow[3]
             args.extend([(hrow[4] - x0, hrow[5]), hdisp])
 

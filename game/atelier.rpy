@@ -217,10 +217,10 @@ init python:
             return build
         return shape
 
-    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None, wear=None):
+    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
         kind = kind or "skirt"
         if wear is not None and visual18_can_render(wear, underwear_only=(kind == "base")):
-            return visual18_displayable(wear, hair=hair, hstyle=hstyle, eye=eye, lip=lip, build=build, shape=shape, skin=skin, underwear_only=(kind == "base"))
+            return visual18_displayable(wear, hair=hair, hstyle=hstyle, eye=eye, lip=lip, build=build, shape=shape, skin=skin, underwear_only=(kind == "base"), prefer_creator_hair=prefer_creator_hair)
         hair = hair or hair_id
         hstyle = hstyle or hair_style
         eye = eye or eye_color
@@ -326,8 +326,8 @@ init python:
 
         return Composite((783, 1728), *args)
 
-    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None, wear=None):
-        comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings, wear=wear)
+    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
+        comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings, wear=wear, prefer_creator_hair=prefer_creator_hair)
         if face_zoom:
             cropped = Crop((186, 0, 412, 620), comp)
             return [(Transform(cropped, xysize=(w, h), fit="contain"), x, y)]
@@ -346,9 +346,7 @@ init python:
         if underwear15:
             return render16(r,"base")
         if category15 in (11,12):
-            j=r[category15-1]
-            if j<0: return hero_layers16(look16(r),face_zoom=True,w=260,h=365,x=27,y=170)
-            return [(cloth16(j,260,365,True),27,170)]
+            return hero_layers16(look16(r),face_zoom=True,w=260,h=365,x=27,y=170,wear=r)
         return render16(r)
 
 screen zoom16():
