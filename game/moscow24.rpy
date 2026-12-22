@@ -77,7 +77,9 @@ init python:
     config.after_load_callbacks.append(extend24)
 
     def zone24(p):
-        return next(n for n,z in enumerate(zones24) if places.index(p) in z[3])
+        ix=places.index(p)
+        if ix>=24: return areas25[ix-24]
+        return next(n for n,z in enumerate(zones24) if ix in z[3])
 
     def trip24(dest):
         if dest==place: return 0
@@ -205,20 +207,29 @@ screen map24():
         pos (832,89)
         xysize (415,586)
         vbox:
-            spacing 13
+            spacing 8
             text zones24[zone][0] size 24 bold True color "#91e3cc"
-            for id24 in zones24[zone][3]:
-                textbutton places[id24] action SetScreenVariable("dest",id24) selected (dest==id24) xsize 367 text_size 18
+            for id24 in zone_places25(zone):
+                textbutton (places[id24]+(" · дом" if places[id24]==home25() else "")) action SetScreenVariable("dest",id24) selected (dest==id24) xsize 367 text_size 17 padding (10,6)
             $ travel24=trip24(places[dest])
             $ arrival_time24=clock+travel24
             text ("В пути %d мин   ·   %02d:%02d"%(travel24,(arrival_time24//60)%24,arrival_time24%60)) size 19 color "#efd2a8"
             text descriptions[dest] size 16 xmaximum 365
-            if dest<7:
+            if dest>=36 or dest==0:
+                $ house25=0 if dest==0 else dest-35
+                text ("Мой дом" if house25==lease25 else "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[house25][2])) size 16 color "#91e3cc"
+            if 0<dest<7:
                 text ("Отдых · еда · душ · сон","Смена · обед","Купить продукты","Прогулка · отдых · фото","Прогулка · фото","Прогулка · фото","Выполнить заказы")[dest] size 16 color "#91e3cc"
-            if dest>=7:
+            if dest>=24 and dest<36:
+                $ spot25=nightlife25[dest-24]
+                text ("%02d–%02d ч · %s · %s"%(spot25[2],spot25[3],str(spot25[5])+" ₽" if spot25[5] else "каталог","успеваю" if spot25[2]*60<=arrival_time24<spot25[3]*60 and arrival_time24+spot25[4]<=spot25[3]*60 else "вне расписания")) size 16 color "#91e3cc" xmaximum 365
+                if spot25[1]=="private":
+                    text ("Приглашение до дня %d"%ticket25 if ticket25>=day else "Сначала сходи в «Ритм» или «Орбиту»") size 16 color "#efd2a8"
+            if 7<=dest<24:
                 $ v24=venues24[dest-7]
                 text ("%s · %02d–%02d ч · %s"%(v24[2],v24[5],v24[6],str(v24[4])+" ₽" if v24[4] else "бесплатно")) size 16 color "#91e3cc" xmaximum 365
-            text "Кого можно встретить" size 18 bold True
+            if dest<24:
+                text "Кого можно встретить" size 18 bold True
             for j24,p24 in enumerate(people11):
                 if p24[3]==places[dest]:
                     $ available24=p24[5]*60<=arrival_time24 and arrival_time24+15<=p24[6]*60

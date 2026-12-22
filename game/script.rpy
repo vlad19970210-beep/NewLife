@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.18.6-gameplay"
+define config.version = "0.18.7-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -21,21 +21,23 @@ default place = "Квартира"
 default shifts = 0
 default paid = 0
 default note = ""
-define places = ("Квартира", "Кафе", "Магазин", "Парк", "Арбат", "ВДНХ", "Коворкинг")+tuple(x[0] for x in venues24)
+define places = ("Квартира", "Кафе", "Магазин", "Парк", "Арбат", "ВДНХ", "Коворкинг")+tuple(x[0] for x in venues24)+extras25
 define weekdays = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
-define descriptions = ("За окном гудят электрички. На кухне ещё стоят коробки.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")+tuple(x[1] for x in venues24)
+define descriptions = ("За окном гудят электрички. На кухне ещё стоят коробки.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")+tuple(x[1] for x in venues24)+blurbs25
 
 init python:
     def clamp(v):
         return min(100, max(0, v))
 
     def due():
-        return (day - 1) // 7 * 3500 - paid
+        return (day - 1) // 7 * 3500 + extra_paid25 - paid
 
     def regular_actions():
         # Код, действие, результат, причина блокировки.
-        if places.index(place)>=7: return local24()
-        if place == "Квартира":
+        if place!=home25():
+            if places.index(place)>=24 or place=="Квартира": return rows25()
+            if places.index(place)>=7: return local24()
+        if place == home25():
             return [
                 ("eat","Поесть","30 мин   /   +50 сытости", "Нет еды" if not food else ""),
                 ("wash","Принять душ","30 мин   /   смывает пот",""),
@@ -60,15 +62,18 @@ init python:
     def act(key):
         global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note
         global gigs, last_job, album, water, madeup, tab
+        if key in ("wine25","table25"):
+            special25(key)
+            return
         travel=trip24(key) if key in places else 0
         if key in places:
             if key == place or clock+travel>=1440:
                 return
             tab = 0
             place = key
-            dcheck = location_dresscode_check(place)
+            dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
             mood = clamp(mood + dcheck["mood_mod"])
-            note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != "Квартира" else "")
+            note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != home25() else "")
         elif key == "drink":
             pass
         elif key == "wait":
@@ -77,7 +82,14 @@ init python:
             if not any(k == key and not reason for k,title,info,reason in options_here()):
                 return
         minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0).get(key,30)
+        if key=="guest25":
+            guest=guest25()
+            minutes=20
         if travel: minutes=travel
+        if key=="enjoy25": minutes=venue25()[4]
+        if key=="stay25":
+            money-=venue25()[5]
+            minutes=0
         if key=="visit24": minutes=60
         if key.startswith("set"):
             minutes = 0
@@ -90,7 +102,7 @@ init python:
         if key in places:
             gl_last = max(0,gl_last - travel_cost())
         if key == "gig":
-            dcheck = location_dresscode_check(place)
+            dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
             pay = int(round((gig_pay() + (appearance()*2+rating("photoskl") if place=="Арбат" else 0)) * archetype_pay_mult("gig") * dcheck["pay_mult"]))
             money += pay
             gigs += 1
@@ -149,12 +161,18 @@ init python:
             money -= amount
             paid += amount
             note = "Перевела хозяйке %d ₽." % amount
-        gl_tick(key,minutes,before10)
+        if key=="guest25": nearby25(guest)
+        if key=="enjoy25": enjoy25()
+        gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
         public11(key)
         if travel: arrival24()
         if key=="visit24": visit24()
-        if key == "sleep" or clock >= 1440:
+        if key in ("sleep","stay25") or clock >= 1440:
+            previous=place
+            evening_note=note
             note = "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
+            if key=="stay25": note="Утро в отеле."
+            elif key=="enjoy25": note=evening_note+" Утром я дома."
             water = clamp(water - 15)
             madeup = False
             wear13[11]=-1
@@ -163,7 +181,7 @@ init python:
             past9.append(tuple(inclinations))
             day += 1
             clock = 480
-            place = places[0]
+            place = previous if key=="stay25" else home25()
             health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
             before_night=snap10()
             gl_reset()
@@ -174,11 +192,12 @@ init python:
             cityday24()
             morning23()
             note+=" "+bodymsg
-            if (day - 1) % 7 == 0:
-                amount = min(3500, money)
-                money -= amount
-                paid += amount
-                note += " За аренду списано %d ₽." % amount
+            if key=="stay25":
+                sweat=0
+                if places.index(place)==35: fullness=clamp(fullness+45)
+            elif key=="sleep":
+                mood=clamp(mood+rentals25[lease25][4])
+            settle25()
             if not food and money < 220 and fullness < 35:
                 food = 1
                 note += " Соседка оставила мне завтрак."
@@ -191,6 +210,27 @@ label start:
 label daily:
     $ renpy.retain_after_load()
     call screen city
+    if _return=="housing25":
+        call screen housing25
+        if _return!="back25":
+            $ move25(_return)
+        jump daily
+    if _return=="dating25":
+        call screen dating25
+        if _return!="back25":
+            $ selected11=_return
+            $ socialpage=1
+            jump social_loop
+        jump daily
+    if _return=="shop25":
+        call screen boutique25
+        jump daily
+    if _return=="table25":
+        $ act("table25")
+        if open_date20():
+            $ mindpage=2
+            jump mind_loop
+        jump daily
     if _return=="map24":
         call screen map24
         if isinstance(_return, tuple):

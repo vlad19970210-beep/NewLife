@@ -99,7 +99,7 @@ screen city():
             text ("До повышения   ·   %d" % (3-shifts) if shifts<3 else "Ставка   ·   1 200 ₽") color "#91e3cc"
             null height 6
             text "Аренда   /   день [rentday]" bold True
-            text "3 500 ₽ каждые 7 дней" size 18
+            text ("К оплате ≈ %d ₽"%forecast25()) size 17
             text "Долг   ·   [debt] ₽" color "#f1be89"
     frame:
         pos (397,105)
@@ -109,9 +109,11 @@ screen city():
             hbox:
                 spacing 6
                 textbutton "Карта Москвы" action Return("map24") text_color "#91e3cc" text_size 18 padding (12,11)
-                textbutton "Городские новости" action Return("news24") text_size 17 padding (10,12)
-                if place!="Квартира":
-                    textbutton "Домой" action Return("Квартира") sensitive (clock+trip24("Квартира")<1440) text_size 17 padding (10,12)
+                textbutton "Новости" action Return("news24") text_size 17 padding (10,12)
+                textbutton "Жильё" action Return("housing25") text_size 17 padding (10,12)
+                textbutton "Знакомства" action Return("dating25") text_color "#edaabd" text_size 17 padding (10,12)
+                if place!=home25():
+                    textbutton "Домой" action Return(home25()) sensitive (clock+trip24(home25())<1440) text_size 17 padding (10,12)
                 if nearby24>0 and together11(nearby24):
                     textbutton ("Рядом · "+people11[nearby24][0]) action Return("near24") text_size 17 padding (10,12)
                 textbutton "Ждать" action Return("wait") text_size 17 padding (10,12)

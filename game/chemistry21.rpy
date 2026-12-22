@@ -48,7 +48,8 @@ init python:
         return " Эта тема особенно важна для нас обоих."
 
     def crowd21():
-        if place=="Квартира": return -1
+        if place in ("Квартира",home25()) or places.index(place)>=36: return -1
+        if venue25(): return 3 if venue25()[1] in ("club","private","bar") else 1
         if places.index(place)>=7: return next(p[4] for p in extra24 if p[3]==place)
         if place=="Парк" or place=="Коворкинг": return 2
         if place in ("Арбат","ВДНХ"): return 3
