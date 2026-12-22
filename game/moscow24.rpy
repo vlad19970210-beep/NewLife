@@ -217,7 +217,7 @@ screen map24():
             text descriptions[dest] size 16 xmaximum 365
             if dest>=36 or dest==0:
                 $ house25=0 if dest==0 else dest-35
-                text ("Мой дом" if house25==lease25 else "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[house25][2])) size 16 color "#91e3cc"
+                text ("Мой дом" if house25==lease25 else "В собственности · переезд через «Жильё»" if house25 in deeds26 else "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[house25][2])) size 16 color "#91e3cc"
             if 0<dest<7:
                 text ("Отдых · еда · душ · сон","Смена · обед","Купить продукты","Прогулка · отдых · фото","Прогулка · фото","Прогулка · фото","Выполнить заказы")[dest] size 16 color "#91e3cc"
             if dest>=24 and dest<36:

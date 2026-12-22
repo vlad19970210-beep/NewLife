@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.18.7-gameplay"
+define config.version = "0.19-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -132,7 +132,7 @@ init python:
             mood = clamp(mood - 10 + dcheck["mood_mod"])
             note = "Смена закончилась. Заработала %d ₽ (чаевые %d ₽). %s" % (wage, tips, dcheck["reaction"])
             if shifts == 3:
-                note += " Меня взяли в штат! Ставка выросла до 1 200 ₽ плюс чаевые."
+                note += " Теперь я постоянная сменщица. Ставка выросла до 1 200 ₽ плюс чаевые."
         elif key == "buy":
             food += 3
             money -= 300
@@ -198,6 +198,7 @@ init python:
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4])
             settle25()
+            tick26()
             if not food and money < 220 and fullness < 35:
                 food = 1
                 note += " Соседка оставила мне завтрак."
@@ -210,6 +211,16 @@ label start:
 label daily:
     $ renpy.retain_after_load()
     call screen city
+    if _return=="economy26":
+        call screen economy26
+        if _return in places:
+            $ act(_return)
+        if _return!="rent":
+            jump daily
+        call screen housing25
+        if _return!="back25":
+            $ move25(_return)
+        jump daily
     if _return=="housing25":
         call screen housing25
         if _return!="back25":

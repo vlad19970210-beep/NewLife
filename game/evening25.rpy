@@ -38,17 +38,18 @@ init python:
         return rentals25[lease25][0]
 
     def forecast25():
-        return 3500+premium25+(7-(day-1)%7)*(rentals25[lease25][2]-500)
+        return 3500+premium25+(7-(day-1)%7)*(rent26(lease25)-500)
 
     def settle25():
         global money,paid,extra_paid25,premium25,note
-        premium25+=rentals25[lease25][2]-500
+        premium25+=rent26(lease25)-500
         if (day-1)%7==0:
             bill=3500+premium25
             extra_paid25+=premium25
             premium25=0
-            amount=min(money,bill)
-            money-=amount
+            amount=min(funds26(),bill)
+            debit26(amount)
+            record26("Аренда · оплачено %d из %d ₽."%(amount,bill))
             paid+=amount
             note+=" Аренда · %d из %d ₽."%(amount,bill)
 
@@ -57,14 +58,14 @@ init python:
         if moved25==day: return "Завтра"
         if clock+60>=1440: return "Поздно"
         if open_date20(): return "Сначала заверши встречу"
-        if money<rentals25[i][3]: return "Мало денег"
+        if money<movefee26(i): return "Мало денег"
         return ""
 
     def move25(i):
         global lease25,money,clock,moved25,place,tab,note,nearby24,water,fullness
         if i not in range(len(rentals25)) or move_lock25(i): return
         before=snap10()
-        money-=rentals25[i][3]
+        money-=movefee26(i)
         lease25=i
         moved25=day
         clock+=60
@@ -267,7 +268,7 @@ screen housing25():
             for n25,h25 in enumerate(rentals25):
                 button:
                     xysize (1110,92)
-                    action Confirm("Переехать? Плата за переезд %d ₽. Аренда %d ₽ за ночь."%(h25[3],h25[2]),Return(n25))
+                    action Confirm("Переехать? Плата за переезд %d ₽. Аренда %d ₽ за ночь."%(movefee26(n25),rent26(n25)),Return(n25))
                     sensitive (not move_lock25(n25))
                     hbox:
                         spacing 20
@@ -277,9 +278,9 @@ screen housing25():
                             text zones24[h25[1]][0] size 17 color "#bacdda"
                         vbox:
                             xsize 430
-                            text ("%d ₽ за ночь · %d ₽ в неделю"%(h25[2],7*h25[2])) size 19
+                            text ("В собственности" if n25 in deeds26 else "%d ₽ за ночь · %d ₽ в неделю"%(rent26(n25),7*rent26(n25))) size 19
                             text ("Настроение после сна дома +%d"%h25[4]) size 16 color "#91e3cc"
-                        text (move_lock25(n25) or "Переезд · %d ₽"%h25[3]) size 18 color "#efd2a8" yalign 0.5
+                        text (move_lock25(n25) or "Переезд · %d ₽"%movefee26(n25)) size 18 color "#efd2a8" yalign 0.5
 
 screen boutique25():
     style_prefix "edit"

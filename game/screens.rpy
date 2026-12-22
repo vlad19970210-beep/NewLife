@@ -95,9 +95,8 @@ screen city():
                 spacing 12
                 textbutton "Организм" action Return("body12") text_size 18 text_color "#91e3cc" padding (10,6)
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
-            text "Смен в кафе   ·   [shifts]"
-            text ("До повышения   ·   %d" % (3-shifts) if shifts<3 else "Ставка   ·   1 200 ₽") color "#91e3cc"
-            null height 6
+            textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
+            text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
             text "Аренда   /   день [rentday]" bold True
             text ("К оплате ≈ %d ₽"%forecast25()) size 17
             text "Долг   ·   [debt] ₽" color "#f1be89"
