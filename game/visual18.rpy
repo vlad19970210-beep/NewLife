@@ -73,7 +73,7 @@ init -1 python:
         # =====================================================================
         4:   {"code": "j004", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False},                                          # Платье в цветах
         5:   {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False},                                          # Платье из сатина
-        46:  {"code": "j149", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False,  "tint": "#ffe0f0", "br": 0.08},           # Зефир (нежно-розовое)
+        46:  {"code": "j149", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": True,   "tint": "#ffe0f0", "br": 0.08},           # Зефир (нежно-розовое)
         47:  {"code": "j150", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False, "tint": "#843648", "br": 0.08},           # Гранж (тёмно-бордовое)
         48:  {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False, "tint": "#7c2642", "br": 0.14, "con": 1.15}, # Вечернее (бордовый бархат)
         49:  {"code": "j004", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False, "tint": "#c8e0f8", "hue": -35},           # Сарафан (голубой летний)
@@ -84,7 +84,7 @@ init -1 python:
         54:  {"code": "j004", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False, "tint": "#e6d0f4", "hue": 45},            # Прованс (лавандовое)
         55:  {"code": "j005", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False, "tint": "#ece4da", "br": 0.42, "sat": 0.35}, # Жемчуг (жемчужно-белое)
         146: {"code": "j146", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": True},                                           # Клубное мини-платье
-        149: {"code": "j149", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False},                                           # Розовое атласное мини
+        149: {"code": "j149", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": True},                                           # Розовое атласное мини
         150: {"code": "j150", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True,  "high_hem": False},                                          # Готическое кружевное
 
         # =====================================================================
@@ -463,7 +463,7 @@ init -1 python:
         stack = [(0, 0), base_comp]
 
         # Restore natural bare midriff skin when wearing a crop-top over pants/skirt
-        if meta_top and meta_top.get("cropped") and lower_occ != "none":
+        if j_dress < 0 and lower_occ != "none":
             mpath_mid = "art/v18_aux/%s_midriff.webp" % active_bk
             if renpy.loadable(mpath_mid):
                 mdisp = Transform(mpath_mid, matrixcolor=smat) if smat is not None else mpath_mid
