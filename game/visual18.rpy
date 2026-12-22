@@ -412,7 +412,7 @@ init -1 python:
         # Occlusion band for base body
         if is_pants and not meta_bot.get("short_legs"):
             lower_occ = "legs"
-        elif is_skirt or (meta_dress and not high_hem):
+        elif is_skirt or is_pants or (meta_dress and not high_hem):
             lower_occ = "hips"
         else:
             lower_occ = "none"
