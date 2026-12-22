@@ -43,7 +43,7 @@ init python:
         return effort12(i)
 
     def desire10():
-        return clamp(18+18*nature[3]+(hormones12()[0]-50)//12+(mood-50)//3-strain//3-max(0,55-gl_sleep)//2+min(25,arousal9//6))
+        return clamp(18+drive21()+18*nature[3]+(hormones12()[0]-50)//12+(mood-50)//3-strain//3-max(0,55-gl_sleep)//2+min(25,arousal9//6))
 
     def snap10():
         return (strain,mood,gl_will)
@@ -100,6 +100,7 @@ init python:
         global sleep_minutes10,drift10,pending10,sober10,scroll10
         if before is None: before=snap10()
         night18()
+        night21()
         sleep_minutes10=drift10=pending10=0
         sober10=0 if "drink10" in used10 else sober10+1
         scroll10=0 if "feed10" in used10 else scroll10+1

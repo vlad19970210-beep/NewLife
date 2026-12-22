@@ -84,7 +84,10 @@ init python:
         if not met11[i]: return [("meet","Познакомиться",15,local)]
         if socialpage==1:
             if i==0: return [("family","Поделиться переживаниями",30,"")]
-            if partner11==i: return [("date","Предложить свидание",60,dateblock11(i)),("end","Завершить отношения",15,"")]
+            if partner11==i:
+                rows=[("date","Предложить свидание",60,dateblock11(i))]
+                if jealousy21.get(i,0): rows.append(("repair21","Обсудить ревность",25,""))
+                return rows+[("end","Завершить отношения",15,"")]
             return [("date","Предложить свидание",60,dateblock11(i)),("pair","Обсудить отношения",30,"Уже в отношениях" if partner11>=0 else "Сначала помириться" if i in fights11 else "Дружба 70 и два свидания" if rel11[i]<70 or dates11[i]<2 else "")]
         rows=[("chat","Поговорить лично",30,local),("text","Написать сообщение",10,""),("support","Попросить поддержки",20,"Сначала помириться" if i in fights11 else "Нужна дружба" if rel11[i]<50 else "")]
         if i in promises11:
@@ -188,12 +191,16 @@ init python:
             topic="date10"
             change11(i,2)
             detail="Свидание состоялось. Завершение встречи можно выбрать в разделе «Психология» → «Близость»."
+            detail+=date21(i)
+        elif key=="repair21":
+            detail=resolve21(i)
         elif key=="pair":
             partner11=i
             detail="Мы оба хотим быть вместе. Договорились встречаться только друг с другом."
         elif key=="end":
             global plan12
             plan12=False
+            jealousy21.pop(i,None)
             partner11=-1
             dates11[i]=0
             if today11==i: used10["no10"]=1
@@ -255,8 +262,8 @@ screen social11():
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 9
-                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История")):
-                    textbutton word action [SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
+                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История","Влечение")):
+                    textbutton word action [SetVariable("selected11",target11() if idx==5 and (i==0 or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
             if socialpage<2:
                 hbox:
                     spacing 30
@@ -290,8 +297,12 @@ screen social11():
                                     xysize (752,24)
                                     text row[1] size 17 yalign 0.5
                                     text (why or "%d мин"%row[2]) size 16 xalign 1.0 yalign 0.5 color "#f7cf9f"
+                        if socialpage==1 and i>0 and met11[i]:
+                            text ("Интерес %d   ·   Ревность %d   ·   Подробнее во вкладке «Влечение»"%(interest21(i),jealousy21.get(i,0))) size 16 color "#91e3cc"
                         if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
                             textbutton "Завершить встречу" action Return("mind")
+            elif socialpage==5:
+                use chemistry_panel21
             elif socialpage==2:
                 text ("Известность в Москве   ·   %d / 100"%fame11) color "#91e3cc" size 22
                 text "С 20 очков меня узнают при знакомстве. Репутация в каждом кругу меняется отдельно." size 18

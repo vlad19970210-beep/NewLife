@@ -39,7 +39,7 @@ init python:
         if tab==4:
             return [("talk","Завести разговор","30 мин   /   общение",""),
                     ("speech","Выступить перед группой","30 мин   /   выступление на публике",""),
-                    ("flirt","Начать флирт","30 мин   /   настроение","Нужна выдержка 45" if rating("inhib")<45 else "")]
+                    ("flirt","Начать флирт",hint21(),"Нужна выдержка 45" if rating("inhib")<45 else "")]
         rows=[]
         for k,title,info,why in local_options():
             if k in ("work","gig","desk") and water<20: why="Вода от 20"
@@ -92,6 +92,7 @@ init python:
         elif key=="flirt":
             mood=clamp(mood+15)
             note="Я первой подошла познакомиться. Мы обменялись номерами."
+            flirt21()
         elif key=="talk":
             mood=clamp(mood+5+rating("humint")//10)
             note="Разговорились с прохожей. Оказалось, мы любим одни и те же книги."

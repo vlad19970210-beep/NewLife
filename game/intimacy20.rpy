@@ -57,6 +57,7 @@ init python:
             else:
                 msg+=" "+replies20[i]
             past_topic20[i]=(day,k)
+            msg+=match21(i,k)
             recall20[i]=(day,msg)
             journal18(people11[i][0]+" · "+topics20[k][0]+". Доверие %d/100."%trust20[i])
         else:
