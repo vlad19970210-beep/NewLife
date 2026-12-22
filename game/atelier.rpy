@@ -1,27 +1,55 @@
+define coords16 = (
+ (),
+ ((15,27,296,275),(387,7,175,303),(636,24,296,276),(948,24,300,275),
+ (12,333,299,282),(325,332,292,286),(688,317,192,305),(966,317,260,305),
+ (11,645,297,286),(316,635,308,298),(630,643,308,291),(1006,633,182,309),
+ (12,946,295,307),(316,959,307,286),(630,957,304,289),(946,948,301,298)),
+ ((47,7,227,320),(364,8,194,318),(620,10,280,318),(937,12,249,312),
+ (28,340,270,357),(347,335,232,362),(683,342,164,353),(989,339,174,355),
+ (18,727,293,222),(326,722,273,230),(613,720,295,235),(925,725,288,228),
+ (40,962,244,320),(328,962,271,321),(673,964,183,318),(937,961,264,324)),
+ ((16,19,244,309),(294,35,236,288),(553,16,260,311),(828,23,250,302),
+ (16,347,247,310),(305,374,212,267),(559,346,242,315),(854,357,197,288),
+ (72,670,141,374),(337,670,147,375),(587,670,182,376),(857,668,185,378),
+ (34,1052,216,392),(334,1052,151,391),(596,1051,163,391),(874,1051,148,391)),
+ ((26,49,265,261),(350,35,245,268),(697,4,172,307),(964,63,265,243),
+ (33,352,247,271),(358,333,226,291),(652,360,267,252),(963,354,272,264),
+ (20,674,274,248),(385,630,172,309),(653,636,258,300),(945,638,299,289),
+ (6,1011,303,221),(323,957,293,285),(693,940,180,302),(1004,936,184,309)),
+ tuple((x,y,302,h) for y,h in ((55,239),(355,235),(638,270),(950,271)) for x in (11,323,633,940)),
+ tuple((x,y,151,h) for y,h in ((5,352),(365,352),(725,356),(1090,355)) for x in (77,343,601,856)),
+ tuple((x,y,w,312) for y in (5,327,650,974) for x,w in ((6,247),(258,229),(492,233),(731,233),(968,245))))
+define lookup16 = ((1,4,5,6,7,8,9,10,11,12,13),(3,0,1,2,3,4,5,6,7,3,4),(2,10,11,12,13,14,10,8,12,15,14),(2,2,3,4,5,6,7,3,4,0,1),(5,2,3,4,5,6,2,3,1,7,6),(5,10,11,12,13,14,10,11,9,15,14),(3,10,11,12,13,9,8,14,12,15,13),(6,0,1,2,3,4,5,2,6,7,4),(6,8,9,10,11,12,8,13,14,15,15),(4,0,1,2,3,4,5,6,7,8,9),(4,10,11,12,15,13,15,11,14,10,13),(7,0,1,2,3,4,5,6,7,8,9),(7,10,11,12,13,14,15,16,17,18,19))
+define base16 = ((1,0),(1,1),(1,2),(1,3),(2,0),(2,1),(2,8),(2,9),(3,8),(3,9),(1,14),(1,15),(5,0),(5,1),(5,8),(5,9))
 init python:
+    def reference16(j):
+        if j<16: return base16[j]
+        k,t=raw15[j][1:3]
+        return lookup16[k][0],lookup16[k][1+t]
     def cloth16(j,w,h,cut=False):
-        r=raw15[j]
-        p="atelier/%d.png"%r[4]
-        if len(r) < 6 or not renpy.loadable(p):
-            return Fixed(Solid("#e6edf2"), xysize=(w, h))
-        if cut:
-            b=r[5]
-            return Transform(Crop((b[0],b[1],b[2]-b[0],b[3]-b[1]),p),xysize=(w,h),fit="contain")
-        return Transform(p,xysize=(w,h),fit="contain")
+        if j<146:
+            a,b=reference16(j)
+            x,y,cw,ch=coords16[a][b]
+            path="catalog171/%d.webp"%a
+            if not renpy.loadable(path):
+                return Text(raw15[j][0],size=12,color="#152732")
+            crop=Crop((x//2,y//2,cw//2,ch//2),path)
+            hue={34:45,35:-35,41:18,42:-25,43:58,45:125,52:-31,53:73,54:93,55:135,61:40,62:-40,65:56,71:35,72:-37,75:65,81:90,83:-60,85:60,92:40,95:25,101:30,105:-18,122:50,124:65,125:48}.get(j,0)
+            return Transform(crop,xysize=(w,h),fit="contain",matrixcolor=HueMatrix(hue) if hue else None)
+        slot=pieces13[j][1]
+        r=[-1]*12
+        r[slot]=j
+        if slot in (4,5):
+            path=fitted_lingerie16[("hourglass",lingerie_part171(j))][0]
+        elif slot==6:
+            path=fitted_stockings16[("hourglass",pick_stockings16(r))]
+        else:
+            path=fitted_outfits16[("hourglass",pick_kind16(r))][0]
+        if not renpy.loadable(path):
+            return Text(raw15[j][0],size=12,color="#152732")
+        y,ch=((280,620),(300,445),(655,600),(275,900),(650,318),(330,295),(750,935))[slot]
+        return Transform(Crop((96,y,590,ch),path),xysize=(w,h),fit="contain")
 
-    def paper16(r,kind=None):
-        c=r[10] if r[10]>=0 else (130,134,133,131)[city_id]
-        o=[("atelier/%d.png"%(city_id+1),0,0)]
-        for k,s in ((4,4),(5,5),(8,8),(7,7),(9,9),(6,6)):
-            if r[s]>=0: o.append(("atelier/%d.png"%raw15[r[s]][4],0,0))
-        if kind!="base":
-            for s in (2,1,3,0):
-                if r[s]>=0: o.append(("atelier/%d.png"%raw15[r[s]][4],0,0))
-        if r[11]>=0: o.append(("atelier/%d.png"%raw15[r[11]][4],0,0))
-        o.append(("atelier/%d.png"%raw15[c][4],0,0))
-        return [(Transform(p,xysize=(316,580)),0,76) for p,x,y in o]
-
-    # Canonical realistic renders (1152x1728 RGBA or 783x1728 precrop RGBA, clean pulled-back hair base).
     looks16 = {
         "skirt":         ("art/new_outfits/pink_jacket_skirt.png",              "art/new_masks/mask_skirt.png",                    184),
         "jeans":         ("art/new_outfits/pink_jeans.png",                     "art/new_masks/mask_jeans.png",                    184),
@@ -121,16 +149,18 @@ init python:
             return "jeans"
         return "base"
 
+    def lingerie_part171(j):
+        if j in (154,155,58,68,63,73): return "black_lace"
+        if j in (156,157,60,71): return "red_satin"
+        if j in (158,159,64,69): return "white_delicate"
+        if j in (160,161): return "strappy_provocative"
+        return "pink_basic"
+
     def pick_lingerie16(r):
-        if r[4] in (160,) or r[5] in (161,):
-            return "strappy_provocative"
-        if r[4] in (156,) or r[5] in (157,):
-            return "red_satin"
-        if r[4] in (158,) or r[5] in (159,):
-            return "white_delicate"
-        if r[4] in (154,) or r[5] in (155,):
-            return "black_lace"
-        return start_lingerie
+        return lingerie_part171(r[4])
+
+    def underwear_render171(r):
+        return (lingerie_part171(r[4]),lingerie_part171(r[5]))
 
     def pick_stockings16(r):
         if r[6] == 162: return "sheer_black"
@@ -199,6 +229,16 @@ init python:
         lingerie = start_lingerie if lingerie is None else lingerie
         stockings = start_stockings if stockings is None else stockings
 
+        # Both halves use the same pose, skin, head and body measurements.
+        if isinstance(lingerie,tuple):
+            bottom,top = lingerie
+            if kind=="base" and top!=bottom:
+                args=(kind,hair,hstyle,eye,lip,build,shape,skin)
+                upper=hero_displayable16(*args,lingerie=top,stockings=stockings)
+                lower=hero_displayable16(*args,lingerie=bottom,stockings=stockings)
+                return Composite((783,1728),(0,0),Crop((0,0,783,645),upper),
+                                 (0,645),Crop((0,645,783,1083),lower))
+            lingerie=bottom
         build_row = _lookup_row(creator_builds, build)
         shape_row = _lookup_row(creator_shapes, shape)
         active_bk = _active_body_key16(build, shape)
@@ -297,7 +337,7 @@ init python:
         return [(Transform(comp, xysize=(sw, sh)), sx, sy)]
 
     def render16(r, kind=None):
-        return hero_layers16(kind or look16(r), lingerie=pick_lingerie16(r), stockings=pick_stockings16(r))
+        return hero_layers16(kind or look16(r), lingerie=underwear_render171(r), stockings=pick_stockings16(r))
 
     def studio16():
         r=wearing15()
@@ -305,7 +345,7 @@ init python:
             return render16(r,"base")
         if category15 in (11,12):
             j=r[category15-1]
-            if j<0: j=139
+            if j<0: return hero_layers16(look16(r),face_zoom=True,w=260,h=365,x=27,y=170)
             return [(cloth16(j,260,365,True),27,170)]
         return render16(r)
 
@@ -331,7 +371,7 @@ screen zoom16():
         text ("Глаза: " + eye_label16()) size 16 color "#efebe8"
         text ("Губы: " + lip_label16()) size 16 color "#efebe8"
         text ("Макияж: " + creator_makeups[start_makeup][0]) size 16 color "#efebe8"
-        text ("Бельё: " + lingerie_label16(pick_lingerie16(wearing15()))) size 16 color "#ffb5ce"
+        text ("Бельё: " + (lingerie_label16(pick_lingerie16(wearing15())) if len(set(underwear_render171(wearing15())))==1 else "Смешанный комплект")) size 16 color "#ffb5ce"
         text ("Чулки: " + stockings_label16(pick_stockings16(wearing15()))) size 16 color "#ffb5ce"
     vbox:
         pos (862,100)

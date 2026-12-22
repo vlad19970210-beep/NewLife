@@ -24,13 +24,14 @@ screen main_menu():
         align (0.5,0.5)
         spacing 18
         text "Н О В А Я   Ж И З Н Ь" size 52 bold True
-        text "Москва     /     Симулятор жизни     /     0.16" color "#91e3cc"
+        text "Москва     /     Симулятор жизни     /     [config.version]" color "#91e3cc"
         null height 20
         textbutton "Начать игру" action Start() xfill True
         textbutton "Загрузить" action Show("slots",writing=False) xfill True
         textbutton "Выход" action Quit(confirm=False) xfill True
 
 screen slots(writing=False):
+    default legacy171 = False
     modal True
     zorder 100
     style_prefix "life"
@@ -44,9 +45,15 @@ screen slots(writing=False):
             text ("Сохранить игру" if writing else "Загрузить игру") size 32
             if writing:
                 text "Выбранная ячейка будет перезаписана." color "#f1be89"
+            if not writing:
+                textbutton ("← Текущие сохранения" if legacy171 else "Архив 0.16") action ToggleScreenVariable("legacy171")
+                if legacy171:
+                    text "Копии из 0.16. Оригиналы останутся на месте." size 16
+                    textbutton "Импортировать свободные ячейки" action Function(import171)
+            $ page171 = 16 if legacy171 and not writing else 1
             for i in range(1,5):
-                $ stamp = FileTime(i,format="%d.%m.%Y   %H:%M",empty="Свободно",page=1)
-                textbutton "Ячейка [i]      [stamp]" xfill True action ([FileSave(i,page=1,confirm=False),Hide("slots")] if writing else FileLoad(i,page=1,confirm=False))
+                $ stamp = FileTime(i,format="%d.%m.%Y   %H:%M",empty="Свободно",page=page171)
+                textbutton "Ячейка [i]      [stamp]" xfill True action ([FileSave(i,page=1,confirm=False),Hide("slots")] if writing else FileLoad(i,page=page171,confirm=False))
             textbutton "Назад" action Hide("slots")
 
 screen city():
@@ -150,3 +157,28 @@ screen confirm(message,yes_action,no_action):
 label main_menu:
     call screen main_menu
     return
+
+# Keep the engine's save signature prompts and normal menu confirmations.
+screen confirm(message, yes_action, no_action):
+    modal True
+    zorder 300
+    key "game_menu" action no_action
+    add Solid("#071322e8")
+    frame:
+        style "life_frame"
+        align (0.5,0.5)
+        xsize 760
+        vbox:
+            spacing 20
+            text message size 20 xmaximum 700
+            hbox:
+                spacing 24
+                textbutton "Нет" style "life_button" text_style "life_button_text" action no_action
+                textbutton "Да" style "life_button" text_style "life_button_text" action yes_action
+
+screen yesno_prompt(message, yes_action, no_action):
+    use confirm(message,yes_action,no_action)
+
+init 999 python:
+    if not hasattr(layout, "yesno_prompt"):
+        layout.screen_yesno_prompt()

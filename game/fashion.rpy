@@ -5,14 +5,15 @@ default use13 = True
 default memo13 = ""
 default pending13 = -1
 default hidden13 = False
-define slots13 = ("Верхняя одежда","Верх","Низ","Платье","Трусы","Бюстгальтер")
+define slots13 = ("Верхняя одежда","Верх","Низ","Платье","Трусы","Бюстгальтер","Чулки","Колготки","Обувь","Украшения","Причёска","Макияж")
 define titles13 = ("Утренний поезд","У набережной","После концерта","Розовый глянец")
 define notes13 = ("Блонд, коса и вязаный джемпер. Размер груди — 4.","Рыжее каре, светлый тренч и книга под рукой.","Розовые пряди, косуха и клетчатая юбка. Размер груди — 3.","Бимбо • Платиновый блонд и яркий макияж. Размер груди — 4.")
 define tags13 = {"Bimbo":"Бимбо","Goth":"Готка","Punk":"Панк","Prep":"Выпендрёжница","Prude":"Скромница","Slut":"Шлюха","Sport":"Спортсменка","Career":"Карьеристка","Domina":"Роковая","Alt":"Альт"}
 init python:
     def start13():
-        global madeup,cosmetic9,wear13,owned15
+        global madeup,cosmetic9,wear13,owned15,initial_wear171
         wear13=creator_outfit_wear(start_outfit, start_makeup)
+        initial_wear171=tuple(wear13)
         activate13("")
         owned15=[j for j,r in enumerate(raw15) if not r[4] or j in wear13]
 
@@ -103,6 +104,7 @@ init python:
         memo13=msg
 
     def remove13(slot):
+        if slot not in (0,6,7,8,9,11) or wear13[slot]<0: return
         wear13[slot]=-1
         activate13("Снято — "+slots13[slot].lower()+".")
 
@@ -112,9 +114,9 @@ init python:
         memo13="Комплект %d сохранён."%(slot+1)
 
     def restore13(slot):
-        global wear13
-        wear13=list(creator_outfit_wear() if slot<0 else favorites13[slot])
-        activate13("Стартовый комплект." if slot<0 else "Комплект %d надет."%(slot+1))
+        candidate = (initial_wear171 or creator_outfit_wear()) if slot<0 else favorites13[slot]
+        if candidate:
+            request_set171(candidate, "Стартовый комплект" if slot<0 else "Комплект %d"%(slot+1))
 
     def apply13():
         pass

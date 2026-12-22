@@ -149,6 +149,7 @@ init python:
             if active9() in (3,9) and archetype_tier()>=3:
                 circle11(c,1,2)
             dcheck=location_dresscode_check(place)
+            detail += dress_rep171(c, dcheck)
             if dcheck["status"]!="ok":
                 detail+=" "+dcheck["reaction"]
         elif key=="text":
@@ -213,7 +214,21 @@ init python:
             strain=clamp(strain+5)
             report11(i,"Пропущена встреча","Я не пришла и не предупредила. Репутация −6. Можно извиниться.",old)
 
+    def dress_rep171(c, check):
+        # Only an actual interaction counts. Never mutate state from previews.
+        delta = check["rep_mod"]
+        if not delta or dress_days171.get(c)==day: return ""
+        dress_days171[c] = day
+        before = rep11[c]
+        circle11(c, delta)
+        return " Дресс-код · %s %+d." % (circles11[c], rep11[c]-before)
+
     def public11(key):
+        global note
+        if key in ("work","desk","gig","party","run"):
+            loc={"work":"cafe","desk":"office","party":"club","run":"Парк"}.get(key,place)
+            c=2 if loc=="Парк" else 3 if loc in ("club","Арбат","ВДНХ") else 1
+            note += dress_rep171(c,location_dresscode_check(loc))
         if key=="work": circle11(1,2)
         elif key=="gig": circle11(2 if place=="Парк" else 3 if place in ("Арбат","ВДНХ") else 1,3,2)
         elif key=="speech" and used10.get("speech")==1: circle11(3,1,1)

@@ -85,8 +85,7 @@ init python:
         underwear15=False
         if i<0: restore13(-1)
         else:
-            wear13=list(presets15[i])
-            activate13("Образ — "+styles15[i]+".")
+            request_set171(presets15[i], styles15[i])
     def off15():
         global preview15
         preview15=-1
@@ -128,12 +127,12 @@ screen closet13():
     $ ainfo = active_archetype_info()
     $ w_now = wearing15()
     $ fset = check_full_set_bonus(w_now)
-    text "Примерочная" pos (26,16) size 28 bold True color "#f6f3ef"
+    text "Примерочная" pos (26,16) size 24 bold True color "#f6f3ef"
     hbox:
         pos (235,18)
         spacing 6
         for i,n in enumerate(("Каталог","Мой шкаф","Маркет · до 499 ₽","Бутик · от 500 ₽")):
-            textbutton n action [SetVariable("store15",i),SetVariable("preview15",-1)] selected (i==store15)
+            textbutton n action [SetScreenVariable("catpage171",0),SetVariable("store15",i),SetVariable("preview15",-1)] selected (i==store15)
     text ("%s (T%d)%s   ·   %d ₽"%(ainfo["name"],ainfo["tier"],(" · −%d%%"%ainfo["discount"] if ainfo["discount"] else ""),money)) pos (740,22) color "#a6f1d4" size 15
     textbutton "Редактор" pos (1058,18) action Show("creator_modal")
     textbutton "К игре" pos (1168,18) action Hide("closet13")
@@ -158,7 +157,7 @@ screen closet13():
         pos (300,68)
         spacing 4
         for k,n in enumerate(cats15):
-            textbutton n xsize 179 ysize 35 selected (category15==k) action Function(browse15,k)
+            textbutton n xsize 179 ysize 35 selected (category15==k) action [SetScreenVariable("catpage171",0),Function(browse15,k)]
         textbutton ("Весь образ" if underwear15 else "Показать бельё") xsize 179 action ToggleVariable("underwear15")
         textbutton "Стартовый образ" action Function(change15,-1) xsize 179
     vbox:
@@ -167,16 +166,20 @@ screen closet13():
         hbox:
             spacing 5
             for i in range(6):
-                textbutton labels15[i] selected (filter15==i-1) action Function(filter_by15,i-1)
+                textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
         hbox:
             spacing 5
             for i in range(6, len(labels15)):
-                textbutton labels15[i] selected (filter15==i-1) action Function(filter_by15,i-1)
+                textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
     $ available=cards15()
     if not available:
         text "Здесь нет вещей с такими фильтрами." pos (504,185) color "#e8dbc9" size 18
         textbutton "Показать все" pos (504,229) action [SetVariable("store15",0),Function(filter_by15,-1)]
-    for i,j in enumerate(available[:15]):
+    default catpage171 = 0
+    $ current171 = min(catpage171, max(0,(len(available)-1)//15))
+    if len(available)>15:
+        textbutton ("Ещё →" if current171==0 else "← Назад") pos (1110,100) text_size 13 action SetScreenVariable("catpage171",1-current171)
+    for i,j in enumerate(available[current171*15:current171*15+15]):
         $ p_j = item_price15(j)
         $ lock_j = item_lock15(j)
         button:
@@ -188,8 +191,8 @@ screen closet13():
             action Function(fit15,j)
             fixed:
                 add cloth16(j,128,68,True) xpos 9 ypos 2
-                text raw15[j][0] xalign 0.5 ypos 70 size 13 color "#172839" bold True
-                text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else (lock_j if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size 12 color ("#a3412a" if lock_j else "#396059")
+                text raw15[j][0] xalign 0.5 ycenter 79 xmaximum 142 text_align 0.5 size (10 if len(raw15[j][0])>16 else 12) color "#172839" bold True
+                text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else ("VIP · Тир 2" if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size (10 if lock_j else 12) color ("#a3412a" if lock_j else "#396059")
     $ cur=order15[category15]
     $ price=item_price15(preview15) if preview15>=0 else 0
     $ p_lock=item_lock15(preview15) if preview15>=0 else ""

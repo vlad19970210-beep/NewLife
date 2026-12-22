@@ -69,7 +69,7 @@ screen dossier():
                             fixed:
                                 xysize (82, 174)
                                 add Solid("#fffefe") xysize (82, 174)
-                                for pic, xx, yy in hero_layers16(look16(wearing15()), hair_id, 78, 172, 2, 1):
+                                for pic, xx, yy in hero_layers16(look16(wear13), hair_id, 78, 172, 2, 1, lingerie=underwear_render171(wear13), stockings=pick_stockings16(wear13)):
                                     add pic pos (xx, yy)
                             vbox:
                                 spacing 10

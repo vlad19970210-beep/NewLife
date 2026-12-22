@@ -203,7 +203,7 @@ init python:
         w[4], w[5] = lrow[2], lrow[3]
         srow = _lookup_row(creator_stockings, sid)
         w[6] = srow[2]
-        if srow[2] >= 0: w[7] = -1
+        w[7] = -1
         w[10] = 126 + (4, 8, 7, 5, 3, 0)[look[5] % 6]
         w[11] = creator_makeups[mk % len(creator_makeups)][1]
         return w
@@ -256,33 +256,20 @@ init python:
         global start_outfit, creator_show_lingerie, wear13
         start_outfit = code
         creator_show_lingerie = (code == "base")
-        if apply_now:
-            wear13 = creator_outfit_wear(code, start_makeup, start_lingerie, start_stockings)
-            activate13("Образ обновлён в редакторе.")
 
     def set_lingerie16(code, apply_now=False):
         global start_lingerie, creator_show_lingerie, wear13
         start_lingerie = code
         creator_show_lingerie = True
-        if apply_now:
-            wear13 = creator_outfit_wear(start_outfit, start_makeup, code, start_stockings)
-            activate13("Нижнее бельё обновлено.")
 
     def set_stockings16(code, apply_now=False):
         global start_stockings, wear13
         start_stockings = code
-        if apply_now:
-            wear13 = creator_outfit_wear(start_outfit, start_makeup, start_lingerie, code)
-            activate13("Чулки обновлены.")
 
     def set_makeup16(idx, apply_now=False):
         global start_makeup, madeup, cosmetic9, wear13
         start_makeup = idx
         title, item_id, is_on, code9 = creator_makeups[idx]
-        if apply_now:
-            wear13[11] = item_id
-            madeup = is_on
-            cosmetic9 = code9
 
     def step_trait16(i, delta):
         global look
@@ -290,6 +277,7 @@ init python:
         look = look[:i] + [(look[i] + delta) % n] + look[i+1:]
 
     def randomize_creator16(apply_now=False):
+        global start_lingerie, start_stockings
         global look, hair_id, hair_style, eye_color, lip_shape, body_build, body_shape, skin_tone, height_id, start_outfit, start_makeup
         look = [renpy.random.randrange(len(v)) for title, v in traits]
         set_hair16(renpy.random.choice(creator_hairs)[0])
@@ -304,21 +292,16 @@ init python:
         start_lingerie = renpy.random.choice(creator_lingeries)[0]
         start_stockings = renpy.random.choice(creator_stockings)[0]
         start_makeup = renpy.random.randrange(len(creator_makeups))
-        if apply_now:
-            apply_creator_to_game(True)
 
     def apply_creator_to_game(in_game=False):
         global hero, wear13, madeup, cosmetic9, owned15
         hero = chosen_name()
         title, item_id, is_on, code9 = creator_makeups[start_makeup]
-        madeup = is_on
-        cosmetic9 = code9
         if in_game:
-            wear13 = creator_outfit_wear(start_outfit, start_makeup)
-            for j in wear13:
-                if j >= 0 and j not in owned15:
-                    owned15.append(j)
-            activate13("Персонаж обновлён.")
+            request_set171(creator_outfit_wear(), "Образ из редактора", True)
+        else:
+            madeup = is_on
+            cosmetic9 = code9
 
 style creator_chip is edit_button:
     padding (9, 5)
@@ -526,7 +509,7 @@ screen creator_ui(in_game=False):
 
     # Bottom action bar
     if in_game:
-        textbutton "Сохранить изменения" pos (984, 654) action [Function(apply_creator_to_game, True), Hide("creator_modal")] background "#256258" hover_background "#358677" padding (26, 12) text_size 18
+        textbutton "Сохранить изменения" pos (984, 654) action Function(apply_creator_to_game, True) background "#256258" hover_background "#358677" padding (26, 12) text_size 18
     else:
         text "Бирюлёво Восточное  ·  800 ₽  ·  7 дней до оплаты аренды" pos (332, 666) size 15 color "#a6bbc9"
         textbutton "Начать игру в Москве  →" pos (946, 652) action [Function(apply_creator_to_game, False), Return(True)] background "#256258" hover_background "#358677" padding (26, 12) text_size 18

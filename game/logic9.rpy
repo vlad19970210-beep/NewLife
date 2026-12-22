@@ -39,7 +39,7 @@ define full_set_rules9 = (
     (("bimbo_glam","skirt","club_mini"), ("pink_basic","red_satin"), ("white_thigh","lace_garters")),
     (("office_pencil","trench","skirt","floral"), ("white_delicate","pink_basic"), ("sheer_black","white_thigh")),
     (("floral","puffer","hoodie","jeans"), ("white_delicate","pink_basic"), ("none","white_thigh")),
-    (("corset_mini","plaid","jeans","sport_crop"), ("black_lace","strappy_provocative"), ("fishnet",)),
+    (("skirt","corset_mini","plaid","jeans","sport_crop"), ("black_lace","strappy_provocative"), ("fishnet",)),
     (("goth_lace","plaid","dress"), ("black_lace","strappy_provocative"), ("fishnet","sheer_black")),
     (("club_mini","corset_mini"), ("red_satin","strappy_provocative"), ("fishnet","lace_garters")),
     (("sport_crop","hoodie","jeans"), ("pink_basic","white_delicate"), ("none","white_thigh")),
@@ -120,7 +120,7 @@ init python:
         act = active9()
         matched = []
         for idx, (outs, lings, stocks) in enumerate(full_set_rules9):
-            if kind in outs and ling in lings and stock in stocks:
+            if kind in outs and ling in lings and lingerie_part171(cur[5]) in lings and stock in stocks:
                 matched.append(idx)
         if not matched:
             return {
