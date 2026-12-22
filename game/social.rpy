@@ -82,6 +82,7 @@ init python:
         p=people11[i]
         local=open11(i)
         if not met11[i]: return [("meet","Познакомиться",15,local)]
+        if socialpage==7: return reply_rows23(i)
         if socialpage==6: return romance_rows22(i)
         if socialpage==1:
             if i==0: return [("family","Поделиться переживаниями",30,"")]
@@ -203,15 +204,14 @@ init python:
             partner11=i
             detail="Мы оба хотим быть вместе. Договорились встречаться только друг с другом."
         elif key=="end":
-            global plan12
-            plan12=False
-            separate22(i)
-            jealousy21.pop(i,None)
-            partner11=-1
-            dates11[i]=0
-            if today11==i: used10["no10"]=1
+            end_pair23(i)
             detail="Мы решили расстаться. Можно продолжать общаться по-дружески."
-        if key!="end": shared22(i,key)
+        elif key in ("reply23","intro23","talk23"):
+            detail=reply23(i,key)
+            topic="talk"
+        if key!="end":
+            shared22(i,key)
+            update23(i,key)
         social_memory18(key,i)
         gl_tick(topic,mins,before)
         report11(i,title,detail,old)
@@ -227,6 +227,7 @@ init python:
             circle11(people11[i][4],-6)
             if i not in fights11: fights11.append(i)
             strain=clamp(strain+5)
+            update23(i,"miss")
             social_memory18("miss",i)
             report11(i,"Пропущена встреча","Я не пришла и не предупредила. Репутация −6. Можно извиниться.",old)
 
@@ -264,8 +265,9 @@ screen social11():
             spacing 14
             hbox:
                 spacing 22
-                text "Мои люди" size 27 bold True xsize 350
-                text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) size 19 xsize 618 yalign 0.5
+                text "Мои люди" size 27 bold True xsize 255
+                text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) size 19 xsize 500 yalign 0.5
+                textbutton ("Почта"+(" · %d"%pending23() if pending23() else "")) action [SetVariable("socialpage",7),SetScreenVariable("sheet",0)] selected (socialpage==7) text_color "#91e3cc"
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 9
@@ -308,6 +310,8 @@ screen social11():
                             text ("Интерес %d   ·   Ревность %d   ·   Подробнее во вкладке «Влечение»"%(interest21(i),jealousy21.get(i,0))) size 16 color "#91e3cc"
                         if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
                             textbutton "Завершить встречу" action Return("mind")
+            elif socialpage==7:
+                use mail23(sheet)
             elif socialpage==6:
                 use feelings22(sheet)
             elif socialpage==5:

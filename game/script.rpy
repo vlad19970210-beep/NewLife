@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.18.4-gameplay"
+define config.version = "0.18.5-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -165,6 +165,7 @@ init python:
             sweat = clamp(sweat + 10)
             rollover11()
             night10(before_night)
+            morning23()
             note+=" "+bodymsg
             if (day - 1) % 7 == 0:
                 amount = min(3500, money)
@@ -216,6 +217,12 @@ label social_loop:
     if _return=="mind":
         $ mindpage=2
         jump mind_loop
+    if isinstance(_return, tuple) and _return[0]=="mail23":
+        $ respond23(_return[1],_return[2])
+        if open_date20() and _return[2]=="date":
+            $ mindpage=2
+            jump mind_loop
+        jump social_loop
     $ socialact(selected11,_return)
     jump social_loop
 

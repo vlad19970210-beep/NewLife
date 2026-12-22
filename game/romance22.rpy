@@ -168,6 +168,7 @@ screen feelings22(sheet):
                     spacing 6
                     text ("%s   %d/100"%(caption22,v22)) size 18
                     bar value v22 range 100 xysize (320,7) left_bar Solid("#91e3cc") right_bar Solid("#354959")
+        text ("Чувства ко мне · %s   %d/100     Обида %d/100"%(status23(h22),npcfeel23(h22),hurt23.get(h22,0))) size 17 color "#efd2a8"
         text ("Что мне важно на свиданиях   ·   "+(styles22[pref22] if pref22>=0 else "Пока прислушиваюсь к себе")+"   ·   Учитываются шесть последних разговоров") size 16 color "#bacdda"
         if secret22:
             text ("Я скрываю поцелуй. Каждое утро напряжение +4. Чтобы рассказать, выбери имя партнёра — "+people11[secret22[0]][0]+".") size 16 color "#efaa86"
