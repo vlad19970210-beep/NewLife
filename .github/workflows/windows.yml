@@ -1,0 +1,16 @@
+name: NewLife Windows gameplay
+on:
+  push:
+    branches: [verify-win-020]
+permissions:
+  contents: read
+jobs:
+  gameplay:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./qa/windows.ps1

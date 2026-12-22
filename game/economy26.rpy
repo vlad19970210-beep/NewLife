@@ -45,7 +45,7 @@ init python:
         del ledger26[60:]
 
     def rent26(i):
-        return 0 if i in deeds26 else rentals25[i][2]
+        return 0 if i in deeds26 else rentals25[i][2] // (2 if living27() else 1)
 
     def movefee26(i):
         return 0 if i in deeds26 else rentals25[i][3]
