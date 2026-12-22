@@ -22,13 +22,13 @@ define features10 = (
     ("Чувствительность",("Спокойная","Умеренная","Впечатлительная"),"Меняет реакцию на работу, выступления и переживания."),
     ("Самоорганизация",("Спонтанная","Гибкая","Организованная"),"Влияет на усилия, которые нужны, чтобы удержать внимание."),
     ("Интерес к близости",("Редкий","Умеренный","Частый"),"Влияет на желание. Решение о близости всегда принимается отдельно."))
-define mindtabs = ("Состояние","Привычки","Близость","Ценности","Дневник")
+define mindtabs = ("Состояние","Привычки","Близость","Ценности","Дневник","Личность","Выбор дня","История")
 define habitnames = ("Соцсети","Алкоголь")
 define routines = (("study","Любовь к чтению"),("run","Любовь к бегу"),("talk","Привычка общаться"))
 define psylabels = dict(smoke12="Перекур",coffee12="Кофе",break12="Пауза до утра",work="Смена",desk="Заказы",gig="Подработка",walk="Прогулка",rest="Отдых",sit="Передышка",speech="Выступление",study="Чтение",run="Пробежка",talk="Беседа",party="Вечеринка",wait="Ожидание",think="Упражнение",flirt="Флирт",practice10="Тренировка",exam10="Испытание",pause10="Перерыв",call10="Звонок",feed10="Соцсети",drink10="Бар",skip10="Без телефона",soft10="Без алкоголя",date10="Свидание",yes10="Близость",no10="Границы",pray10="Молитва",reflect10="Размышления",church10="Служба",sleep10="Сон",eat="Еда",lunch="Обед")
 init python:
     def baseline10():
-        return max(20,min(70,city_profiles[persona]["mood"]+effect9("disposition")))
+        return max(20,min(85,city_profiles[persona]["mood"]+effect9("disposition")+background18()))
 
     def stressors10():
         return [(n,v) for n,v in (("голод",fullness<25),("жажда",water<25),("усталость",gl_sleep<35 or gl_last<15),("боль",gl_pain>=30),("долг за жильё",due()>0)) if v]
@@ -56,15 +56,17 @@ init python:
     def mindtick(key,mins,before):
         global strain,mood,gl_will,arousal9,faith10,alcohol10,drift10,pending10
         if mins<=0: return
+        extra18=tick18(key,mins)
         needs=stressors10()
         n=used10.get(key,0)
         used10[key]=n+1
         pressure,pending10=divmod(len(needs)*mins+pending10,30)
         load={"work":14,"desk":5,"gig":8,"speech":7,"exam10":6,"practice10":2,"study":3}.get(key,0)
-        if load: pressure+=max(1,load*(3+nature[1])//4)
+        if load: pressure+=max(1,load*(3+traits18(1))//4)
         relief={"rest":12,"walk":10,"sit":6,"pause10":9,"call10":8,"talk":5,"run":6,"reflect10":5,"pray10":8 if belief else 2,"date10":4,"think":3}.get(key,0)
-        if key in ("talk","call10","date10"): relief+=3*(nature[0]-1)
-        if key in ("pause10","sit","rest"): relief+=3*(1-nature[0])
+        if key in ("talk","call10","date10"): relief+=3*(traits18(0)-1)
+        if key=="connect18": relief=5+3*traits18(0)
+        if key in ("pause10","sit","rest"): relief+=3*(1-traits18(0))
         if key in ("study","run","talk") and count10(key)>=3: relief+=4
         if key=="pray10" and belief: relief+=faith10//25
         if key=="study" and profile_traits.get("academic",0)>0: relief+=3
@@ -83,19 +85,20 @@ init python:
         if key in ("flirt","date10"): arousal9=min(150,arousal9+desire10()//4)
         elif active9() not in (0,2): arousal9=max(0,arousal9-mins//10)
         alcohol10=max(0,alcohol10-mins)
-        why=[]
+        why=[extra18] if extra18 else []
         if load: why.append("нагрузка")
         if needs: why.extend(x[0] for x in needs)
         if relief: why.append("восстановление" if not n else "повторный отдых даёт меньше")
         if key in ("study","run","talk") and count10(key)>=3: why.append("знакомое занятие")
         if shift: why.append("возврат к фону")
-        if key in psylabels or before!=snap10():
+        if key in psylabels or key in decisions18 or before!=snap10():
             entry10(psylabels.get(key,key if key in places else "Время"),before,", ".join(why) or "состояние ровное")
 
     def night10(before=None):
         global strain,mood,gl_will,alcohol10,arousal9,faith10
         global sleep_minutes10,drift10,pending10,sober10,scroll10
         if before is None: before=snap10()
+        night18()
         sleep_minutes10=drift10=pending10=0
         sober10=0 if "drink10" in used10 else sober10+1
         scroll10=0 if "feed10" in used10 else scroll10+1
@@ -109,9 +112,13 @@ init python:
         if belief and not ("pray10" in used10 or "church10" in used10): faith10=max(0,faith10-4)
         overnight12()
         used10.clear()
-        entry10("Утро",before,"сон и восстановление"+(", остался долг" if due()>0 else ""))
+        morning18="сон и восстановление"+(", остался долг" if due()>0 else "")
+        if memory18 and memory18[0][5]!="без плана":
+            morning18+=" · "+memory18[0][5]
+        entry10("Утро",before,morning18)
 
     def mindrows():
+        if mindpage==6: return choices18()
         if mindpage==0:
             return [("pause10","Побыть в тишине",15,0,""),("call10","Позвонить близкому человеку",30,0,"")]
         if mindpage==1:
@@ -146,6 +153,8 @@ init python:
         water=clamp(water-mins*4//30)
         fullness=clamp(fullness-mins*3//30)
         msg={"pause10":"Отключила уведомления. Наконец-то тихо.","call10":"Рассказала, как прошёл день. Меня выслушали.","reflect10":"Записала, что мне важно и на что я хочу потратить завтра время.","pray10":"Остановилась на несколько минут для молитвы."}.get(k,"")
+        if k in decisions18:
+            msg=resolve18(k)
         if k=="call10":
             old=rel11[0]
             if touches11.get((0,"phone"))!=day:
@@ -231,7 +240,7 @@ screen mind10():
             hbox:
                 spacing 10
                 for j,label10 in enumerate(mindtabs):
-                    textbutton label10 action [SetVariable("mindpage",j),SetScreenVariable("sheet",0)] selected (mindpage==j)
+                    textbutton label10 text_size 17 padding (10,7) action [SetVariable("mindpage",j),SetScreenVariable("sheet",0)] selected (mindpage==j)
             hbox:
                 spacing 42
                 vbox:
@@ -246,7 +255,8 @@ screen mind10():
                     null height 3
                     text "Мой характер" color "#91e3cc" bold True
                     for i,(name,choices,hint) in enumerate(features10):
-                        text (name+" · "+choices[nature[i]]) size 16 xmaximum 306
+                        $ effective18 = traits18(i) if i<3 else nature[i]
+                        text (name+" · "+choices[effective18]+(" *" if effective18!=nature[i] else "")) size 16 xmaximum 306
                     text ("Что мешает — "+", ".join(x[0] for x in stressors10()) if stressors10() else "Базовые потребности в норме") size 16 color "#f1be89" xmaximum 302
                 vbox:
                     xsize 790
@@ -273,6 +283,8 @@ screen mind10():
                         text ("Вера важна для меня   ·   %d/100"%faith10 if belief else "Я не придерживаюсь религиозной практики.") size 18
                         text "Если вера важна, молитва и службы помогают поддерживать эту связь. Службы доступны в разделе событий архетипов." size 18
                         textbutton ("Перестать практиковать" if belief else "Начать практиковать") action ToggleVariable("belief")
+                    elif mindpage>=5:
+                        use personality18_panel
                     else:
                         hbox:
                             spacing 12
@@ -296,12 +308,12 @@ screen mind10():
                                 xysize (742,26)
                                 text ttl size 17 yalign 0.5
                                 text (lock or ("%d мин"%mins+("   ·   %d ₽"%price if price else ""))) size 16 xalign 1.0 yalign 0.5 color "#f1be89"
-                    if mindpage!=4:
+                    if mindpage<4:
                         text (mindnote if diary10 and diary10[0][4]==mindnote else "Изменения после каждого решения можно посмотреть в дневнике.") size 16 color "#acc6d8" xmaximum 770
 
 init python:
     def focus10():
-        return 100-min(35,max(0,strain-45)//2+max(0,20-gl_will)//2+fatigue12//10+(10 if alcohol10 else 0))
+        return max(50,min(100,100+attention18()-min(35,max(0,strain-45)//2+max(0,20-gl_will)//2+fatigue12//10+(10 if alcohol10 else 0))))
 
     def service10(key):
         global faith10

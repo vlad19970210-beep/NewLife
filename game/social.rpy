@@ -198,6 +198,7 @@ init python:
             dates11[i]=0
             if today11==i: used10["no10"]=1
             detail="Мы решили расстаться. Можно продолжать общаться по-дружески."
+        social_memory18(key,i)
         gl_tick(topic,mins,before)
         report11(i,title,detail,old)
 
@@ -212,6 +213,7 @@ init python:
             circle11(people11[i][4],-6)
             if i not in fights11: fights11.append(i)
             strain=clamp(strain+5)
+            social_memory18("miss",i)
             report11(i,"Пропущена встреча","Я не пришла и не предупредила. Репутация −6. Можно извиниться.",old)
 
     def dress_rep171(c, check):
