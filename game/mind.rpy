@@ -108,6 +108,7 @@ init python:
         del routine10[:-6]
         strain=clamp(strain-18+min(12,used10.get("drink10",0)*6)+(5 if due()>0 else 0))
         mood=clamp((2*mood+baseline10())//3+4-strain//10)
+        night22()
         gl_will=max(0,will_limit()-strain//5)
         alcohol10=0
         arousal9//=2

@@ -82,6 +82,7 @@ init python:
         p=people11[i]
         local=open11(i)
         if not met11[i]: return [("meet","Познакомиться",15,local)]
+        if socialpage==6: return romance_rows22(i)
         if socialpage==1:
             if i==0: return [("family","Поделиться переживаниями",30,"")]
             if partner11==i:
@@ -123,7 +124,10 @@ init python:
         last11[i]=day
         touches11[i,key]=day
         topic="social"
-        if key=="meet":
+        if key in ("kiss22","tell22","mend22","heal22"):
+            detail=choice22(i,key)
+            topic=key
+        elif key=="meet":
             met11[i]=True
             rel11[i]=20
             detail=p[11]
@@ -187,6 +191,7 @@ init python:
         elif key=="date":
             today11=i
             dates10+=1
+            bond22[i]=attachment22(i)
             dates11[i]+=1
             topic="date10"
             change11(i,2)
@@ -200,11 +205,13 @@ init python:
         elif key=="end":
             global plan12
             plan12=False
+            separate22(i)
             jealousy21.pop(i,None)
             partner11=-1
             dates11[i]=0
             if today11==i: used10["no10"]=1
             detail="Мы решили расстаться. Можно продолжать общаться по-дружески."
+        if key!="end": shared22(i,key)
         social_memory18(key,i)
         gl_tick(topic,mins,before)
         report11(i,title,detail,old)
@@ -262,8 +269,8 @@ screen social11():
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 9
-                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История","Влечение")):
-                    textbutton word action [SetVariable("selected11",target11() if idx==5 and (i==0 or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
+                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История","Влечение","Чувства")):
+                    textbutton word action [SetVariable("selected11",target11() if idx in (5,6) and (i==0 or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
             if socialpage<2:
                 hbox:
                     spacing 30
@@ -301,6 +308,8 @@ screen social11():
                             text ("Интерес %d   ·   Ревность %d   ·   Подробнее во вкладке «Влечение»"%(interest21(i),jealousy21.get(i,0))) size 16 color "#91e3cc"
                         if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
                             textbutton "Завершить встречу" action Return("mind")
+            elif socialpage==6:
+                use feelings22(sheet)
             elif socialpage==5:
                 use chemistry_panel21
             elif socialpage==2:

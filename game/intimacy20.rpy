@@ -27,8 +27,10 @@ init python:
             archetypes.insert(0,active9())
         priority=24+fear18[3:].index(max(fear18[3:]))
         pick=25 if desire10()>=45 else 26 if strain>=45 else 24
+        favored=preference22()
+        if favored>=0: pick=(24,25,26)[favored]
         out=[]
-        for idx in [14+i for i in archetypes]+[priority,pick,26,25,24]:
+        for idx in [14+i for i in archetypes]+([pick,priority] if favored>=0 else [priority,pick])+[26,25,24]:
             if idx not in out and idx!=recent18: out.append(idx)
         return out[:3]
 
@@ -58,6 +60,7 @@ init python:
                 msg+=" "+replies20[i]
             past_topic20[i]=(day,k)
             msg+=match21(i,k)
+            topic22(i,k)
             recall20[i]=(day,msg)
             journal18(people11[i][0]+" · "+topics20[k][0]+". Доверие %d/100."%trust20[i])
         else:
@@ -68,6 +71,7 @@ init python:
         global strain
         i=today11
         if not open_date20(): return ""
+        finish_date22(i,k)
         ease=min(5,trust20.get(i,0)//8)
         ease=min(ease,strain)
         strain=clamp(strain-ease)
