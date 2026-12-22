@@ -2,6 +2,8 @@ init python:
     def cloth16(j,w,h,cut=False):
         r=raw15[j]
         p="atelier/%d.png"%r[4]
+        if not renpy.loadable(p):
+            return Fixed(Solid("#e6edf2"), xysize=(w, h))
         if cut:
             b=r[5]
             return Transform(Crop((b[0],b[1],b[2]-b[0],b[3]-b[1]),p),xysize=(w,h),fit="contain")
@@ -263,5 +265,6 @@ screen lineup16():
     zorder 200
     key "game_menu" action Hide("lineup16")
     add Solid("#111a28")
-    add Transform("atelier/8.png",xysize=(1080,720)) pos (100,0)
+    if renpy.loadable("atelier/8.png"):
+        add Transform("atelier/8.png",xysize=(1080,720)) pos (100,0)
     textbutton "×" pos (1200,12) action Hide("lineup16")

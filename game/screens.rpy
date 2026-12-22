@@ -1,5 +1,5 @@
 style default:
-    font "DejaVuSans.woff2"
+    font "DejaVuSans.ttf"
     size 21
     color "#f5f2ea"
 style life_button:
