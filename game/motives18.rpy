@@ -14,8 +14,28 @@ define paths18 = (
     ("Хочу восстановить силы", "rest", "pause10", 2),
     ("Хочу научиться выступать без спешки", "pause10", "speech", 1),
     ("Хочу вернуться к привычному ритму", "study", "run", 2),
+    ("Хочу почувствовать себя желанной", "body20", "spark20", 3),
+    ("Хочу первой признаться во влечении", "fantasy20", "spark20", 4),
+    ("Хочу нежности без спешки", "pace20", "limits20", 5),
+    ("Хочу сама задать тон свиданию", "pace20", "spark20", 5),
+    ("Хочу доверить кому-то тайную фантазию", "fantasy20", "secret20", 4),
+    ("Хочу говорить о сексе без стыда", "body20", "secret20", 3),
+    ("Хочу перестать оценивать своё тело", "run", "body20", 3),
+    ("Хочу оставить работу за дверью спальни", "pause10", "pace20", 5),
+    ("Хочу флиртовать на своих условиях", "fantasy20", "limits20", 5),
+    ("Хочу открыться без страха осуждения", "pace20", "secret20", 4),
+    ("Хочу нравиться себе в зеркале", "care", "body20", 3),
+    ("Хочу разобраться в своих фантазиях", "reflect10", "fantasy20", 4),
+    ("Хочу понять, чего жду от близости", "pause10", "pace20", 5),
 )
 define routes18 = {
+    "body20":"Близость → Взгляд в зеркало",
+    "fantasy20":"Близость → Записать фантазию",
+    "pace20":"Близость → Решить, к чему готова",
+    "spark20":"На свидании → Сказать о влечении",
+    "secret20":"На свидании → Обсудить фантазию",
+    "limits20":"На свидании → Обсудить границы",
+    "care":"Уход → Уход за кожей",
     "makeup":"Уход → Сделать макияж",
     "party":"Гардероб → Вечеринка, 18:00–21:30",
     "study":"Занятия → Почитать книгу",
@@ -34,19 +54,22 @@ define worries18 = (
     ("Страх отказа", "Мне кажется, что меня не хотят видеть.", "Поговорить или попросить поддержки", ("talk","call10","date10","connect18")),
     ("Страх оценки", "Боюсь, что все заметят мои ошибки.", "Выступить или пройти испытание", ("speech","exam10","dance")),
     ("Страх неудачи", "Мне трудно начинать дело без гарантии успеха.", "Завершить занятие или рабочую задачу", ("practice10","desk","gig","work","study")),
+    ("Стыд за тело", "Вдруг вблизи я разочарую?", "Взглянуть на себя без придирок или признаться во влечении", ("body20","spark20")),
+    ("Страх огласки", "А если об этом узнают другие?", "Записать фантазию или поговорить о приватности", ("fantasy20","secret20")),
+    ("Страх давления", "Боюсь, что от меня будут ждать большего.", "Выбрать свой темп или обсудить границы", ("pace20","limits20")),
 )
-define echoes18 = ("Смелее в общении","Спокойнее на публике","Легче приступить к делу")
+define echoes18 = ("Смелее в общении","Спокойнее на публике","Легче приступить к делу","Свободнее в своём теле","Легче открыться","Увереннее в своих границах")
 default wish18 = -1
 default picked18 = 0
 default first18 = 0
 default closed18 = 0
 default recent18 = -1
-default fear18 = [15,15,15]
-default doubt18 = [0,0,0]
-default fear_days18 = [0,0,0]
-default relief_until18 = [0,0,0]
+default fear18 = [15]*6
+default doubt18 = [0]*6
+default fear_days18 = [0]*6
+default relief_until18 = [0]*6
 default story18 = []
-default pressure_days18 = [0,0,0]
+default pressure_days18 = [0]*6
 default aid_day18 = 0
 
 init python:
@@ -56,6 +79,7 @@ init python:
 
     def offers18():
         if wish18>=0 or closed18==day: return []
+        if private20: return private_offers20()
         pool=tendencies18()
         if active9()>=0 and active9() not in pool:
             pool.insert(0,active9())
@@ -124,9 +148,10 @@ init python:
         # individual actions still refer to the outgoing day.
         global closed18
         d=day-1
+        risks20(d)
         risks=(not contact and lonely18>=40, strain>=65 and any(k in used10 for k in ("speech","party","exam10")),
                (goal in ("plan18","move18") and not done) or (work>=240 and strain>=65))
-        for i,risk in enumerate(risks):
+        for i,risk in enumerate(risks+(False,False,False)):
             if risk and pressure_days18[i]!=d:
                 before=fear18[i]
                 fear18[i]=clamp(before+8)
@@ -142,13 +167,16 @@ init python:
             finish18("expired")
             closed18=d
 
+    def strongest20():
+        return max(range(3,6) if deepfear20 else range(3),key=lambda j:fear18[j])
+
     def help_rows18():
         return [("reflect19","Разобрать тревожную мысль",20,0,
-                 "Уже разбирала сегодня" if aid_day18==day else "Сейчас спокойно" if max(fear18)==0 else "")]
+                 "Уже разбирала сегодня" if aid_day18==day else "Сейчас спокойно" if fear18[strongest20()]==0 else "")]
 
     def rethink18():
         global aid_day18
-        i=fear18.index(max(fear18))
+        i=strongest20()
         old=fear18[i]
         fear18[i]=clamp(old-10)
         aid_day18=day
@@ -173,7 +201,12 @@ screen motives_panel18():
                 text "На сегодня достаточно" size 23 bold True color "#91e3cc"
                 text "Новые желания появятся утром. Историю решений можно посмотреть в разделе «Опыт»." size 17 xmaximum 720
             else:
-                text "Чего я хочу сейчас?" size 23 bold True color "#91e3cc"
+                hbox:
+                    spacing 15
+                    textbutton "Повседневные" action SetVariable("private20",False) selected (not private20)
+                    textbutton "Интимные желания" action SetVariable("private20",True) selected private20
+                if private20:
+                    text "Психология → Близость. До встречи и на свидании можно выбрать по одной теме." size 16 color "#efd2a8"
                 text "Выбери одно желание или оставь день свободным. Два шага в разные дни, три дня на всё. Пропуск без штрафа." size 16 color "#b1c6d6" xmaximum 750
                 for offer19 in offers18():
                     $ title19,first19,last19,area19=paths18[offer19]
@@ -186,16 +219,20 @@ screen motives_panel18():
                             hbox:
                                 spacing 20
                                 text title19 size 18 bold True xmaximum 540
-                                text (arch_names[offer19] if offer19<10 else "Личное") size 16 color (arch_colors[offer19] if offer19<10 else "#91e3cc")
+                                text (arch_names[offer19%14] if offer19%14<10 else "Личное") size 16 color (arch_colors[offer19%14] if offer19%14<10 else "#91e3cc")
                             text (routes18[first19]+"   /   "+routes18[last19]) size 15 color "#cfdfec" xmaximum 725
-            for i19 in range(3):
+            for i19 in range(len(worries18)):
                 if relief_until18[i19]>=day:
                     text ("%s   ·   до дня %d включительно"%(echoes18[i19],relief_until18[i19])) size 16 color "#91e3cc"
     elif mindpage==9:
         vbox:
             spacing 10
-            text "Что меня сдерживает" size 22 bold True color "#91e3cc"
-            for i19,row19 in enumerate(worries18):
+            hbox:
+                spacing 12
+                textbutton "Общие страхи" action SetVariable("deepfear20",False) selected (not deepfear20)
+                textbutton "Интимные страхи" action SetVariable("deepfear20",True) selected deepfear20
+            for i19 in (range(3,6) if deepfear20 else range(3)):
+                $ row19=worries18[i19]
                 hbox:
                     spacing 12
                     text row19[0] size 18 xsize 185 bold True
@@ -206,7 +243,7 @@ screen motives_panel18():
                     text row19[1] size 16 color "#efd2a8"
                 text ("Что помогает · "+row19[2]) size 16 color "#b1c6d6"
             text "От 50 баллов за три тяжёлых дня может закрепиться комплекс. Он добавляет 3 к напряжению при первом связанном действии за день. Ни один выбор не блокируется." size 16 xmaximum 740
-            text ("Разбор мысли · "+worries18[fear18.index(max(fear18))][0].lower()+" −%d"%min(10,max(fear18)) if max(fear18) else "Сейчас тревога не мешает.") size 16 color "#91e3cc"
+            text ("Разбор мысли · "+worries18[strongest20()][0].lower()+" −%d"%min(10,fear18[strongest20()]) if fear18[strongest20()] else "Сейчас тревога не мешает.") size 16 color "#91e3cc"
             if aid_day18==day:
                 text "Сегодня я уже разобрала тревожную мысль." size 15 color "#b1c6d6"
     else:

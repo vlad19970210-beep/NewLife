@@ -92,7 +92,7 @@ init python:
         if relief: why.append("восстановление" if not n else "повторный отдых даёт меньше")
         if key in ("study","run","talk") and count10(key)>=3: why.append("знакомое занятие")
         if shift: why.append("возврат к фону")
-        if key in psylabels or key in decisions18 or key=="reflect19" or before!=snap10():
+        if key in psylabels or key in decisions18 or key in topics20 or key=="reflect19" or before!=snap10():
             entry10(psylabels.get(key,key if key in places else "Время"),before,", ".join(why) or "состояние ровное")
 
     def night10(before=None):
@@ -126,8 +126,11 @@ init python:
         if mindpage==1:
             return [("feed10","Полистать соцсети",30,0,""),("skip10","Отложить телефон",15,0,"Уже отложила" if used10.get("skip10") else ""),("drink10","Зайти в бар за бокалом вина",45,350,"После 18:00" if clock<1080 else "Без алкоголя до утра" if used10.get("soft10") else "На сегодня хватит" if used10.get("drink10",0)>=2 else ""),("soft10","Отказаться от алкоголя до утра",30,0,"После 18:00" if clock<1080 else "Уже решила" if used10.get("soft10") else "")]
         if mindpage==2:
-            locked="Сначала свидание" if not used10.get("date10") else "Решение принято" if used10.get("yes10") or used10.get("no10") else ""
-            return [("date10","Свидание · "+people11[target11()][0],60,0,dateblock11(target11())),("yes10","Мы оба хотим близости",60,0,locked or ("После алкоголя отложим" if alcohol10 else "")),("no10","Закончить встречу без близости",15,0,locked)]
+            if open_date20():
+                unavailable="После алкоголя отложим" if alcohol10 else "Сначала помириться" if today11 in fights11 else "Изменились отношения" if partner11 not in (-1,today11) else ""
+                return rows20()+[("yes10","Мы оба хотим близости",60,0,unavailable),("no10","Закончить встречу без близости",15,0,"")]
+            if used10.get("date10"): return []
+            return rows20()+[("date10","Свидание · "+people11[target11()][0],60,0,dateblock11(target11()))]
         if mindpage==3:
             return [("reflect10","Обдумать важные для меня вещи",20,0,""),("pray10","Помолиться",10,0,"")]
         return []
@@ -155,6 +158,7 @@ init python:
         water=clamp(water-mins*4//30)
         fullness=clamp(fullness-mins*3//30)
         msg={"pause10":"Отключила уведомления. Наконец-то тихо.","call10":"Рассказала, как прошёл день. Меня выслушали.","reflect10":"Записала, что мне важно и на что я хочу потратить завтра время.","pray10":"Остановилась на несколько минут для молитвы."}.get(k,"")
+        if k in topics20: msg=experience20(k)
         if k=="reflect19": msg=rethink18()
         if k in decisions18:
             msg=resolve18(k)
@@ -193,8 +197,9 @@ init python:
             msg=bodymsg if was_planned else "Мы оба согласились на близость. Остальное останется между нами."
         elif k=="no10":
             plan12=False
-            msg="Я сказала, что хочу закончить встречу. Мой выбор приняли спокойно."
+            msg="Я сказала, что хочу закончить встречу."
         elif k=="pray10" and belief: faith10=clamp(faith10+10)
+        if k in ("yes10","no10"): msg+=" "+goodbye20(k)
         gl_tick(k,mins,before)
         diary10[0]=(day,clock,title,diary10[0][3],msg)
         mindnote=note=msg
@@ -277,10 +282,7 @@ screen mind10():
                             text ("%s    ·    привычка %d/100    ·    тяга %d/100    ·    усилие %d"%(label10,habits[j],urge10(j),cost10(j))) size 18
                         text "Привычки ослабевают в дни без повторения. Если решимости мало, отказ остаётся доступен, но требует больше усилий." size 17
                     elif mindpage==2:
-                        text ("Встреча · "+people11[today11][0] if today11>=0 else "Желание и личные границы") size 23 bold True color "#91e3cc"
-                        text ("Желание %d/100    ·    Возбуждение %d/150"%(desire10(),arousal9)) size 19
-                        text ("Свидания %d    ·    Близость %d    ·    %s"%(dates10,close10,"Прошло дней %d"%(day-lastclose) if lastclose else "Опыта пока нет")) size 18
-                        text ("Мы договорились попробовать завести ребёнка. Можно отменить это решение в разделе «Организм»." if plan12 else "Близость только по взаимному согласию. Планирование беременности выключено.") size 17
+                        use date_panel20
                     elif mindpage==3:
                         text "Личные ценности" size 23 bold True color "#91e3cc"
                         text ("Вера важна для меня   ·   %d/100"%faith10 if belief else "Я не придерживаюсь религиозной практики.") size 18
@@ -313,7 +315,7 @@ screen mind10():
                                 xysize (742,26)
                                 text ttl size 17 yalign 0.5
                                 text (lock or ("%d мин"%mins+("   ·   %d ₽"%price if price else ""))) size 16 xalign 1.0 yalign 0.5 color "#f1be89"
-                    if mindpage<4:
+                    if mindpage<4 and mindpage!=2:
                         text (mindnote if diary10 and diary10[0][4]==mindnote else "Изменения после каждого решения можно посмотреть в дневнике.") size 16 color "#acc6d8" xmaximum 770
 
 init python:
