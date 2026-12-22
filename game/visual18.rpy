@@ -311,3 +311,44 @@ init -1 python:
                 stack.extend([(0, 0), p])
 
         # Outerwear / Jacket (slot 0) — always above tops, bottoms, dresses
+        if j_jacket >= 0:
+            p = visual18_item_path(active_bk, j_jacket)
+            if p and renpy.loadable(p):
+                stack.extend([(0, 0), p])
+
+        # Foreground hands (recolored with skin tone!) so hands never get clipped by skirts/coats
+        hpath = "art/v18_aux/%s_hands.webp" % active_bk
+        if renpy.loadable(hpath):
+            hdisp = Transform(hpath, matrixcolor=smat) if smat is not None else hpath
+            stack.extend([(0, 0), hdisp])
+
+        body_comp = Composite((783, 1728), *stack)
+
+        # 3. Neck-split proportional scaling (y=264) so head/face stays 100% undistorted
+        args = []
+        if abs(bxzoom - 1.0) > 0.004 or abs(byzoom - 1.0) > 0.004:
+            lower = Crop((0, 264, 783, 1464), body_comp)
+            lx = int(round((783.0 - 783.0 * bxzoom) * 0.5))
+            args.extend([(lx, 264), Transform(lower, xzoom=bxzoom, yzoom=byzoom)])
+            args.extend([(0, 0), Crop((0, 0, 783, 272), body_comp)])
+        else:
+            args.extend([(0, 0), body_comp])
+
+        # 4. Eyes, Lips, Hair (canonical Creator v9 overlays)
+        erow = _lookup_row(creator_eyes, eye)
+        if erow[3]:
+            args.extend([(erow[4] - x0, erow[5]), erow[3]])
+
+        lrow = _lookup_row(creator_lips, lip)
+        if lrow[2]:
+            args.extend([(lrow[3] - x0, lrow[4]), lrow[2]])
+
+        if hstyle == "long_straight" and hair == "pink":
+            args.extend([(407 - x0, 48), "art/new_hair/style_long_straight_pink.png"])
+        else:
+            hrow = _lookup_row(creator_hairstyles, hstyle)
+            hmat = _hair_matrix16(hair)
+            hdisp = Transform(hrow[3], matrixcolor=hmat) if hmat is not None else hrow[3]
+            args.extend([(hrow[4] - x0, hrow[5]), hdisp])
+
+        return Composite((783, 1728), *args)
