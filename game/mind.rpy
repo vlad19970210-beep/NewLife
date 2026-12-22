@@ -22,7 +22,7 @@ define features10 = (
     ("Чувствительность",("Спокойная","Умеренная","Впечатлительная"),"Меняет реакцию на работу, выступления и переживания."),
     ("Самоорганизация",("Спонтанная","Гибкая","Организованная"),"Влияет на усилия, которые нужны, чтобы удержать внимание."),
     ("Интерес к близости",("Редкий","Умеренный","Частый"),"Влияет на желание. Решение о близости всегда принимается отдельно."))
-define mindtabs = ("Состояние","Привычки","Близость","Ценности","Дневник","Личность","Выбор дня","История")
+define mindtabs = ("Состояние","Привычки","Близость","Ценности","Дневник","Личность","Выбор дня","История","Желания","Страхи","Опыт")
 define habitnames = ("Соцсети","Алкоголь")
 define routines = (("study","Любовь к чтению"),("run","Любовь к бегу"),("talk","Привычка общаться"))
 define psylabels = dict(smoke12="Перекур",coffee12="Кофе",break12="Пауза до утра",work="Смена",desk="Заказы",gig="Подработка",walk="Прогулка",rest="Отдых",sit="Передышка",speech="Выступление",study="Чтение",run="Пробежка",talk="Беседа",party="Вечеринка",wait="Ожидание",think="Упражнение",flirt="Флирт",practice10="Тренировка",exam10="Испытание",pause10="Перерыв",call10="Звонок",feed10="Соцсети",drink10="Бар",skip10="Без телефона",soft10="Без алкоголя",date10="Свидание",yes10="Близость",no10="Границы",pray10="Молитва",reflect10="Размышления",church10="Служба",sleep10="Сон",eat="Еда",lunch="Обед")
@@ -57,6 +57,7 @@ init python:
         global strain,mood,gl_will,arousal9,faith10,alcohol10,drift10,pending10
         if mins<=0: return
         extra18=tick18(key,mins)
+        action18(key)
         needs=stressors10()
         n=used10.get(key,0)
         used10[key]=n+1
@@ -91,7 +92,7 @@ init python:
         if relief: why.append("восстановление" if not n else "повторный отдых даёт меньше")
         if key in ("study","run","talk") and count10(key)>=3: why.append("знакомое занятие")
         if shift: why.append("возврат к фону")
-        if key in psylabels or key in decisions18 or before!=snap10():
+        if key in psylabels or key in decisions18 or key=="reflect19" or before!=snap10():
             entry10(psylabels.get(key,key if key in places else "Время"),before,", ".join(why) or "состояние ровное")
 
     def night10(before=None):
@@ -118,6 +119,7 @@ init python:
         entry10("Утро",before,morning18)
 
     def mindrows():
+        if mindpage==9: return help_rows18()
         if mindpage==6: return choices18()
         if mindpage==0:
             return [("pause10","Побыть в тишине",15,0,""),("call10","Позвонить близкому человеку",30,0,"")]
@@ -153,6 +155,7 @@ init python:
         water=clamp(water-mins*4//30)
         fullness=clamp(fullness-mins*3//30)
         msg={"pause10":"Отключила уведомления. Наконец-то тихо.","call10":"Рассказала, как прошёл день. Меня выслушали.","reflect10":"Записала, что мне важно и на что я хочу потратить завтра время.","pray10":"Остановилась на несколько минут для молитвы."}.get(k,"")
+        if k=="reflect19": msg=rethink18()
         if k in decisions18:
             msg=resolve18(k)
         if k=="call10":
@@ -240,7 +243,7 @@ screen mind10():
             hbox:
                 spacing 10
                 for j,label10 in enumerate(mindtabs):
-                    textbutton label10 text_size 17 padding (10,7) action [SetVariable("mindpage",j),SetScreenVariable("sheet",0)] selected (mindpage==j)
+                    textbutton label10 text_size 16 padding (8,7) action [SetVariable("mindpage",j),SetScreenVariable("sheet",0)] selected (mindpage==j)
             hbox:
                 spacing 42
                 vbox:
@@ -283,6 +286,8 @@ screen mind10():
                         text ("Вера важна для меня   ·   %d/100"%faith10 if belief else "Я не придерживаюсь религиозной практики.") size 18
                         text "Если вера важна, молитва и службы помогают поддерживать эту связь. Службы доступны в разделе событий архетипов." size 18
                         textbutton ("Перестать практиковать" if belief else "Начать практиковать") action ToggleVariable("belief")
+                    elif mindpage>=8:
+                        use motives_panel18
                     elif mindpage>=5:
                         use personality18_panel
                     else:

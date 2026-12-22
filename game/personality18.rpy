@@ -54,6 +54,7 @@ init python:
                   "cancel":(0,1,"Предупредила об отмене"),"sorry":(1,0,"Нашла слова для извинения")}
         if key not in shifts: return
         dc,db,label=shifts[key]
+        if key=="miss": concern18(0,12,"Пропустила встречу",day-1)
         old=confidence18
         confidence18=clamp(confidence18+dc)
         boundaries18=clamp(boundaries18+db)
@@ -150,6 +151,7 @@ init python:
         reason=("цель выполнена" if done else "цель отложена" if goal in ("plan18","move18") else "без плана")
         memory18.insert(0,(d,work,contact,quiet+move,delta,reason))
         del memory18[14:]
+        evening18(done,goal,work,contact)
         minutes18.clear()
 
     def tendencies18():
