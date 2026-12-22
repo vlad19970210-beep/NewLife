@@ -1,0 +1,295 @@
+# Московские контакты. name, age, role, place, circle, hours, interest, errand, reward skill, style, first line
+define people11 = (
+    ("Мама",49,"семья","Квартира",0,8,22,"семейные истории","Разобрать семейные снимки","photoskl",0,"Нашла твои старые фотографии. Помнишь, куда мы ездили тем летом?"),
+    ("Саша",25,"давний друг, звукорежиссёр","ВДНХ",3,11,21,"концерты","Записать звуки фонтанов","musicprod",4,"Я всё-таки нашёл ту песню из нашей переписки. Хочешь послушать?"),
+    ("Лера",23,"соседка, иллюстратор","Квартира",0,8,22,"книги и рисунок","Собрать полку для книг","hndiwrk",2,"Можешь брать с полки что угодно. Только оставляй закладки на месте."),
+    ("Тимур",27,"старший бариста","Кафе",1,9,17,"кофе","Подготовить стойку к открытию","servng",1,"Я думал, навсегда запомню первый заказ. Сейчас помню только разбитую чашку."),
+    ("Ника",26,"тренер","Парк",2,8,19,"бег","Разметить дорожку у пруда","run",2,"Сегодня без рекордов. Хочу просто добежать до моста до дождя."),
+    ("Илья",28,"уличный фотограф","Арбат",3,12,21,"уличные портреты","Отобрать кадры для выставки","photoskl",4,"Смотри, как свет отражается в витрине. Тут можно снять целую историю."),
+    ("Мира",24,"организатор турниров","Коворкинг",2,10,20,"шахматы","Расставить шахматные доски","chess",3,"Мне нужен ещё один человек на турнир. Даже если не играешь, приходи смотреть."),
+    ("Костя",30,"владелец цветочной лавки","Магазин",1,9,20,"витрины и цветы","Оформить витрину с цветами","artskls",1,"Весь день собираю букеты для других. Дома у меня один кактус."))
+define circles11 = ("Дом и семья","Работа","Спорт и игры","Творчество")
+define colors11 = ("#f7cf9f","#96d8cb","#a7c7ff","#d3b3ff")
+default rel11 = [70,50,0,0,0,0,0,0]
+default met11 = [True,True,False,False,False,False,False,False]
+default rep11 = [0]*4
+default fame11 = 0
+default touches11 = {}
+default journal11 = []
+default promises11 = {}
+default fights11 = []
+default helped11 = [0]*8
+default dates11 = [0]*8
+default partner11 = -1
+default today11 = -1
+default selected11 = 2
+default socialpage = 0
+default socialnote = "Я могу познакомиться с людьми в разных районах Москвы. У каждого своё расписание."
+default last11 = [0]*8
+
+init python:
+    def rank11(i):
+        if not met11[i]: return "Не знакомы"
+        if i==0: return "Семья"
+        if i==partner11: return "В отношениях"
+        n=rel11[i]
+        return "Особая близость" if n>=90 else "Близкая дружба" if n>=70 else "Дружба" if n>=50 else "Знакомство" if n>=20 else "Прохлада"
+
+    def change11(i,kind):
+        # Girl Life npc_relationship.modify, positive and negative integer truncation.
+        amount=renpy.random.randint(2*abs(kind)-1,2*abs(kind))
+        if kind>1: gl_gain("humint",renpy.random.randint(kind-2,kind-1))
+        value=amount+amount*rating("humint")//100 if kind>0 else -amount+amount*rating("humint")//200
+        rel11[i]=clamp(rel11[i]+value)
+
+    def report11(i,action,detail,old):
+        global socialnote,note
+        delta=rel11[i]-old
+        title=people11[i][0]+"   ·   "+action+("   %+d"%delta if delta else "")
+        socialnote=detail
+        note=people11[i][0]+" — "+detail
+        journal11.insert(0,(day,clock,title,detail))
+        del journal11[80:]
+
+    def circle11(c,value,public=0):
+        global fame11
+        rep11[c]=max(-100,min(100,rep11[c]+value))
+        fame11=clamp(fame11+public)
+
+    def together11(i):
+        p=people11[i]
+        return place==p[3] and p[5]*60<=clock<p[6]*60
+
+    def open11(i):
+        p=people11[i]
+        return "Нужно прийти — "+p[3] if place!=p[3] else ("С %02d до %02d"%(p[5],p[6]) if not together11(i) else "")
+
+    def target11():
+        if partner11>=0: return partner11
+        if selected11>0 and met11[selected11] and rel11[selected11]>=50: return selected11
+        return 1
+
+    def dateblock11(i):
+        if i==0 or not met11[i]: return "Нет знакомства"
+        if partner11 not in (-1,i): return "Уже в отношениях"
+        if i in fights11: return "Сначала помириться"
+        if rel11[i]<50: return "Нужна дружба"
+        if used10.get("date10"): return "Сегодня уже было свидание"
+        if clock+75>=1440: return "Слишком поздно"
+        return ""
+
+    def socialrows(i):
+        p=people11[i]
+        local=open11(i)
+        if not met11[i]: return [("meet","Познакомиться",15,local)]
+        if socialpage==1:
+            if i==0: return [("family","Поделиться переживаниями",30,"")]
+            if partner11==i: return [("date","Предложить свидание",60,dateblock11(i)),("end","Завершить отношения",15,"")]
+            return [("date","Предложить свидание",60,dateblock11(i)),("pair","Обсудить отношения",30,"Уже в отношениях" if partner11>=0 else "Сначала помириться" if i in fights11 else "Дружба 70 и два свидания" if rel11[i]<70 or dates11[i]<2 else "")]
+        rows=[("chat","Поговорить лично",30,local),("text","Написать сообщение",10,""),("support","Попросить поддержки",20,"Сначала помириться" if i in fights11 else "Нужна дружба" if rel11[i]<50 else "")]
+        if i in promises11:
+            due11=promises11[i]
+            rows.extend([("help",p[8],45,local or ("Завтра" if day<due11 else "Не хватит времени" if clock+45>p[6]*60 else "")),("cancel","Предупредить об отмене",5,"")])
+        elif i in fights11: rows.append(("sorry","Извиниться за срыв встречи",15,""))
+        else: rows.append(("pledge","Пообещать помочь завтра",5,"Уже помогла" if touches11.get((i,"help"))==day else ""))
+        if i!=0 and rel11[i]>=50: rows.append(("invite","Вместе в компании",60,local or ("Сначала помириться" if i in fights11 else "Нужна репутация 10" if rep11[p[4]]<10 else "")))
+        return rows
+
+    def locked11(i,row):
+        key,title,mins,why=row
+        if why: return why
+        if key=="pledge" and touches11.get((i,"cancel"))==day: return "Планы уже отменены"
+        if key in ("chat","invite") and clock+mins>people11[i][6]*60: return "Не хватит времени"
+        if touches11.get((i,key))==day: return "Сегодня уже было"
+        if clock+mins>=1440: return "Слишком поздно"
+        return ""
+
+    def socialact(i,key):
+        global clock,water,fullness,strain,mood,partner11,dates10,today11,socialnote,gl_will,selected11
+        row=next((x for x in socialrows(i) if x[0]==key),None)
+        if not row or locked11(i,row): return
+        selected11=i
+        _,title,mins,_=row
+        p=people11[i]
+        c=p[4]
+        before=snap10()
+        old=rel11[i]
+        clock+=mins
+        water=clamp(water-mins*4//30)
+        fullness=clamp(fullness-mins*3//30)
+        last11[i]=day
+        touches11[i,key]=day
+        topic="social"
+        if key=="meet":
+            met11[i]=True
+            rel11[i]=20
+            detail=p[11]
+            if look[6]==p[10] or (p[10]==4 and wardrobe9[0] in (3,4)) or (p[10]==1 and wardrobe9[0]==1):
+                change11(i,1)
+                detail+=" У нас похожий стиль."
+            if fame11>=20:
+                change11(i,1)
+                detail+=" Меня узнали."
+            if rep11[c]>=10:
+                change11(i,1)
+                detail+=" Обо мне уже хорошо отзывались."
+            elif rep11[c]<0:
+                change11(i,-1)
+                detail+=" Пока ко мне относятся настороженно."
+        elif key=="chat":
+            topic="talk"
+            change11(i,2)
+            detail="Нашлась общая тема — "+p[7]+"."
+            if rating(p[9])>=40:
+                change11(i,1)
+                detail+=" Есть чему научиться друг у друга."
+        elif key=="text":
+            change11(i,1)
+            detail=("Мама прислала фотографию нашего старого двора.","Саша прислал короткую запись с репетиции. На фоне слышно, как идёт дождь.","Лера оставила мне на кухне книгу с запиской.","Тимур объяснил, как отличить два сорта кофе по запаху.","Ника прислала маршрут в обход раскопанной дорожки.","Илья нашёл старый снимок того же переулка, где мы встретились.","Мира прислала шахматную задачу. Говорит, её можно решить за два хода.","Костя прислал фото первого бутона на своём кактусе.")[i]
+        elif key in ("support","family"):
+            topic="call10"
+            change11(i,1)
+            detail="Меня выслушали. Стало легче разобраться, что делать дальше."
+        elif key=="pledge":
+            promises11[i]=day+1
+            detail="Договорились на завтра. "+p[3]+", с %02d до %02d. Нужно 45 минут."%(p[5],p[6])
+        elif key=="help":
+            promises11.pop(i)
+            helped11[i]+=1
+            change11(i,3)
+            circle11(c,6,1)
+            gl_gain(p[9],20)
+            detail="Сдержала слово. Репутация в кругу «%s» +6. Практика — %s."%(circles11[c],gl_names[p[9]])
+        elif key=="cancel":
+            promises11.pop(i)
+            detail="Предупредила заранее. Успели поменять планы без обиды."
+        elif key=="sorry":
+            fights11.remove(i)
+            change11(i,1)
+            detail="Я признала, что подвела человека. Чтобы вернуть доверие, нужно время."
+        elif key=="invite":
+            change11(i,2)
+            topic="talk"
+            circle11(c,2,3)
+            detail="Меня представили друзьям. Известность +3."
+        elif key=="date":
+            today11=i
+            dates10+=1
+            dates11[i]+=1
+            topic="date10"
+            change11(i,2)
+            detail="Свидание состоялось. Завершение встречи можно выбрать в разделе «Психология» → «Близость»."
+        elif key=="pair":
+            partner11=i
+            detail="Мы оба хотим быть вместе. Договорились встречаться только друг с другом."
+        elif key=="end":
+            global plan12
+            plan12=False
+            partner11=-1
+            dates11[i]=0
+            if today11==i: used10["no10"]=1
+            detail="Мы решили расстаться. Можно продолжать общаться по-дружески."
+        gl_tick(topic,mins,before)
+        report11(i,title,detail,old)
+
+    def rollover11():
+        global strain,today11
+        today11=-1
+        for i,d in list(promises11.items()):
+            if d>=day: continue
+            del promises11[i]
+            old=rel11[i]
+            change11(i,-3)
+            circle11(people11[i][4],-6)
+            if i not in fights11: fights11.append(i)
+            strain=clamp(strain+5)
+            report11(i,"Пропущена встреча","Я не пришла и не предупредила. Репутация −6. Можно извиниться.",old)
+
+    def public11(key):
+        if key=="work": circle11(1,2)
+        elif key=="gig": circle11(2 if place=="Парк" else 3 if place in ("Арбат","ВДНХ") else 1,3,2)
+        elif key=="speech" and used10.get("speech")==1: circle11(3,1,1)
+
+screen social11():
+    style_prefix "edit"
+    key "game_menu" action Return("back")
+    default sheet = 0
+    add Solid("#0d1722")
+    $ i=selected11
+    $ p=people11[i]
+    $ accent=colors11[p[4]]
+    frame:
+        pos (36,25)
+        xysize (1208,670)
+        vbox:
+            spacing 14
+            hbox:
+                spacing 22
+                text "Мои люди" size 27 bold True xsize 350
+                text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) size 19 xsize 618 yalign 0.5
+                textbutton "К игре" action Return("back")
+            hbox:
+                spacing 9
+                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История")):
+                    textbutton word action [SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
+            if socialpage<2:
+                hbox:
+                    spacing 30
+                    vbox:
+                        spacing 6
+                        for j,person in enumerate(people11):
+                            button:
+                                xysize (318,55)
+                                action SetVariable("selected11",j)
+                                selected (j==selected11)
+                                vbox:
+                                    text (person[0]+("   •   Встреча" if j in promises11 else "   •   Обиделись" if j in fights11 else "")) size 17 color colors11[person[4]] bold True
+                                    text (rank11(j)+"   ·   "+person[3]) size 15
+                    vbox:
+                        spacing 10
+                        xsize 800
+                        text ("%s, %d   ·   %s"%(p[0],p[1],p[2])) color accent size 23 bold True
+                        text ("%s   ·   %02d:00 – %02d:00   ·   %s"%(p[3],p[5],p[6],circles11[p[4]])) size 18
+                        text ("%s   ·   %d / 100    ·    Помощь %d    ·    Свидания %d"%(rank11(i),rel11[i],helped11[i],dates11[i])) size 17
+                        bar value rel11[i] range 100 xsize 780 ysize 6 left_bar Solid(accent) right_bar Solid("#354959")
+                        fixed:
+                            xysize (790,69)
+                            text (socialnote if journal11 and journal11[0][2].startswith(p[0]+" ") else (p[11] if met11[i] else "Для знакомства нужно встретиться лично. Место и время указаны выше.")) size 17 yalign 0.5 xmaximum 780
+                        for row in socialrows(i):
+                            $ why=locked11(i,row)
+                            button:
+                                xysize (785,42)
+                                action Return(row[0])
+                                sensitive (not why)
+                                fixed:
+                                    xysize (752,24)
+                                    text row[1] size 17 yalign 0.5
+                                    text (why or "%d мин"%row[2]) size 16 xalign 1.0 yalign 0.5 color "#f7cf9f"
+                        if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
+                            textbutton "Завершить встречу" action Return("mind")
+            elif socialpage==2:
+                text ("Известность в Москве   ·   %d / 100"%fame11) color "#91e3cc" size 22
+                text "С 20 очков меня узнают при знакомстве. Репутация в каждом кругу меняется отдельно." size 18
+                for c,group in enumerate(circles11):
+                    text ("%s    %+d    ·    %s"%(group,rep11[c],", ".join(x[0] for j,x in enumerate(people11) if x[4]==c and met11[j]) or "Пока нет знакомых")) size 21 bold True color colors11[c]
+                    bar value (rep11[c]+100) range 200 xsize 1090 ysize 6 left_bar Solid(colors11[c]) right_bar Solid("#354959")
+                text "Смена в кафе, заказы, выступления и выполненные обещания влияют на репутацию. От +10 друзья могут представить меня своей компании." size 18 xmaximum 1080
+            elif socialpage==3:
+                text "Кому я обещала помочь" size 24 bold True
+                if not promises11:
+                    text "Планы свободны. Договориться о встрече можно в карточке знакомого."
+                for j,deadline in sorted(promises11.items(),key=lambda x:x[1]):
+                    $ who=people11[j]
+                    textbutton ("День %d   ·   %s   ·   %s   ·   %s   ·   %02d:00 – %02d:00"%(deadline,who[0],who[8],who[3],who[5],who[6])) action [SetVariable("selected11",j),SetVariable("socialpage",0)] text_size 17
+                text "Заложи 45 минут до конца встречи. Если не успеваешь, предупреди человека до конца дня." size 17 color "#f7cf9f"
+            else:
+                hbox:
+                    spacing 12
+                    textbutton "Новее" action SetScreenVariable("sheet",sheet-1) sensitive sheet>0
+                    text ("%d / %d"%(sheet+1,max(1,(len(journal11)+3)//4))) yalign 0.5
+                    textbutton "Раньше" action SetScreenVariable("sheet",sheet+1) sensitive (sheet+1)*4<len(journal11)
+                if not journal11:
+                    text "Здесь появятся первые знакомства и встречи."
+                for dy,tm,ttl,description in journal11[sheet*4:sheet*4+4]:
+                    text ("День %d   %02d:%02d   ·   %s"%(dy,tm//60,tm%60,ttl)) size 18 color "#91e3cc" bold True
+                    text description size 17 xmaximum 1090

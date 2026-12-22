@@ -1,0 +1,150 @@
+style default:
+    font "DejaVuSans.woff2"
+    size 21
+    color "#f5f2ea"
+style life_button:
+    background "#253749"
+    hover_background "#36546a"
+    insensitive_background "#182633"
+    padding (17,12)
+style life_button_text:
+    color "#f3eee6"
+    hover_color "#91e3cc"
+    insensitive_color "#8795a4"
+style life_frame:
+    background "#172532"
+    padding (25,23)
+style life_text:
+    size 20
+
+screen main_menu():
+    style_prefix "life"
+    add Solid("#0d1722")
+    vbox:
+        align (0.5,0.5)
+        spacing 18
+        text "Н О В А Я   Ж И З Н Ь" size 52 bold True
+        text "Москва     /     Симулятор жизни     /     0.16" color "#91e3cc"
+        null height 20
+        textbutton "Начать игру" action Start() xfill True
+        textbutton "Загрузить" action Show("slots",writing=False) xfill True
+        textbutton "Выход" action Quit(confirm=False) xfill True
+
+screen slots(writing=False):
+    modal True
+    zorder 100
+    style_prefix "life"
+    add Solid("#071322ed")
+    key "game_menu" action Hide("slots")
+    frame:
+        align (0.5,0.5)
+        xsize 550
+        vbox:
+            spacing 14
+            text ("Сохранить игру" if writing else "Загрузить игру") size 32
+            if writing:
+                text "Выбранная ячейка будет перезаписана." color "#f1be89"
+            for i in range(1,5):
+                $ stamp = FileTime(i,format="%d.%m.%Y   %H:%M",empty="Свободно",page=1)
+                textbutton "Ячейка [i]      [stamp]" xfill True action ([FileSave(i,page=1,confirm=False),Hide("slots")] if writing else FileLoad(i,page=1,confirm=False))
+            textbutton "Назад" action Hide("slots")
+
+screen city():
+    style_prefix "life"
+    add Solid("#0d1722")
+    key "game_menu" action Show("slots",writing=True)
+    $ now = "%02d:%02d" % divmod(clock,60)
+    $ wd = weekdays[(day-1)%7]
+    $ debt = due()
+    $ rentday = day + 7 - (day-1)%7
+    hbox:
+        pos (36,28)
+        spacing 11
+        text "День [day] · [wd]  [now]" size 20 bold True xsize 235 yalign 0.5
+        text "[money] ₽" size 20 color "#91e3cc" xsize 120 yalign 0.5
+        textbutton "Развитие" padding (10,12) action Return("academy") text_color "#91e3cc"
+        textbutton ("Люди"+(" · "+str(len(promises11)) if promises11 else "")) action Return("social") text_color "#f7cf9f" padding (10,12)
+        textbutton "Анкета" action Show("dossier")
+        textbutton "Сохранить" action Show("slots",writing=True)
+        textbutton "Загрузить" action Show("slots",writing=False)
+        textbutton "В меню" action MainMenu(confirm=True)
+        textbutton "Выход" action Quit(confirm=True)
+    frame:
+        pos (36,105)
+        xysize (340,580)
+        vbox:
+            spacing 9
+            textbutton ("Архетип · "+title9()) action Show("progress_book") text_size 17 text_color (arch_colors[active9()] if active9()>=0 else "#91e3cc") padding (8,3)
+            for title,val in (("Запас сил",gl_last),("Вода",water),("Сытость",fullness),("Бодрость",gl_sleep),("Настроение",mood)):
+                fixed:
+                    xysize (288,25)
+                    text title
+                    text str(val) xalign 1.0 color ("#f1be89" if val < 30 else "#91e3cc")
+                bar value val range (stam_limit() if title=="Запас сил" else 100) xsize 288 ysize 6 left_bar Solid("#91e3cc") right_bar Solid("#354959")
+            textbutton "Выпить воды" action Return("drink") text_size 18 padding (14,6)
+            hbox:
+                spacing 12
+                textbutton "Организм" action Return("body12") text_size 18 text_color "#91e3cc" padding (10,6)
+                text ("Еда · %d порц."%food) size 16 yalign 0.5
+            text "Смен в кафе   ·   [shifts]"
+            text ("До повышения   ·   %d" % (3-shifts) if shifts<3 else "Ставка   ·   1 200 ₽") color "#91e3cc"
+            null height 6
+            text "Аренда   /   день [rentday]" bold True
+            text "3 500 ₽ каждые 7 дней" size 18
+            text "Долг   ·   [debt] ₽" color "#f1be89"
+    frame:
+        pos (397,105)
+        xysize (847,580)
+        vbox:
+            spacing 9
+            hbox:
+                spacing 6
+                for p in places:
+                    textbutton p action Return(p) sensitive (place != p) text_insensitive_color "#91e3cc" text_size 17 padding (10,12)
+                textbutton "Ждать" action Return("wait") text_size 17 padding (10,12)
+            hbox:
+                spacing 8
+                for i,t in enumerate(pages):
+                    textbutton t action SetVariable("tab",i) selected_background "#22534e" text_size 17 padding (10,8)
+                textbutton "Психология" action Return("mind") text_size 17 padding (10,8) text_color "#91e3cc"
+                text ("Пот %d" % sweat) size 16 color "#a6bbc9" yalign 0.5
+            fixed:
+                xsize 790
+                ysize 94
+                text note size 18 yalign 0.5 xmaximum 785
+            text ((place + "    /    " + districts[places.index(place)]) if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","На мне  /  "+summary13(),"Общение")[tab-1]) size 22 bold True color "#91e3cc"
+            if tab in (2,3):
+                hbox:
+                    spacing 12
+                    textbutton "Мои вещи" action Show("closet13") text_size 17 text_color "#91e3cc"
+                    textbutton "Образ из Girl Life" action Show("clothes9") text_size 17
+            for k,title,info,reason in options_here():
+                button:
+                    xsize 797
+                    ysize 49
+                    action Return(k)
+                    sensitive (not reason)
+                    fixed:
+                        xysize (758,25)
+                        text title size 19
+                        text (reason or info) xalign 1.0 size 18 color ("#d5a77f" if reason else "#adcbdb") yalign 0.5
+
+screen confirm(message,yes_action,no_action):
+    modal True
+    zorder 200
+    style_prefix "life"
+    add Solid("#071322ed")
+    frame:
+        align (0.5,0.5)
+        vbox:
+            spacing 20
+            text "Покинуть игру? Несохранённые изменения пропадут."
+            hbox:
+                spacing 18
+                textbutton "Да" action yes_action
+                textbutton "Остаться" action no_action
+    key "game_menu" action no_action
+
+label main_menu:
+    call screen main_menu
+    return

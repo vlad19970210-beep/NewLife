@@ -1,0 +1,465 @@
+# Expanded Character Editor (Редактор персонажа v3) using canonical realistic renders.
+default hair_id = "pink"
+default hair_style = "long_straight"
+default eye_color = "brown"
+default lip_shape = "natural"
+default body_build = "medium"
+default body_shape = "hourglass"
+default skin_tone = "natural"
+default height_id = "168"
+default start_outfit = "skirt"
+default start_makeup = 0
+default creator_tab = 0
+default creator_face_zoom = False
+
+# 10 Hairstyles: (code, label, legacy_look5_idx, overlay_path, x, y)
+define creator_hairstyles = (
+    ("long_straight", "Длинные прямые",  2, "art/new_hair/style_long_straight.png", 419, 46),
+    ("long_waves",    "Длинные волны",   2, "art/new_hair/style_long_waves.png",    404, 47),
+    ("shoulder_bob",  "Каре до плеч",    0, "art/new_hair/style_shoulder_bob.png",  412, 47),
+    ("short_bob", "Короткий боб", 0, "art/new_hair/style_short_bob.png", 479, 56),
+    ("high_pony", "Высокий хвост", 5, "art/new_hair/style_high_pony.png", 406, 38),
+    ("twin_tails", "Два хвоста", 5, "art/new_hair/style_twin_tails.png", 408, 57),
+    ("messy_bun", "Небрежный пучок", 5, "art/new_hair/style_messy_bun.png", 489, 15),
+    ("bangs_layers", "Каскад с чёлкой", 2, "art/new_hair/style_bangs_layers.png", 407, 52),
+    ("pixie", "Короткая пикси", 1, "art/new_hair/style_pixie.png", 483, 39),
+    ("big_curls",     "Объёмные кудри",  3, "art/new_hair/style_big_curls.png",     403, 45),
+)
+
+# 8 Hair colors: pure multiplicative TintMatrix + ContrastMatrix (NO negative brightness crushing highlights!)
+# (code, label, legacy_look4_idx, tint_hex, brightness, contrast, saturation)
+define creator_hairs = (
+    ("pink",     "Розовые пряди", 5, "#e28cb0",  0.00, 1.04, 0.96),
+    ("brunette", "Брюнетка",      2, "#604030",  0.00, 1.08, 0.88),
+    ("chestnut", "Каштановые",    2, "#926044",  0.00, 1.05, 0.96),
+    ("blonde",   "Блондинка",     4, None,       0.00, 1.00, 1.00),
+    ("platinum", "Платиновый",    6, "#f2f4fa",  0.08, 1.03, 0.30),
+    ("redhead",  "Рыжая",         3, "#c66c3e",  0.00, 1.05, 1.02),
+    ("ash",      "Пепельный",     0, "#c2c6ce",  0.00, 1.04, 0.25),
+    ("black",    "Чёрный",        1, "#444856",  0.00, 1.10, 0.35),
+)
+
+# 6 Eye colors: (code, label, legacy_look3_idx, overlay_path, x, y)
+define creator_eyes = (
+    ("brown", "Карие",    2, None,                        515, 140),
+    ("green", "Зелёные",  0, "art/new_eyes/eye_green.png", 515, 140),
+    ("grey",  "Серые",    1, "art/new_eyes/eye_grey.png",  515, 140),
+    ("blue",  "Голубые",  3, "art/new_eyes/eye_blue.png",  515, 140),
+    ("hazel", "Ореховые", 4, "art/new_eyes/eye_hazel.png", 515, 140),
+    ("amber", "Янтарные", 4, "art/new_eyes/eye_amber.png", 515, 140),
+)
+
+# 10 Lip shapes/sizes: (code, label, overlay_path, x, y)
+define creator_lips = (
+    ("natural",    "Естественные",      None,                             540, 194),
+    ("thin",       "Тонкие аккуратные", "art/new_lips/lip_thin.png",       540, 194),
+    ("plump",      "Пухлые мягкие",     "art/new_lips/lip_plump.png",      540, 194),
+    ("heart",      "Сердечком",         "art/new_lips/lip_heart.png",      540, 194),
+    ("wide",       "Широкие классика",  "art/new_lips/lip_wide.png",       540, 194),
+    ("voluminous", "Пышные объёмные",   "art/new_lips/lip_voluminous.png", 540, 194),
+    ("narrow",     "Узкие нежные",      "art/new_lips/lip_narrow.png",     540, 194),
+    ("lower_full", "Припухлая нижняя",  "art/new_lips/lip_lower_full.png", 540, 194),
+    ("parted",     "Приоткрытые",       "art/new_lips/lip_parted.png",     540, 194),
+    ("glossy",     "Глянцевые сочные",  "art/new_lips/lip_glossy.png",     540, 194),
+)
+
+# 4 Body builds: (code, label, legacy_look1_idx, base_body_path, mask_path, clothed_xzoom)
+define creator_builds = (
+    ("slim",     "Стройное",   1, "art/new_bodies/pink_base_slim.png",     "art/new_masks/mask_slim.png",     0.92),
+    ("medium",   "Среднее",    0, "art/new_bodies/pink_base.png",          "art/new_masks/mask_base.png",     1.00),
+    ("athletic", "Атлетичное", 2, "art/new_bodies/pink_base_athletic.png", "art/new_masks/mask_athletic.png", 1.02),
+    ("curvy",    "Пышное",     3, "art/new_bodies/pink_base_curvy.png",    "art/new_masks/mask_curvy.png",    1.12),
+)
+
+# 10 Dedicated anatomical Body Shapes: (code, label, shape_body_path_783, shape_mask_path_783, clothed_xzoom, clothed_yzoom)
+define creator_shapes = (
+    ("hourglass",    "Песочные часы",      "art/new_bodies/shape_hourglass.png",    "art/new_masks/mask_shape_hourglass.png",    1.01, 1.00),
+    ("model",        "Стройная модельная", "art/new_bodies/shape_model.png",        "art/new_masks/mask_shape_model.png",        0.92, 1.03),
+    ("pear",         "Груша",              "art/new_bodies/shape_pear.png",         "art/new_masks/mask_shape_pear.png",         1.05, 0.99),
+    ("inv_triangle", "Перевёрн. треуг.",   "art/new_bodies/shape_inv_triangle.png", "art/new_masks/mask_shape_inv_triangle.png", 1.02, 1.01),
+    ("rectangle",    "Прямоугольник",      "art/new_bodies/shape_rectangle.png",    "art/new_masks/mask_shape_rectangle.png",    0.96, 1.00),
+    ("soft_fem",     "Мягкая женственная", "art/new_bodies/shape_soft_fem.png",     "art/new_masks/mask_shape_soft_fem.png",     1.04, 0.99),
+    ("sport_v",      "Спортивная V-форма", "art/new_bodies/shape_sport_v.png",      "art/new_masks/mask_shape_sport_v.png",      1.01, 1.02),
+    ("petite",       "Хрупкая",            "art/new_bodies/shape_petite.png",       "art/new_masks/mask_shape_petite.png",       0.90, 0.96),
+    ("wide_hips",    "Выраженные бёдра",   "art/new_bodies/shape_wide_hips.png",    "art/new_masks/mask_shape_wide_hips.png",    1.08, 0.98),
+    ("lush",         "Пышные пропорции",   "art/new_bodies/shape_lush.png",         "art/new_masks/mask_shape_lush.png",         1.12, 0.97),
+)
+
+# 6 Skin tones: (code, label, legacy_look2_idx, tint_hex, brightness, saturation)
+define creator_skins = (
+    ("porcelain", "Светлый фарфор",   4, "#fff6f8",  0.07, 0.85),
+    ("natural",   "Натуральный",      0, None,       0.00, 1.00),
+    ("peach",     "Тёплый персик",    0, "#ffe4cc",  0.01, 1.08),
+    ("olive",     "Оливковый",        1, "#eadcc0", -0.04, 0.94),
+    ("tan",       "Лёгкий загар",     2, "#dfb490", -0.08, 1.12),
+    ("deep_tan",  "Смуглый",          3, "#b88262", -0.17, 1.14),
+)
+
+# 8 Heights: (code, label, legacy_look0_idx, scale_factor)
+define creator_heights = (
+    ("155", "155 см", 1, 0.89),
+    ("160", "160 см", 2, 0.92),
+    ("164", "164 см", 3, 0.95),
+    ("168", "168 см", 0, 0.98),
+    ("172", "172 см", 4, 1.00),
+    ("176", "176 см", 5, 1.02),
+    ("180", "180 см", 6, 1.04),
+    ("185", "185 см", 7, 1.06),
+)
+
+define creator_outfits = (
+    ("skirt",  "Косуха и юбка",   [2, 32, 7, -1, 13, 15, -1, 104, 107, 117, 127, -1]),
+    ("jeans",  "Джинсы и топ",    [-1, 27, 8, -1, 12, 14, -1, -1, 112, 117, 127, -1]),
+    ("dress",  "Чёрное платье",   [-1, -1, -1, 5, 13, 15, -1, 104, 110, 117, 127, -1]),
+    ("trench", "Тренч и брюки",   [1, 30, 9, -1, 12, 14, -1, -1, 113, 120, 127, -1]),
+    ("puffer", "Голубой пуховик", [3, 32, 8, -1, 12, 14, -1, -1, 108, 116, 127, -1]),
+    ("hoodie", "Худи и карго",    [-1, 11, 77, -1, 12, 14, -1, -1, 112, 116, 127, -1]),
+    ("floral", "Платье в цветах", [-1, -1, -1, 4, 12, 14, -1, -1, 109, 124, 127, -1]),
+    ("plaid",  "Блуза и клетка",  [-1, 30, 6, -1, 12, 14, -1, 97, 114, 120, 127, -1]),
+    ("base",   "База (бельё)",    [-1, -1, -1, -1, 13, 15, -1, -1, -1, -1, 127, -1]),
+)
+
+define creator_makeups = (
+    ("Нет",     -1, False, 1),
+    ("Нюд",    139, True,  2),
+    ("Стрелки",137, True,  3),
+    ("Смоки",  138, True,  7),
+    ("Яркий",  136, True,  6),
+)
+
+init python:
+    def _lookup_row(table, code):
+        for row in table:
+            if row[0] == code:
+                return row
+        return table[0]
+
+    def hair_label16(hid=None):
+        return _lookup_row(creator_hairs, hid or hair_id)[1]
+
+    def hairstyle_label16(hsid=None):
+        return _lookup_row(creator_hairstyles, hsid or hair_style)[1]
+
+    def eye_label16(eid=None):
+        return _lookup_row(creator_eyes, eid or eye_color)[1]
+
+    def lip_label16(lid=None):
+        return _lookup_row(creator_lips, lid or lip_shape)[1]
+
+    def build_label16(bid=None):
+        return _lookup_row(creator_builds, bid or body_build)[1]
+
+    def shape_label16(sid=None):
+        return _lookup_row(creator_shapes, sid or body_shape)[1]
+
+    def skin_label16(skid=None):
+        return _lookup_row(creator_skins, skid or skin_tone)[1]
+
+    def height_label16(htid=None):
+        return _lookup_row(creator_heights, htid or height_id)[1]
+
+    def outfit_label16(oid=None):
+        return _lookup_row(creator_outfits, oid or start_outfit)[1]
+
+    def creator_outfit_wear(oid=None, mk=None):
+        oid = oid or start_outfit
+        mk = start_makeup if mk is None else mk
+        base_set = _lookup_row(creator_outfits, oid)[2]
+        w = list(base_set)
+        w[10] = 126 + (4, 8, 7, 5, 3, 0)[look[5] % 6]
+        w[11] = creator_makeups[mk % len(creator_makeups)][1]
+        return w
+
+    def set_hair16(code):
+        global hair_id, look
+        hair_id = code
+        idx = _lookup_row(creator_hairs, code)[2]
+        look = look[:4] + [idx] + look[5:]
+
+    def set_hairstyle16(code):
+        global hair_style, look
+        hair_style = code
+        idx = _lookup_row(creator_hairstyles, code)[2]
+        look = look[:5] + [idx] + look[6:]
+
+    def set_eye16(code):
+        global eye_color, look
+        eye_color = code
+        idx = _lookup_row(creator_eyes, code)[2]
+        look = look[:3] + [idx] + look[4:]
+
+    def set_lip16(code):
+        global lip_shape
+        lip_shape = code
+
+    def set_build16(code):
+        global body_build, look
+        body_build = code
+        idx = _lookup_row(creator_builds, code)[2]
+        look = look[:1] + [idx] + look[2:]
+
+    def set_shape16(code):
+        global body_shape
+        body_shape = code
+
+    def set_skin16(code):
+        global skin_tone, look
+        skin_tone = code
+        idx = _lookup_row(creator_skins, code)[2]
+        look = look[:2] + [idx] + look[3:]
+
+    def set_height16(code):
+        global height_id, look
+        height_id = code
+        idx = _lookup_row(creator_heights, code)[2]
+        look = [idx] + look[1:]
+
+    def set_outfit16(code, apply_now=False):
+        global start_outfit, wear13
+        start_outfit = code
+        if apply_now:
+            wear13 = creator_outfit_wear(code, start_makeup)
+            activate13("Образ обновлён в редакторе.")
+
+    def set_makeup16(idx, apply_now=False):
+        global start_makeup, madeup, cosmetic9, wear13
+        start_makeup = idx
+        title, item_id, is_on, code9 = creator_makeups[idx]
+        if apply_now:
+            wear13[11] = item_id
+            madeup = is_on
+            cosmetic9 = code9
+
+    def step_trait16(i, delta):
+        global look
+        n = len(traits[i][1])
+        look = look[:i] + [(look[i] + delta) % n] + look[i+1:]
+
+    def randomize_creator16(apply_now=False):
+        global look, hair_id, hair_style, eye_color, lip_shape, body_build, body_shape, skin_tone, height_id, start_outfit, start_makeup
+        look = [renpy.random.randrange(len(v)) for title, v in traits]
+        set_hair16(renpy.random.choice(creator_hairs)[0])
+        set_hairstyle16(renpy.random.choice(creator_hairstyles)[0])
+        set_eye16(renpy.random.choice(creator_eyes)[0])
+        set_lip16(renpy.random.choice(creator_lips)[0])
+        set_build16(renpy.random.choice(creator_builds)[0])
+        set_shape16(renpy.random.choice(creator_shapes)[0])
+        set_skin16(renpy.random.choice(creator_skins)[0])
+        set_height16(renpy.random.choice(creator_heights)[0])
+        start_outfit = renpy.random.choice(creator_outfits)[0]
+        start_makeup = renpy.random.randrange(len(creator_makeups))
+        if apply_now:
+            apply_creator_to_game(True)
+
+    def apply_creator_to_game(in_game=False):
+        global hero, wear13, madeup, cosmetic9, owned15
+        hero = chosen_name()
+        title, item_id, is_on, code9 = creator_makeups[start_makeup]
+        madeup = is_on
+        cosmetic9 = code9
+        if in_game:
+            wear13 = creator_outfit_wear(start_outfit, start_makeup)
+            for j in wear13:
+                if j >= 0 and j not in owned15:
+                    owned15.append(j)
+            activate13("Персонаж обновлён.")
+
+style creator_chip is edit_button:
+    padding (9, 5)
+    background "#1d3144"
+    hover_background "#35536d"
+    selected_background "#256258"
+
+style creator_chip_text is edit_button_text:
+    size 14
+    color "#edf3f7"
+    selected_color "#b7ffe5"
+
+style creator_tab is edit_button:
+    padding (18, 9)
+    background "#162636"
+    hover_background "#264059"
+    selected_background "#256258"
+
+style creator_tab_text is edit_button_text:
+    size 16
+    bold True
+    color "#c8d9e6"
+    selected_color "#d4fff0"
+
+screen creator_ui(in_game=False):
+    style_prefix "edit"
+    add Solid("#0d1722")
+    # Header
+    text "МОСКВА   /   НОВАЯ ЖИЗНЬ" pos (28, 14) color "#91e3cc" size 14 bold True
+    text "Редактор персонажа" pos (28, 32) size 28 bold True color "#f6f3ef"
+    hbox:
+        pos (884, 22)
+        spacing 10
+        textbutton "Случайный образ" action Function(randomize_creator16, in_game) text_size 15 padding (14, 7)
+        if in_game:
+            textbutton "Закрыть" action Hide("creator_modal") text_size 15 padding (14, 7)
+        else:
+            textbutton "В меню" action MainMenu(confirm=True) text_size 15 padding (14, 7)
+
+    # Left live realistic preview column
+    hbox:
+        pos (28, 76)
+        spacing 6
+        textbutton "В полный рост" style "creator_chip" text_style "creator_chip_text" xsize 141 selected (not creator_face_zoom) action SetVariable("creator_face_zoom", False)
+        textbutton "Крупно: лицо" style "creator_chip" text_style "creator_chip_text" xsize 141 selected creator_face_zoom action SetVariable("creator_face_zoom", True)
+
+    frame:
+        pos (28, 112)
+        xysize (288, 536)
+        padding (6, 4)
+        background "#182838"
+        fixed:
+            xysize (276, 528)
+            add Solid("#fffefe") pos (3, 2) xysize (270, 524)
+            for pic, xx, yy in hero_layers16(start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom):
+                add pic pos (xx, yy)
+
+    frame:
+        pos (28, 654)
+        xysize (288, 50)
+        padding (8, 5)
+        background "#152333"
+        vbox:
+            align (0.5, 0.5)
+            spacing 1
+            text ("%s, %d  ·  %s" % (chosen_name(), years, height_label16())) size 14 color "#91e3cc" xalign 0.5
+            text ("%s · %s" % (build_label16(), shape_label16())) size 12 color "#a6bbc9" xalign 0.5
+
+    # Right tabbed panel
+    hbox:
+        pos (332, 74)
+        spacing 8
+        textbutton "1. Лицо и волосы" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 0) action SetVariable("creator_tab", 0)
+        textbutton "2. Фигура и кожа" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
+        textbutton "3. Стиль и старт" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
+
+    frame:
+        pos (332, 116)
+        xysize (920, 526)
+        padding (18, 14)
+        background "#132130"
+        if creator_tab == 0:
+            vbox:
+                spacing 10
+                hbox:
+                    spacing 18
+                    vbox:
+                        spacing 3
+                        text "Имя" size 14 color "#a6bbc9"
+                        frame:
+                            background "#0d1722"
+                            padding (10, 5)
+                            xysize (250, 38)
+                            input value VariableInputValue("hero") length 14 pixel_width 226 allow "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- " size 18 color "#91e3cc"
+                    vbox:
+                        spacing 3
+                        text "Возраст" size 14 color "#a6bbc9"
+                        hbox:
+                            spacing 8
+                            textbutton "−" action SetVariable("years", max(18, years - 1)) sensitive (years > 18) padding (11, 5) text_size 17
+                            text str(years) size 20 yalign 0.5 color "#f6f3ef"
+                            textbutton "+" action SetVariable("years", min(29, years + 1)) sensitive (years < 29) padding (11, 5) text_size 17
+                    vbox:
+                        spacing 3
+                        text "Макияж" size 14 color "#a6bbc9"
+                        hbox:
+                            spacing 6
+                            for idx, mk in enumerate(creator_makeups):
+                                textbutton mk[0] style "creator_chip" text_style "creator_chip_text" selected (start_makeup == idx) action Function(set_makeup16, idx, in_game)
+
+                text ("Причёска (10):  " + hairstyle_label16()) size 15 bold True color "#f6f3ef"
+                grid 5 2:
+                    spacing 6
+                    for row in creator_hairstyles:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (hair_style == row[0]) action Function(set_hairstyle16, row[0])
+
+                text ("Цвет волос (8):  " + hair_label16()) size 15 bold True color "#f6f3ef"
+                hbox:
+                    spacing 6
+                    for row in creator_hairs:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" selected (hair_id == row[0]) action Function(set_hair16, row[0])
+
+                text ("Цвет глаз (6):  " + eye_label16()) size 15 bold True color "#f6f3ef"
+                hbox:
+                    spacing 7
+                    for row in creator_eyes:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 116 selected (eye_color == row[0]) action Function(set_eye16, row[0])
+
+                text ("Форма и размер губ (10):  " + lip_label16()) size 15 bold True color "#f6f3ef"
+                grid 5 2:
+                    spacing 6
+                    for row in creator_lips:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (lip_shape == row[0]) action Function(set_lip16, row[0])
+
+        elif creator_tab == 1:
+            vbox:
+                spacing 11
+                hbox:
+                    spacing 14
+                    text ("Рост:  " + height_label16()) size 16 bold True color "#f6f3ef" yalign 0.5
+
+                hbox:
+                    spacing 6
+                    for row in creator_heights:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 103 selected (height_id == row[0]) action Function(set_height16, row[0])
+
+                text ("Телосложение (4):  " + build_label16()) size 15 bold True color "#f6f3ef"
+                hbox:
+                    spacing 8
+                    for row in creator_builds:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 210 selected (body_build == row[0]) action Function(set_build16, row[0])
+
+                text ("Форма тела (10):  " + shape_label16()) size 15 bold True color "#f6f3ef"
+                grid 5 2:
+                    spacing 6
+                    for row in creator_shapes:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (body_shape == row[0]) action Function(set_shape16, row[0])
+
+                text ("Тон кожи (6):  " + skin_label16()) size 15 bold True color "#f6f3ef"
+                hbox:
+                    spacing 7
+                    for row in creator_skins:
+                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 140 selected (skin_tone == row[0]) action Function(set_skin16, row[0])
+
+        elif creator_tab == 2:
+            vbox:
+                spacing 12
+                text ("Стартовый образ (9):  " + outfit_label16()) size 16 bold True color "#f6f3ef"
+                grid 3 3:
+                    spacing 8
+                    for code, title, items in creator_outfits:
+                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 286 selected (start_outfit == code) action Function(set_outfit16, code, in_game)
+
+                null height 4
+                text "Откуда я приехала" size 15 bold True color "#f6f3ef"
+                grid 4 1:
+                    spacing 8
+                    for i, row in enumerate(origins):
+                        textbutton row[0] style "creator_chip" text_style "creator_chip_text" xsize 212 selected (city_id == i) action Function(origin14, i)
+                text origins[city_id][1] size 15 color "#f9cd9f" xmaximum 880
+
+                if not in_game:
+                    null height 4
+                    hbox:
+                        spacing 10
+                        textbutton "Архетипы" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
+                        textbutton "Характер" action Show("personality10") style "creator_chip" text_style "creator_chip_text"
+
+    # Bottom action bar
+    if in_game:
+        textbutton "Сохранить изменения" pos (984, 654) action [Function(apply_creator_to_game, True), Hide("creator_modal")] background "#256258" hover_background "#358677" padding (26, 12) text_size 18
+    else:
+        text "Бирюлёво Восточное  ·  800 ₽  ·  7 дней до оплаты аренды" pos (332, 666) size 15 color "#a6bbc9"
+        textbutton "Начать игру в Москве  →" pos (946, 652) action [Function(apply_creator_to_game, False), Return(True)] background "#256258" hover_background "#358677" padding (26, 12) text_size 18
+
+screen creator_modal():
+    modal True
+    zorder 140
+    key "game_menu" action Hide("creator_modal")
+    use creator_ui(in_game=True)

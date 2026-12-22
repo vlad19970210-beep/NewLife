@@ -1,0 +1,7 @@
+*.rpyc
+*.rpymc
+*.bak
+game/cache/
+game/saves/
+.DS_Store
+__pycache__/

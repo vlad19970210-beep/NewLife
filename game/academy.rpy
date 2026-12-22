@@ -1,0 +1,101 @@
+screen academy():
+    style_prefix "edit"
+    add Solid("#0d1722")
+    key "game_menu" action Return("back")
+    $ k = gl_pick
+    $ cost = costxp(k)
+    $ progress = gl_points.get(k,0)
+    $ time_string = "%02d:%02d" % divmod(clock,60)
+    $ locked = academy_limit(k,False)
+    $ taken = academy_limit(k,True)
+    hbox:
+        pos (28,22)
+        spacing 24
+        text "Развитие" size 30 bold True
+        text "[time_string]    /    [money] ₽     •     Сытость [fullness]    •    Вода [water]     •     Силы [gl_last]     •     Решимость [gl_will]" yalign 0.5 size 18
+    textbutton "К игре" action Return("back") align (0.975,0.03)
+    frame:
+        pos (25,81)
+        xysize (245,568)
+        padding (14,14)
+        vbox:
+            spacing 7
+            text "РАЗДЕЛЫ" size 16 color "#91e3cc"
+            for group,keys in gl_groups.items():
+                textbutton group selected (gl_group==group) action Function(gl_choose,group,keys[0]) xsize 217 text_size 17 padding (10,7)
+            textbutton "Архетипы" action Show("progress_book") xsize 217 text_color "#91e3cc"
+            textbutton "Состояние" action Show("condition_panel") xsize 217 text_color "#f9cd9f"
+    frame:
+        pos (283,81)
+        xysize (370,568)
+        padding (16,18)
+        vbox:
+            spacing 12
+            text "УРОВЕНЬ   →   ИТОГ" size 16 color "#91e3cc"
+            for code in gl_groups[gl_group]:
+                button:
+                    xysize (336,70)
+                    selected (gl_pick==code)
+                    action SetVariable("gl_pick",code)
+                    padding (10,8)
+                    vbox:
+                        spacing 4
+                        text gl_names[code] size 17
+                        text ("%d   →   %d" % (base(code),rating(code))) size 17 color "#91e3cc"
+    frame:
+        pos (666,81)
+        xysize (587,568)
+        padding (20,18)
+        vbox:
+            spacing 11
+            text gl_names[k] size 24 bold True
+            text ("Итог %d    /    Уровень %d" % (rating(k),base(k))) color "#91e3cc"
+            text ("Предел уровня" if atcap(k) else "Опыт до следующего уровня    %d / %d"%(progress,cost)) size 17
+            bar value progress range cost xsize 540 ysize 6 left_bar Solid("#91e3cc") right_bar Solid("#354959")
+            fixed:
+                xysize (540,142)
+                vbox:
+                    spacing 8
+                    text gl_notes[k] color "#f9cd9f" size 18 xmaximum 535
+                    if k in gl_attr:
+                        $ targets = [gl_names[x] for x in gl_skill if k in gl_inputs[x]]
+                        text (("Влияет на навыки • " + ", ".join(targets[:6]) + (" и ещё %d" % (len(targets)-6) if len(targets)>6 else "")) if targets else "Тренируется отдельно.") size 17 xmaximum 530
+                    else:
+                        text gl_formula[k] size 17 xmaximum 530
+                    if k=="vball":
+                        text "   ".join("%s %d"%(p,v) for p,v in zip(gl_parts,vparts())) size 16 xmaximum 530
+            text "1 час  •  20 сил  •  6 сытости  •  8 воды" size 17
+            textbutton (locked or "Тренироваться") action Return((k,False)) sensitive (not locked) xsize 535
+            text ("Испытание  /  " + gl_tasks[k]) size 18 color "#91e3cc"
+            textbutton (taken or exam_title(k)) action Return((k,True)) sensitive (not taken) xsize 535
+            text "Испытание расходует 5 решимости. На каждый показатель даётся одна попытка в день." size 16 xmaximum 532
+    text gl_message size 16 color "#f9cd9f" pos (30,666) xmaximum 1210
+
+screen condition_panel():
+    modal True
+    zorder 99
+    style_prefix "edit"
+    key "game_menu" action Hide("condition_panel")
+    add Solid("#071322ef")
+    frame:
+        align (0.5,0.5)
+        xysize (1160,640)
+        vbox:
+            spacing 18
+            text "Состояние и внешность" size 28 bold True
+            hbox:
+                spacing 28
+                vbox:
+                    spacing 19
+                    text "Ресурсы" color "#91e3cc" size 22
+                    for title,val,lim in (("Здоровье",health*hp_limit()//100,hp_limit()),("Запас сил",gl_last,stam_limit()),("Решимость",gl_will,will_limit())):
+                        fixed:
+                            xysize (345,26)
+                            text title size 18
+                            text ("%d / %d"%(val,lim)) xalign 1.0 size 18
+                        bar value val range lim xsize 345 ysize 5 left_bar Solid("#91e3cc") right_bar Solid("#354959")
+                use meters("Самочувствие",(("Бодрость",gl_sleep),("Боль",gl_pain),("Пот",sweat),("Вода",water),("Сытость",fullness)))
+                use meters("Внешность",(("Привлекательность",appearance()),("Кожа",gl_skin),("Волосы",gl_hair),("Зубы",gl_teeth),("Загар",gl_tan)))
+            text dimensions() size 19 color "#91e3cc"
+            text "Душ освежает волосы и зубы, прогулки дают загар. Отдых восстанавливает силы и решимость. Низкая бодрость и боль замедляют обучение." size 18 xmaximum 1080
+            textbutton "Назад" action Hide("condition_panel")

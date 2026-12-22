@@ -1,0 +1,101 @@
+# 0 outer, 1 top, 2 bottom, 3 dress, 4 briefs, 5 bra
+default wear13 = [-1]*12
+default favorites13 = [None,None,None]
+default use13 = True
+default memo13 = ""
+default pending13 = -1
+default hidden13 = False
+define slots13 = ("Верхняя одежда","Верх","Низ","Платье","Трусы","Бюстгальтер")
+define titles13 = ("Утренний поезд","У набережной","После концерта","Розовый глянец")
+define notes13 = ("Блонд, коса и вязаный джемпер. Размер груди — 4.","Рыжее каре, светлый тренч и книга под рукой.","Розовые пряди, косуха и клетчатая юбка. Размер груди — 3.","Бимбо • Платиновый блонд и яркий макияж. Размер груди — 4.")
+define tags13 = {"Goth":"Готка","Punk":"Панк","Prep":"Выпендрёжница","Prude":"Скромница"}
+init python:
+    def start13():
+        global madeup,cosmetic9,wear13,owned15
+        wear13=creator_outfit_wear(start_outfit, start_makeup)
+        activate13("")
+        owned15=[j for j,r in enumerate(raw15) if not r[4] or j in wear13]
+
+    def summary13():
+        if not use13:
+            return items9[0][wardrobe9[0]][0] if wardrobe9[0]>=0 else clothing[outfit][0]
+        return " + ".join(pieces13[j][0] for j in wear13[:4] if j>=0)
+
+    def flags13():
+        return set(pieces13[j][3] for j in wear13[:4] if j>=0 and pieces13[j][3])
+
+    def outfit13():
+        # Underwear is private, only the outer garments affect the existing wardrobe model.
+        v=dict(clothingworntype="layers",PCloQuality=4,PCloInhibit=15)
+        for tag in flags13(): v["PClo"+tag]=1
+        if wear13[8]>=0 and wardrobe9[1]<0:
+            v['shoeworntype']='studio'
+            v['PSho'+pieces13[wear13[8]][3]]=1
+        return v
+
+    def choose13(j):
+        global wear13
+        slot=pieces13[j][1]
+        if slot==3:
+            wear13[1]=wear13[2]=-1
+        elif slot in (1,2) and wear13[3]>=0:
+            wear13[3]=-1
+            wear13[1]=sets13[city_id][1]
+            wear13[2]=sets13[city_id][2]
+        if slot in (6,7): wear13[13-slot]=-1
+        wear13[slot]=j
+        activate13("Выбрано — "+pieces13[j][0].lower()+".")
+
+    def activate13(msg):
+        global use13,memo13,outfit,cosmetic9,madeup
+        look[5]=(5,2,2,4,0,3,5,2,1,5)[wear13[10]-126]
+        if wear13[8]>=0: wardrobe9[1]=-1
+        if wear13[11]>=0:
+            cosmetic9=(6,3,7,2,2,6,3,7,2,3)[wear13[11]-136]
+            madeup=True
+        else:
+            cosmetic9=1
+            madeup=False
+        wardrobe9[0]=-1
+        outfit=0
+        use13=True
+        memo13=msg
+
+    def remove13(slot):
+        wear13[slot]=-1
+        activate13("Снято — "+slots13[slot].lower()+".")
+
+    def save13(slot):
+        global memo13
+        favorites13[slot]=tuple(wear13)
+        memo13="Комплект %d сохранён."%(slot+1)
+
+    def restore13(slot):
+        global wear13
+        wear13=list(creator_outfit_wear() if slot<0 else favorites13[slot])
+        activate13("Стартовый комплект." if slot<0 else "Комплект %d надет."%(slot+1))
+
+    def apply13():
+        pass
+
+    def portrait13(j,w,h):
+        return Transform(hero_displayable16(start_outfit),xysize=(w,h),fit="contain")
+
+define panels13 = [(418*j,0,418,941) for j in range(4)]
+init python:
+    def legacy13(c,j):
+        global use13,outfit
+        wardrobe9[c]=j
+        if c==1 and j>=0: wear13[8]=-1
+        if c==0:
+            use13=False
+            outfit=0
+
+define base_looks15 = ((4,4,0),(3,0,1),(1,2,4),(6,5,3))
+init python:
+    def size14():
+        return None
+
+    def origin14(i):
+        global city_id
+        city_id = i

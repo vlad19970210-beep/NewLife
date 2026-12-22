@@ -1,0 +1,190 @@
+default hidecoat15 = False
+default owned15 = []
+default preview15 = -1
+default category15 = 0
+default filter15 = -1
+default underwear15 = False
+default store15 = 0
+define labels15 = ("Все","Бимбо","Альт / панк","Готка","Скромница","Преппи")
+define marks15 = ("Bimbo","Punk","Goth","Prude","Prep")
+init python:
+    def browse15(k):
+        global category15,preview15,underwear15
+        category15=k
+        preview15=-1
+        underwear15=k in (4,5)
+
+    def filter_by15(i):
+        global filter15,preview15
+        filter15=i
+        preview15=-1
+
+    def cards15():
+        return [j for j,r in enumerate(raw15) if r[1]==category15 and (filter15<0 or r[3]==marks15[filter15]) and (store15==0 or (store15==1 and j in owned15) or (store15==2 and j not in owned15 and r[4]<500) or (store15==3 and j not in owned15 and r[4]>=500))]
+
+    def fit15(j):
+        global preview15,memo13
+        global underwear15
+        underwear15=category15 in (4,5)
+        global hidecoat15
+        if category15 in (1,3): hidecoat15=True
+        preview15=j
+        memo13=""
+
+    def wearing15():
+        r=list(wear13)
+        if hidecoat15 and category15!=0: r[0]=-1
+        if not madeup: r[11]=-1
+        if preview15>=0:
+            slot=pieces13[preview15][1]
+            if slot==3: r[1]=r[2]=-1
+            if slot in (1,2) and r[3]>=0:
+                r[3]=-1
+                r[1:3]=sets13[city_id][1:3]
+            if slot in (6,7): r[13-slot]=-1
+            r[slot]=preview15
+        return r
+
+    def commit15():
+        global preview15,money,memo13
+        j=preview15
+        if j<0: return
+        cost=0 if j in owned15 else raw15[j][4]
+        if cost>money: return
+        if j not in owned15:
+            money-=cost
+            owned15.append(j)
+        choose13(j)
+        if cost: memo13="Куплено за %d ₽. "%cost+memo13
+        preview15=-1
+
+    def change15(i):
+        global hidecoat15
+        hidecoat15=False
+        global preview15,wear13,underwear15
+        preview15=-1
+        underwear15=False
+        if i<0: restore13(-1)
+        else:
+            wear13=list(presets15[i])
+            activate13("Образ — "+styles15[i]+".")
+    def off15():
+        global preview15
+        preview15=-1
+        remove13(order15[category15])
+
+    def exit15():
+        global preview15,underwear15,memo13
+        preview15=-1
+        underwear15=False
+        memo13=""
+
+screen art15():
+    zorder 170
+    modal True
+    key "game_menu" action Hide("art15")
+    add Solid("#111a28")
+    add Transform("art/moscow.png",xysize=(1140,642)) pos (70,6)
+    text "МОСКВА    /    Студийные эскизы" pos (70,668) size 21
+    textbutton "Закрыть" pos (1070,660) action Hide("art15")
+
+style studio_button is edit_button:
+    padding (10,7)
+    background "#253749"
+    hover_background "#496079"
+    selected_background "#266455"
+style studio_button_text is edit_button_text:
+    size 16
+    color "#f6f3ef"
+    insensitive_color "#7d91a5"
+    hover_color "#ffe0ae"
+screen closet13():
+    zorder 130
+    modal True
+    style_prefix "studio"
+    on "show" action [Function(browse15,0),Function(filter_by15,-1),SetVariable("store15",0)]
+    on "hide" action [SetVariable("hidecoat15",False),Function(exit15)]
+    key "game_menu" action Hide("closet13")
+    add Solid("#101b28")
+    text "Примерочная" pos (26,19) size 30 bold True color "#f6f3ef"
+    hbox:
+        pos (260,20)
+        spacing 8
+        for i,n in enumerate(("Каталог","Мой шкаф","Маркет · до 499 ₽","Бутик · от 500 ₽")):
+            textbutton n action [SetVariable("store15",i),SetVariable("preview15",-1)] selected (i==store15)
+    text "[money] ₽" pos (885,24) color "#a6f1d4" size 20
+    textbutton "Редактор" pos (1030,20) action Show("creator_modal")
+    textbutton "К игре" pos (1160,20) action Hide("closet13")
+    add Solid("#fffefe") pos (26,76) xysize (262,578)
+    if category15!=0 and not underwear15 and wear13[0]>=0:
+        textbutton ("Показать куртку" if hidecoat15 else "Скрыть куртку") pos (1092,76) action ToggleVariable("hidecoat15") text_size 14
+    for item16,ix16,iy16 in studio16():
+        add item16 pos (ix16,iy16)
+    if underwear15:
+        text "Комплект белья" xpos 157 xanchor 0.5 ypos 632 color "#362c32" size 15
+    elif category15 in (11,12):
+        text "Образец из салона" xpos 157 xanchor 0.5 ypos 102 color "#362c32" size 20
+        text "Образец на модели" xpos 157 xanchor 0.5 ypos 574 color "#504550" size 16
+    textbutton "Увеличить образ" xpos 157 xanchor 0.5 ypos 660 text_color "#a8ddcf" action Show("zoom16")
+    button:
+        pos (26,76)
+        xysize (262,578)
+        background None
+        hover_background None
+        action Show("zoom16")
+    vbox:
+        pos (302,76)
+        spacing 5
+        for k,n in enumerate(cats15):
+            textbutton n xsize 179 ysize 36 selected (category15==k) action Function(browse15,k)
+        textbutton ("Весь образ" if underwear15 else "Показать бельё") xsize 179 action ToggleVariable("underwear15")
+        textbutton "Стартовый образ" action Function(change15,-1) xsize 179
+    hbox:
+        pos (496,76)
+        spacing 6
+        for i,n in enumerate(labels15):
+            textbutton n selected (filter15==i-1) action Function(filter_by15,i-1)
+    $ available=cards15()
+    if not available:
+        text "Здесь нет вещей с такими фильтрами." pos (504,178) color "#e8dbc9" size 19
+        textbutton "Показать все" pos (504,229) action [SetVariable("store15",0),Function(filter_by15,-1)]
+    for i,j in enumerate(available):
+        button:
+            pos (496+i%5*152,121+i//5*133)
+            xysize (145,126)
+            padding (0,0)
+            background Solid("#9de4cf" if preview15==j else "#fcfaf7" if j not in wear13 else "#d2e6df")
+            hover_background Solid("#f7d8b2")
+            action Function(fit15,j)
+            fixed:
+                add cloth16(j,128,78,True) xpos 8 ypos 2
+                text raw15[j][0] xalign 0.5 ypos 81 size 14 color "#172839" bold True
+                text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else "%d ₽"%raw15[j][4]) xalign 0.5 ypos 102 size 14 color "#396059"
+    $ cur=order15[category15]
+    $ price=raw15[preview15][4] if preview15>=0 and preview15 not in owned15 else 0
+    hbox:
+        pos (496,523)
+        spacing 8
+        if preview15>=0:
+            text (raw15[preview15][0]+(" · "+styles15[marks15.index(raw15[preview15][3])] if raw15[preview15][3] else "")) size 15 color "#91e3cc" yalign 0.5
+            textbutton ("Купить и надеть · %d ₽"%price if price else "Надеть") sensitive (price<=money) action Function(commit15)
+            textbutton "Отменить" action SetVariable("preview15",-1)
+            if price>money:
+                text "Мало ₽" size 15 color "#ffb998" yalign 0.5
+        else:
+            text (raw15[wear13[cur]][0] if wear13[cur]>=0 else "Не надето") size 17 color "#91e3cc" yalign 0.5
+            if cur in (0,6,7,8,9,11) and wear13[cur]>=0:
+                textbutton "Снять" action Function(off15)
+            text (memo13 or ("Бельё показано отдельно." if underwear15 else "Выбери карточку для примерки.")) size 15 yalign 0.5 color "#efd2a8" xmaximum 422
+    text "Готовые образы" pos (496,570) size 16 color "#a4bfce"
+    hbox:
+        pos (496,596)
+        spacing 6
+        for i,n in enumerate(styles15):
+            textbutton n action Function(change15,i)
+    hbox:
+        pos (496,652)
+        spacing 6
+        for i in range(3):
+            textbutton ("Сохранить %d"%(i+1)) action Function(save13,i) sensitive (preview15<0 and use13) text_size 14
+            textbutton ("Надеть %d"%(i+1)) action [SetVariable("preview15",-1),SetVariable("underwear15",False),Function(restore13,i)] sensitive (favorites13[i]!=None) text_size 14

@@ -1,0 +1,227 @@
+define config.name = "Новая жизнь"
+define config.version = "0.16"
+define build.name = "NewLife"
+define config.save_directory = "NewLife-Moscow-016"
+define config.screen_width = 1280
+define config.screen_height = 720
+define config.has_sound = False
+define config.has_music = False
+define config.has_voice = False
+define config.developer = False
+
+default day = 1
+default clock = 480
+default money = 800
+default food = 2
+default health = 90
+default fullness = 70
+default mood = 60
+default sweat = 25
+default place = "Квартира"
+default shifts = 0
+default paid = 0
+default note = ""
+define places = ("Квартира", "Кафе", "Магазин", "Парк", "Арбат", "ВДНХ", "Коворкинг")
+define weekdays = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+define descriptions = ("За окном гудят электрички. На кухне ещё стоят коробки.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")
+
+init python:
+    def clamp(v):
+        return min(100, max(0, v))
+
+    def due():
+        return (day - 1) // 7 * 3500 - paid
+
+    def regular_actions():
+        # Код, действие, результат, причина блокировки.
+        if place == "Квартира":
+            return [
+                ("eat","Поесть","30 мин   /   +50 сытости", "Нет еды" if not food else ""),
+                ("wash","Принять душ","30 мин   /   смывает пот",""),
+                ("rest","Отдохнуть","1 ч   /   +25 сил",""),
+                ("sleep","Лечь спать","До 08:00 следующего дня",""),
+                ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not money else ""))]
+        if place == "Кафе":
+            reason = ("Начало с 09:00 до 16:00" if not 540 <= clock <= 960 else
+                      "Нужно 35 сил" if gl_last < 35 else "Сытость от 25" if fullness < 25 else
+                      "Нужен душ" if sweat > 80 else "Настроение от 15" if mood < 15 else "")
+            return [("work","Выйти на смену","4 ч   /   +%d ₽" % (1200 if shifts >= 3 else 900),reason),
+                    ("lunch","Заказать обед","30 мин   /   220 ₽   /   +65 сытости","Мало денег" if money < 220 else "")]
+        if place == "Магазин":
+            return [("buy","Купить продукты","30 мин   /   300 ₽   /   3 порции","Мало денег" if money < 300 else "")]
+        if place == "Коворкинг":
+            return [("desk","Разобрать заказы","1 ч   /   +250 ₽","Нужно 15 сил" if gl_last < 15 else "")]
+        if place in ("ВДНХ","Арбат"):
+            return [("walk","Прогуляться","1 ч   /   отдых на воздухе","")]
+        return [("walk","Пройтись у пруда","1 ч   /   отдых на воздухе",""),
+                ("sit","Посидеть на скамейке","30 мин   /   +10 сил","")]
+
+    def act(key):
+        global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note
+        global gigs, last_job, album, water, madeup, tab
+        if key in places:
+            if key == place:
+                return
+            tab = 0
+            place = key
+            note = descriptions[places.index(place)]
+        elif key == "drink":
+            pass
+        elif key == "wait":
+            note = "Посидела полчаса, собираясь с мыслями."
+        else:
+            if not any(k == key and not reason for k,title,info,reason in options_here()):
+                return
+        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0).get(key,30)
+        if key.startswith("set"):
+            minutes = 0
+        before10=snap10()
+        clock += minutes
+        water = clamp(water - minutes//30*4)
+        extra(key)
+        fullness = clamp(fullness - minutes // 30 * 3)
+        sweat = clamp(sweat + minutes // 30 * 2)
+        if key in places:
+            gl_last = max(0,gl_last - travel_cost())
+        if key == "gig":
+            pay = gig_pay() + (appearance()*2+rating("photoskl") if place=="Арбат" else 0)
+            money += pay
+            gigs += 1
+            last_job = day
+            gl_last -= 18
+            note = current_job()[3] + " Получила %d ₽." % pay
+        elif key == "desk":
+            money += desk_pay()
+            gl_last -= 15
+            note = "Разобрала заявки для местной студии. Мне перевели %d ₽." % desk_pay()
+        elif key == "snap":
+            album = album + (place,)
+            note = "Сохранила снимок. В альбоме %d из 3." % len(album)
+            if len(album) == 3:
+                bonus=750+rating("observ")
+                money += bonus
+                note = "Собрала три снимка Москвы. Редакция районного журнала купила серию за %d ₽!" % bonus
+        elif key == "work":
+            tips = cafe_tips()
+            wage = (1200 if shifts >= 3 else 900) + tips
+            shifts += 1
+            money += wage
+            gl_last -= 35
+            mood = clamp(mood - 10)
+            note = "Смена закончилась. Я заработала %d ₽, из них чаевые — %d ₽." % (wage,tips)
+            if shifts == 3:
+                note += " Меня взяли в штат! Ставка выросла до 1 200 ₽ плюс чаевые."
+        elif key == "buy":
+            food += 3
+            money -= 300
+            note = "Купила продукты на три порции. Поем дома."
+        elif key in ("eat","lunch"):
+            if key == "eat":
+                food -= 1
+            else:
+                money -= 220
+            fullness = clamp(fullness + (50 if key == "eat" else 65))
+            note = "Поела. Теперь и думать легче."
+        elif key == "wash":
+            madeup = False
+            wear13[11]=-1
+            sweat = 0
+            note = "Смыла с себя городскую пыль."
+        elif key in ("rest","sit"):
+            gl_last = min(stam_limit(),gl_last + (25+rating("cleaning")//10 if key == "rest" else 10+rating("bushcraft")//10))
+            note = "Удалось немного передохнуть."
+        elif key == "walk":
+            mood = clamp(mood + 30//(1+used10.get("walk",0)))
+            gl_last = max(0,gl_last - 5)
+            note = "Свернула с привычного маршрута. Нашла отличное место для прогулок."
+        elif key == "pay":
+            amount = min(money,due(),3500)
+            money -= amount
+            paid += amount
+            note = "Перевела хозяйке %d ₽." % amount
+        gl_tick(key,minutes,before10)
+        public11(key)
+        if key == "sleep" or clock >= 1440:
+            note = "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
+            water = clamp(water - 15)
+            madeup = False
+            wear13[11]=-1
+            tab = 0
+            past9.pop(0)
+            past9.append(tuple(inclinations))
+            day += 1
+            clock = 480
+            place = places[0]
+            health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
+            before_night=snap10()
+            gl_reset()
+            fullness = clamp(fullness - 15)
+            sweat = clamp(sweat + 10)
+            rollover11()
+            night10(before_night)
+            note+=" "+bodymsg
+            if (day - 1) % 7 == 0:
+                amount = min(3500, money)
+                money -= amount
+                paid += amount
+                note += " За аренду списано %d ₽." % amount
+            if not food and money < 220 and fullness < 35:
+                food = 1
+                note += " Соседка оставила мне завтрак."
+
+label start:
+    call screen editor
+    $ settle()
+    jump daily
+
+label daily:
+    $ renpy.retain_after_load()
+    call screen city
+    if _return == "body12":
+        jump body_loop
+    if _return == "social":
+        $ socialpage=0
+        jump social_loop
+    if _return == "mind":
+        jump mind_loop
+    if _return == "academy":
+        jump academy_loop
+    $ act(_return)
+    jump daily
+
+label academy_loop:
+    call screen academy
+    if _return == "back":
+        jump daily
+    $ academy_action(*_return)
+    jump academy_loop
+
+label mind_loop:
+    call screen mind10
+    if _return=="back":
+        jump daily
+    $ decide10(_return)
+    jump mind_loop
+
+label social_loop:
+    call screen social11
+    if _return=="back":
+        jump daily
+    if _return=="mind":
+        $ mindpage=2
+        jump mind_loop
+    $ socialact(selected11,_return)
+    jump social_loop
+
+label body_loop:
+    call screen body12
+    if _return=="back":
+        jump daily
+    if _return=="people":
+        $ socialpage=0
+        jump social_loop
+    if _return=="dating":
+        $ mindpage=2
+        jump mind_loop
+    $ bodyact(_return)
+    jump body_loop
