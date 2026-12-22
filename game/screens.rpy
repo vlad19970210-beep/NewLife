@@ -108,8 +108,12 @@ screen city():
             spacing 9
             hbox:
                 spacing 6
-                for p in places:
-                    textbutton p action Return(p) sensitive (place != p) text_insensitive_color "#91e3cc" text_size 17 padding (10,12)
+                textbutton "Карта Москвы" action Return("map24") text_color "#91e3cc" text_size 18 padding (12,11)
+                textbutton "Городские новости" action Return("news24") text_size 17 padding (10,12)
+                if place!="Квартира":
+                    textbutton "Домой" action Return("Квартира") sensitive (clock+trip24("Квартира")<1440) text_size 17 padding (10,12)
+                if nearby24>0 and together11(nearby24):
+                    textbutton ("Рядом · "+people11[nearby24][0]) action Return("near24") text_size 17 padding (10,12)
                 textbutton "Ждать" action Return("wait") text_size 17 padding (10,12)
             hbox:
                 spacing 8

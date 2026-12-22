@@ -82,7 +82,7 @@ init python:
             elif repair22.get(i,0):
                 rows.append(("mend22","Восстановить доверие",30,"Вернёмся к этому завтра" if repair22[i][1]>=day else ""))
         elif partner11>0:
-            lock=("Сначала обсуди прошлый случай" if secret22 or repair22.get(partner11) else
+            lock=("Уже в паре" if i in couples24 else "Сначала обсуди прошлый случай" if secret22 or repair22.get(partner11) else
                 "Сначала заверши встречу" if open_date20() else "После алкоголя отложим" if alcohol10 else
                 "Сначала помириться" if i in fights11 else "Нужны дружба 70 и свидание" if rel11[i]<70 or not dates11[i] else
                 "Нет взаимного интереса" if interest21(i)<45 else open11(i) or ("Не хватит времени" if clock+15>people11[i][6]*60 else ""))
@@ -154,11 +154,7 @@ init python:
 screen feelings22(sheet):
     $ h22=selected11
     $ pref22=preference22()
-    hbox:
-        spacing 12
-        for person22 in range(1,len(people11)):
-            if met11[person22]:
-                textbutton people11[person22][0] action [SetVariable("selected11",person22),SetScreenVariable("sheet",0)] selected (h22==person22) text_size 17
+    use selector24
     if h22>0 and met11[h22]:
         text ("%s   ·   %s   ·   Свиданий за всё время %d"%(people11[h22][0],feeling22(h22),experience22(h22))) size 22 bold True color "#91e3cc"
         hbox:

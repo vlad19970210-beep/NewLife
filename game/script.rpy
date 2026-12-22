@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.18.5-gameplay"
+define config.version = "0.18.6-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -21,9 +21,9 @@ default place = "Квартира"
 default shifts = 0
 default paid = 0
 default note = ""
-define places = ("Квартира", "Кафе", "Магазин", "Парк", "Арбат", "ВДНХ", "Коворкинг")
+define places = ("Квартира", "Кафе", "Магазин", "Парк", "Арбат", "ВДНХ", "Коворкинг")+tuple(x[0] for x in venues24)
 define weekdays = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
-define descriptions = ("За окном гудят электрички. На кухне ещё стоят коробки.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")
+define descriptions = ("За окном гудят электрички. На кухне ещё стоят коробки.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")+tuple(x[1] for x in venues24)
 
 init python:
     def clamp(v):
@@ -34,6 +34,7 @@ init python:
 
     def regular_actions():
         # Код, действие, результат, причина блокировки.
+        if places.index(place)>=7: return local24()
         if place == "Квартира":
             return [
                 ("eat","Поесть","30 мин   /   +50 сытости", "Нет еды" if not food else ""),
@@ -59,8 +60,9 @@ init python:
     def act(key):
         global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note
         global gigs, last_job, album, water, madeup, tab
+        travel=trip24(key) if key in places else 0
         if key in places:
-            if key == place:
+            if key == place or clock+travel>=1440:
                 return
             tab = 0
             place = key
@@ -75,6 +77,8 @@ init python:
             if not any(k == key and not reason for k,title,info,reason in options_here()):
                 return
         minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0).get(key,30)
+        if travel: minutes=travel
+        if key=="visit24": minutes=60
         if key.startswith("set"):
             minutes = 0
         before10=snap10()
@@ -147,6 +151,8 @@ init python:
             note = "Перевела хозяйке %d ₽." % amount
         gl_tick(key,minutes,before10)
         public11(key)
+        if travel: arrival24()
+        if key=="visit24": visit24()
         if key == "sleep" or clock >= 1440:
             note = "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             water = clamp(water - 15)
@@ -165,6 +171,7 @@ init python:
             sweat = clamp(sweat + 10)
             rollover11()
             night10(before_night)
+            cityday24()
             morning23()
             note+=" "+bodymsg
             if (day - 1) % 7 == 0:
@@ -184,6 +191,22 @@ label start:
 label daily:
     $ renpy.retain_after_load()
     call screen city
+    if _return=="map24":
+        call screen map24
+        if isinstance(_return, tuple):
+            $ selected11=_return[1]
+            $ socialpage=0
+            jump social_loop
+        if _return:
+            $ act(_return)
+        jump daily
+    if _return=="news24":
+        call screen news24
+        jump daily
+    if _return=="near24":
+        $ selected11=nearby24
+        $ socialpage=0
+        jump social_loop
     if _return == "body12":
         jump body_loop
     if _return == "social":

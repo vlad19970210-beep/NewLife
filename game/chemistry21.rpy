@@ -7,7 +7,7 @@ define tastes21 = (
     ("limits20",12,0,"Мне нравится уверенность в своих границах."),
     ("spark20",14,1,"Люблю, когда первый шаг делают навстречу мне."),
     ("secret20",24,-1,"Самые интересные разговоры я оставляю для двоих."),
-    ("limits20",18,0,"Мне важно спросить, прежде чем тебя поцеловать."))
+    ("limits20",18,0,"Мне важно спросить, прежде чем тебя поцеловать."))+tuple((("secret20","spark20","limits20")[i%3],12+i%7*2,i%3-1,("Для меня важна искренность.","Мне нравится, когда мне идут навстречу.","Я ценю уважение к своему темпу.")[i%3]) for i in range(len(extra24)))
 define rhythms21 = ("Инициатива","Откровенность","Свой темп")
 define cues21 = (("spark20","flirt"),("secret20","fantasy20"),("limits20","pace20"))
 default tempo21 = []
@@ -49,6 +49,7 @@ init python:
 
     def crowd21():
         if place=="Квартира": return -1
+        if places.index(place)>=7: return next(p[4] for p in extra24 if p[3]==place)
         if place=="Парк" or place=="Коворкинг": return 2
         if place in ("Арбат","ВДНХ"): return 3
         return 1
@@ -76,6 +77,7 @@ init python:
             journal18(msg)
             note+=" "+msg
         i=partner11
+        rumour24()
         if not sees21(clock-30) or touches11.get((i,"saw21"))==day: return
         touches11[i,"saw21"]=day
         gain=max(5,tastes21[i][1]-trust20.get(i,0)//10)
@@ -124,11 +126,7 @@ screen chemistry_panel21():
                 bar value counts21[n21] range 7 xysize (235,7) left_bar Solid("#91e3cc") right_bar Solid("#354959")
         text ("К желанию   +%d"%drive21()) size 18 color "#efd2a8"
     text "Инициатива и откровенность усиливают желание. Если я знаю свой темп, мне легче обсуждать ревность." size 16 color "#bacdda"
-    hbox:
-        spacing 12
-        for j21 in range(1,len(people11)):
-            if met11[j21]:
-                textbutton people11[j21][0] action SetVariable("selected11",j21) selected (selected11==j21) text_size 17
+    use selector24
     if selected11>0 and met11[selected11]:
         $ person21=selected11
         $ t21=tastes21[person21]
