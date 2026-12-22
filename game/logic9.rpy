@@ -55,7 +55,8 @@ init python:
             inclinations.append(0)
 
     def threshold9():
-        return (12500,25000,37500,75000,150000)[difficulty9+2]
+        idx = max(0, min(4, int(difficulty9) + 2))
+        return (12500,25000,37500,75000,150000)[idx]
 
     def active9():
         ensure_inclinations9()
@@ -235,6 +236,7 @@ init python:
         return sum(effect9(code) for code in links9.get(k,()))
 
     def average9(i):
+        if i < 0 or not past9: return 0
         return sum((row[i] if i < len(row) else 0) for row in past9)//7
 
     def withdrawal9():
@@ -245,6 +247,8 @@ init python:
     def record9(delta,reason):
         if any(delta):
             log9.append((day,clock,reason,tuple(delta)))
+            if len(log9) > 500:
+                del log9[:-500]
 
     def change9(delta,reason):
         ensure_inclinations9()
@@ -258,6 +262,9 @@ init python:
             inclinations[i]=min(2000000,max(0,inclinations[i]+delta[i]+opp[i]))
 
     def event9(i,size,reason,cool=0,lose=False):
+        ensure_inclinations9()
+        if not (0 <= i < len(arch_names)):
+            return
         if not lose and reason and cool>0:
             if reason in cooldown9 and day-cooldown9[reason]<cool: return
             cooldown9[reason]=day
@@ -331,142 +338,9 @@ init python:
 
     def apply_face9(code):
         global clock,madeup,cosmetic9,note
-        mins={0:5,2:3,3:5,4:10,6:10,7:10}[code]
+        mins={0:5,1:2,2:3,3:5,4:10,6:10,7:10}.get(code, 2)
         madeup=True
         cosmetic9=code
         wear13[11]={6:136,7:138,3:137,4:141}.get(code,139)
         clock+=mins
         gl_tick('makeup',mins)
-        note="Макияж — "+styles9[code]
-
-    def score_text9(vec):
-        return "    ".join("%s %+.2f"%(arch_names[j],x/250.) for j,x in enumerate(vec) if x and j<len(arch_names))
-
-screen clothes9():
-    modal True
-    zorder 107
-    style_prefix "edit"
-    key "game_menu" action Hide("clothes9")
-    add Solid("#071322ef")
-    frame:
-        align (0.5,0.5)
-        xysize (1190,670)
-        vbox:
-            spacing 10
-            text "Гардероб и макияж   /   Архетипы (10)" size 24 bold True
-            hbox:
-                spacing 18
-                for c,group in enumerate(("Одежда","Обувь")):
-                    vbox:
-                        spacing 4
-                        xsize 365
-                        text group color "#91e3cc" size 18
-                        for j,item in enumerate(items9[c]):
-                            if item:
-                                textbutton (arch_names[j]+"  ·  "+item[0]) text_size 15 action Function(legacy13,c,j) sensitive wardrobe9[c]!=j
-                        textbutton "Снять" text_size 15 action Function(legacy13,c,-1) sensitive wardrobe9[c]>=0
-                vbox:
-                    spacing 5
-                    $ face=cosmetic9 if madeup else 1
-                    text ("Макияж  ·  "+styles9[face]) color "#91e3cc" size 18
-                    for code,nm in styles9.items():
-                        if code!=1:
-                            $ mins={0:5,2:3,3:5,4:10,6:10,7:10}[code]
-                            textbutton (nm+"  ·  %d мин"%mins) text_size 15 sensitive (clock+mins<1440 and ((code==0 and face>1) or face<min(code,6))) action Function(apply_face9,code)
-            text "За час до противодействия и естественного убывания" size 16 color "#91e3cc"
-            for cause,vec in rates9():
-                if any(vec):
-                    text (reasons9[cause]+"    "+score_text9([60*x for x in vec])) size 14 xmaximum 1130
-            textbutton "Готово" action Hide("clothes9")
-
-default grave9 = False
-default service9 = 0
-define choices9 = (
-    ("dance","Танцевать вызывающе",15,0),
-    ("tan","Солярий",30,1000),
-    ("practice","Тренировка по чирлидингу",90,0),
-    ("grave","Посетить кладбище",0,0),
-    ("crypt","Подойти к склепу",15,0),
-    ("vigil","Всенощное бдение",30,0),
-    ("liturgy","Божественная литургия",60,0),
-    ("pcs_piercings_nose","Пирсинг носа",5,5300),
-    ("pcs_piercings_navel","Пирсинг пупка",5,8750),
-    ("pcs_tattoos_arm","Татуировка на руке",60,9200))
-
-init python:
-    def lock9(key,mins,cost):
-        if clock+mins>=1440: return "Слишком поздно"
-        if key=='crypt' and not grave9: return "Сначала посетить кладбище"
-        if key in ('vigil','liturgy') and service9==day: return "Уже была сегодня"
-        if key=='vigil' and not ((day-1)%7==5 and 19<=clock//60<=22): return "Сб с 19 до 23"
-        if key=='liturgy' and not ((day-1)%7==6 and 9<=clock//60<12): return "Вс с 9 до 12"
-        if key=='dance' and gl_last<5: return "Нужно 5 сил"
-        if key in external9: return "Уже есть"
-        if cost>money: return "Нужно %d ₽"%cost
-        return ""
-
-    def scene9(key,title,mins,cost):
-        global clock,money,gl_tan,gl_last,sweat,mood,service9,arousal9,grave9,note
-        if lock9(key,mins,cost): return
-        money-=cost
-        clock+=mins
-        note=title+"."
-        if key=='grave':
-            grave9=True
-            return
-        if key=='dance':
-            gl_last-=5
-            sweat=clamp(sweat+8)
-            gl_gain('dancero',renpy.random.randint(1,2))
-            event9(5,'small',title)
-            event9(0,'tiny',title)
-        elif key=='tan':
-            gl_tan=min(100,gl_tan+12)
-            gl_gain('inhib',renpy.random.randint(0,2))
-            event9(0,'tiny',title)
-            worn=wardrobe9[:]
-            global hidden13
-            hidden13=True
-            wardrobe9[:]=[-1,-1]
-            gl_tick('',25)
-            wardrobe9[:]=worn
-            hidden13=False
-            mins=5
-        elif key=='practice':
-            event9(1,'tiny',title)
-            event9(6,'small',title)
-        elif key in ('grave','crypt'):
-            gl_tick("cheer12" if key=="practice" else "",mins)
-            event9(4,'tiny' if key=='grave' else 'small',title,1)
-            return
-        elif key in ('vigil','liturgy'):
-            service9=day
-            service10(key)
-            if key=='vigil': arousal9=max(0,min(150,arousal9+renpy.random.choice((-1,1))*renpy.random.randint(0,5)))
-            mood=clamp(mood+(5 if key=='vigil' else 10)+(5 if active9()==2 else 0))
-            event9(2,'small',title,1)
-        elif key.startswith("pcs_"):
-            external9[key]=1
-            event9(3,'small' if key.endswith("nose") else 'tiny',title)
-            event9(9,'small',title)
-            if not key.endswith("navel"): event9(4,'tiny',title)
-        gl_tick("cheer12" if key=="practice" else "",mins)
-
-screen scenes9():
-    modal True
-    zorder 107
-    style_prefix "edit"
-    key "game_menu" action Hide("scenes9")
-    add Solid("#071322ef")
-    frame:
-        align (0.5,0.5)
-        xysize (1050,666)
-        vbox:
-            spacing 7
-            text ("События    /    %s    %02d:%02d    /    %d ₽"%(weekdays[(day-1)%7],clock//60,clock%60,money)) size 24 bold True
-            for key,ttl,mins,cost in choices9:
-                $ reason=lock9(key,mins,cost)
-                hbox:
-                    textbutton ttl xsize 550 text_size 18 sensitive (not reason) action [Function(scene9,key,ttl,mins,cost),Hide("scenes9")]
-                    text (reason or ("%d мин"%mins+("   ·   %d ₽"%cost if cost else ""))) size 17 yalign 0.5
-            textbutton "Назад" action Hide("scenes9")
