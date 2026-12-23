@@ -2,11 +2,11 @@ param([string]$phase)
 $ErrorActionPreference = 'Stop'
 $root = (Get-Location).Path
 $sdk = Join-Path $env:RUNNER_TEMP 'renpy-8.6.2-sdk'
-$archive = Join-Path $env:RUNNER_TEMP 'sdk.tar.bz2'
+$archive = Join-Path $env:RUNNER_TEMP 'sdk.zip'
 if ($phase -eq 'sdk') {
-    curl.exe --max-time 90 --retry 1 -fsSL 'https://github.com/renpy/renpy/releases/download/8.6.2.26112614/renpy-8.6.2-sdk.tar.bz2' -o $archive
-    if ((Get-FileHash $archive).Hash -ne '7a687929dc1db3672c92f2f2d950629ea0651dd72677d2e2fd1b59bfdbec7406') { throw 'SDK checksum mismatch' }
-    tar -xf $archive -C $env:RUNNER_TEMP --exclude '*/py3-mac-universal/*' --exclude '*/py3-linux-x86_64/*'
+    curl.exe --max-time 90 --retry 1 -fsSL 'https://github.com/renpy/renpy/releases/download/8.6.2.26112614/renpy-8.6.2-sdk.zip' -o $archive
+    if ((Get-FileHash $archive).Hash -ne 'a740bb9c3268ebf9d78ea5f121c63ea6bcdfd7bd4ff6e5b139b8a8dbc56b6e97') { throw 'SDK checksum mismatch' }
+    7z.exe x -y -bso0 "-o$env:RUNNER_TEMP" $archive
     if ($LASTEXITCODE) { throw 'SDK extraction failed' }
     exit 0
 }
@@ -23,7 +23,7 @@ if ($phase -eq 'package') {
     exit 0
 }
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
-Expand-Archive $zip.FullName -DestinationPath "$env:RUNNER_TEMP/test"
+7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
 $game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
 Copy-Item "$env:RUNNER_TEMP/qa/relationships.rpy" "$game/game/testcases.rpy"
 Push-Location $game
