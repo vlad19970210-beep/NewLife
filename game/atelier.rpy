@@ -365,7 +365,6 @@ screen zoom16():
         text chosen_name() size 30 bold True color "#f2dfcc"
         text ("%d лет  ·  %s" % (years, origins[city_id][0])) size 17 color "#a6bbc9"
         text ("Рост: " + height_label16()) size 16 color "#efebe8"
-        text ("Телосложение: " + build_label16()) size 16 color "#efebe8"
         text ("Тон кожи: " + skin_label16()) size 16 color "#efebe8"
         text ("Причёска: " + hairstyle_label16()) size 16 color "#91e3cc"
         text ("Цвет волос: " + hair_label16()) size 16 color "#91e3cc"
