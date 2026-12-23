@@ -38,7 +38,7 @@ init -1 python:
         27:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#3c3e48", "br": -0.45, "con": 1.15}, # Лонгслив (чёрный)
         28:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#6e3850", "br": -0.32, "con": 1.12}, # Блуза (бордо гот)
         29:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#96a89c", "br": 0.02},         # Свитер (шалфей)
-        30:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False},                                         # Рубашка (белая шёлк)
+        30:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": True},                                         # Рубашка (белая шёлк)
         31:  {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#f498c0", "br": 0.36, "sat": 1.35}, # Бюстье (розовое)
         32:  {"code": "tpl_turtleneck", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#525864", "br": -0.28, "con": 1.16}, # Водолазка (графит)
         33:  {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#842640", "br": 0.08, "con": 1.15}, # Корсаж (винный)
