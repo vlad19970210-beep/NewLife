@@ -20,12 +20,13 @@ if ($phase -eq 'package') {
     if ($LASTEXITCODE) { throw 'lint failed' }
     & $python "$sdk/renpy.py" "$sdk/launcher" distribute $root --package win --destination "$env:RUNNER_TEMP/dist"
     if ($LASTEXITCODE) { throw 'distribution failed' }
+    Move-Item "$env:RUNNER_TEMP/qa" qa
     exit 0
 }
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
 7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
 $game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
-Copy-Item "$env:RUNNER_TEMP/qa/relationships.rpy" "$game/game/testcases.rpy"
+Copy-Item "qa/relationships.rpy" "$game/game/testcases.rpy"
 Push-Location $game
 $p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
 if (!$p.WaitForExit(90000)) {
@@ -34,6 +35,8 @@ if (!$p.WaitForExit(90000)) {
     throw 'Game timeout'
 }
 if ($p.ExitCode -or !(Test-Path tests/screenshots/shared.png) -or !(Test-Path tests/screenshots/complete.png)) {
+    Get-Content log.txt -Tail 35 -ErrorAction SilentlyContinue
+    Get-ChildItem tests/screenshots -ErrorAction SilentlyContinue
     if (Test-Path traceback.txt) { Get-Content traceback.txt }
     throw "Windows gameplay failed, exit $($p.ExitCode)"
 }
