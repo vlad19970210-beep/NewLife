@@ -397,4 +397,7 @@ screen lineup16():
     add Solid("#111a28")
     if renpy.loadable("atelier/8.png"):
         add Transform("atelier/8.png",xysize=(1080,720)) pos (100,0)
+    else:
+        add Transform(hero_displayable16(cur_o16(),wear=wearing15()),xysize=(316,698)) pos (482,11)
+        text "Предпросмотр образа" pos (40,28) size 24 color "#aaf1dc"
     textbutton "×" pos (1200,12) action Hide("lineup16")
