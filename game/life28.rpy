@@ -3,6 +3,9 @@ default local28 = {}
 default marks28 = {}
 # Old districts stored unsigned boldness, contributing half its value.
 default signed28 = {}
+default looks282 = {}
+default talk282 = []
+default routes282 = {}
 default feed28 = {}
 default recent28 = {}
 default pending28 = []
@@ -113,20 +116,62 @@ init python:
             level=(1 if level>0 else -1)*max(1,abs(level)//2)
         return level
 
+    def trend282(z,amount):
+        # Consecutive significant outings of the same kind inside a rolling week.
+        sign=1 if amount>0 else -1
+        visits=[d for d,k in looks282.get(z,[]) if k==sign and 0<day-d<7]
+        return visits+[day],amount+sign*min(2,len(visits))
+
+    def gossip282(z,amount):
+        for w in range(1,len(people11)):
+            if not met11[w] or not together11(w) or habits28(w)==0 or w in fights11: continue
+            if trust20.get(w,0)>=45: continue
+            for j in group24(w):
+                target=district28(j)
+                if z==target or day-routes282.get((z,target),-7)<7: continue
+                if max(connections23.get((w,j),0),connections23.get((j,w),0))<=0: continue
+                if any(q[2]==target for q in talk282): continue
+                routes282[z,target]=day
+                points=(1 if amount>0 else -1)*max(1,abs(amount)//3)
+                talk282.append((day+1,z,target,w,j,points))
+                remember28(w,"Снова замечаю "+("закрытый" if amount>0 else "вызывающий")+" наряд",7)
+                return
+
+    def deliver282():
+        for packet in list(talk282):
+            due,z,target,w,j,points=packet
+            if day<due: continue
+            talk282.remove(packet)
+            line="В последнее время она выбирает "+("закрытые наряды" if points>0 else "вызывающие наряды")
+            route=people11[w][0]+" → "+people11[j][0]
+            remember28(j,people11[w][0]+" о стиле · "+line,7)
+            log28(z,route+" · слух об одежде дошёл до района "+zones24[target][0])
+            why=route+(" · закрытый стиль" if points>0 else " · вызывающий стиль")
+            if reputation28(target)[2]==(100 if points>0 else -100):
+                log28(target,why+" · мнение уже на пределе")
+            else:
+                add28(target,why,style=points)
+
     def street28():
         if not public28(): return
         z=zone24(place)
         amount=clothing28()
-        if amount and first28(z,"wear"):
-            why="Обсуждают смелый наряд" if amount<0 else "Отметили закрытый наряд"
-            add28(z,why+" · "+place,2 if amount<0 else 0,0,amount)
+        if not amount or not first28(z,"wear"): return
+        visits,impact=trend282(z,amount)
+        looks282[z]=[(d,1 if amount>0 else -1) for d in visits]
+        why="Вызывающий наряд" if amount<0 else "Закрытый наряд"
+        if len(visits)>1:
+            why+=" · %d-й выход"%len(visits)
+            gossip282(z,impact)
+        add28(z,why+" · "+place,2 if amount<0 else 0,0,impact)
 
     def clothes_hint28(z):
-        if marks28.get((z,"wear"))==day: return "Сегодня наряд здесь уже учли. Следующая оценка завтра."
-        if not outfit28(): return "Нейтральный наряд. На репутацию не влияет."
-        if zone24(place)==z and public28():
-            return "Влияние наряда здесь   %+d к мнению об одежде при выходе на публику."%clothing28()
-        return "Текущий наряд на улице   %+d к мнению об одежде. В клубе эффект слабее."%outfit28()
+        if marks28.get((z,"wear"))==day:
+            return "Сегодня наряд здесь уже учли. Следующая оценка завтра."
+        amount=clothing28() if zone24(place)==z and public28() else outfit28()
+        if not amount: return "Нейтральный наряд. На репутацию не влияет."
+        visits,points=trend282(z,amount)
+        return ("Здесь" if zone24(place)==z and public28() else "На улице")+" · %d-й выход за неделю · к мнению об одежде %+d"%(len(visits),points)
 
     def remember28(i,text,days=14):
         memories28[i]=[(day,day+days,text)]+memories28.get(i,[])[:19]
@@ -206,6 +251,7 @@ init python:
             if z in local28 and (day-1)%7==0:
                 impression=reputation28(z)[2]
                 add28(z,"Неделя прошла",-1,0,max(-5,min(5,-impression)),-4)
+        deliver282()
         for packet in list(pending28):
             due,z,w,j,line,n=packet
             if due>day: continue
@@ -334,6 +380,7 @@ screen districts28(start28):
             hbox:
                 spacing 9
                 textbutton "История" action SetScreenVariable("page28",0) selected (page28==0) text_size 16
+                textbutton "Об одежде" action SetScreenVariable("page28",3) selected (page28==3) text_size 16
                 textbutton "Правила" action SetScreenVariable("page28",1) selected (page28==1) text_size 16
                 textbutton ("Приглашение •" if event28 else "Приглашения") action SetScreenVariable("page28",2) selected (page28==2) text_size 16
             if page28==0:
@@ -349,6 +396,12 @@ screen districts28(start28):
                         textbutton "Раньше" action SetScreenVariable("offset28",offset28+4) sensitive (len(rows28)>offset28+4) text_size 15
                 if area28==zone24(place) and reputation28(area28)[3]>0:
                     textbutton "Объясниться · 30 мин · слухи −10" action Function(clarify28,area28) sensitive (public28() and not open_date20() and clock+30<1440 and day-marks28.get((area28,"clarify"),-10)>=7) text_size 16
+            elif page28==3:
+                $ outings282=[row for row in looks282.get(area28,[]) if 0<=day-row[0]<7]
+                text ("За 7 дней · "+(("закрытый" if outings282[-1][1]>0 else "вызывающий")+" стиль · %d выходов подряд"%len(outings282) if outings282 else "нет серии")) size 19 color "#91e3cc"
+                text "Первый выход даёт обычную оценку. Второй усиливает её на 1, третий и следующие на 2. Смена стиля начинает новую серию." size 16 xmaximum 750
+                text "Со второго выхода знакомый очевидец может рассказать о стиле в другом районе. Слух приходит на следующий день и не касается личной жизни." size 16 xmaximum 750
+                text "Примерка, нейтральная одежда и скрытое бельё не меняют серию. Учитывается один выход в районе за день." size 16 xmaximum 750
             elif page28==1:
                 for rule28 in ("Репутация 18+ от −100 до +100. Из мнения об одежде вычитаются слухи. Оценка не меняет характер или согласие героини.","−80 «Шлюха» · −50 скандальная слава · −25 любит флирт · −10 на виду. От −9 до +9 без ярлыка. От +10 неброский стиль, от +80 скромница.","Клубное мини −10, корсет и кожаная мини по −5. Закрытый верх с брюками, миди или макси +6. Длинное пальто с таким комплектом ещё +2.","Считается первый значимый выход в районе за день. Примерка и бельё под одеждой не влияют. В клубах эффект слабее.","Флирт +4 к слухам, поцелуй на людях +10. Слухи переходят через знакомых. Раз в неделю мнение на 5 ближе к нулю, слухи −4. Разговор снимает до 10."):
                     text rule28 size 16 xmaximum 765

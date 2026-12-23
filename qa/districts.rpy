@@ -41,6 +41,14 @@ testcase neighbourhoods:
     screenshot "modest"
     click "К карте"
     click "К игре"
+    $ test_style282()
+    click "Карта Москвы"
+    click "Репутация"
+    screenshot "style_history"
+    click "Об одежде"
+    screenshot "style_rules"
+    click "К карте"
+    click "К игре"
     screenshot "district_complete"
 
 init python:
@@ -160,3 +168,51 @@ init python:
         wear13[1:4]=[31,42,-1]
         assert outfit28()==-10
         wear13[1:4]=[30,8,-1]
+
+    def test_style282():
+        global day,place,clock,wear13
+        place="Арбат"
+        clock=960
+        connections23.clear()
+        connections23[5,1]=60
+        trust20[5]=0
+        met11[5]=met11[1]=True
+        wear13=[-1,-1,-1,146,160,161,-1,-1,107,-1,-1,-1]
+        local28[2]=(0,50,0,0)
+        local28[3]=(0,50,0,0)
+        looks282.clear()
+        routes282.clear()
+        talk282.clear()
+        day=50
+        street28()
+        street28()
+        assert standing28(2)==-10 and not talk282
+        day+=1
+        street28()
+        assert standing28(2)==-21 and len(talk282)==1 and standing28(3)==0
+        day+=1
+        daily28()
+        assert standing28(3)==-3 and reputation28(3)[3]==0 and not talk282
+        street28()
+        assert standing28(2)==-33 and not talk282
+        wear13[1:4]=[30,8,-1]
+        day=58
+        street28()
+        assert standing28(2)==-27 and len(looks282[2])==1
+        day+=1
+        street28()
+        assert standing28(2)==-20 and len(talk282)==1
+        day+=1
+        daily28()
+        assert standing28(3)==-1 and not talk282 and reputation28(3)[3]==0
+        day+=8
+        assert trend282(2,6)==([day],6)
+        clock=480
+        gossip282(2,8)
+        assert not talk282
+        clock=960
+        trust20[5]=60
+        street28()
+        day+=1
+        street28()
+        assert not talk282
