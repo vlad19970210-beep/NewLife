@@ -1,5 +1,5 @@
 default persona = 3
-default inclinations = [0,0,100000,0,0,0,0,0,0,0]
+default inclinations = [0]*10
 default profile_traits = {}
 define arch_keys = ("Bimbo","Prep","Prude","Punk","Goth","Slut","Sport","Career","Domina","Alt")
 define arch_names = ("Бимбо","Выпендрёжница","Скромница","Панк","Готка","Шлюха","Спортсменка","Карьеристка","Роковая","Альт")

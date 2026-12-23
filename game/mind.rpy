@@ -28,7 +28,7 @@ define routines = (("study","Любовь к чтению"),("run","Любовь
 define psylabels = dict(smoke12="Перекур",coffee12="Кофе",break12="Пауза до утра",work="Смена",desk="Заказы",gig="Подработка",walk="Прогулка",rest="Отдых",sit="Передышка",speech="Выступление",study="Чтение",run="Пробежка",talk="Беседа",party="Вечеринка",wait="Ожидание",think="Упражнение",flirt="Флирт",practice10="Тренировка",exam10="Испытание",pause10="Перерыв",call10="Звонок",feed10="Соцсети",drink10="Бар",skip10="Без телефона",soft10="Без алкоголя",date10="Свидание",yes10="Близость",no10="Границы",pray10="Молитва",reflect10="Размышления",church10="Служба",sleep10="Сон",eat="Еда",lunch="Обед")
 init python:
     def baseline10():
-        return max(20,min(85,city_profiles[persona]["mood"]+effect9("disposition")+background18()))
+        return max(20,min(85,(base_mood22 if neutral22 else city_profiles[persona]["mood"])+effect9("disposition")+background18()))
 
     def stressors10():
         return [(n,v) for n,v in (("голод",fullness<25),("жажда",water<25),("усталость",gl_sleep<35 or gl_last<15),("боль",gl_pain>=30),("долг за жильё",due()>0)) if v]

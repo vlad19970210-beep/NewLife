@@ -1,7 +1,7 @@
-name: NewLife 0.21 Windows
+name: NewLife 0.22 Windows
 on:
   push:
-    branches: [gameplay-0.21]
+    branches: [gameplay-0.22]
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,7 @@ jobs:
         run: ./qa/windows.ps1 play
       - uses: actions/upload-artifact@v4
         with:
-          name: NewLife-0.21-Windows
+          name: NewLife-0.22-Windows
           path: ${{ runner.temp }}/dist/*-win.zip
           if-no-files-found: error
           compression-level: 0

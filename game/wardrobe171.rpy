@@ -117,4 +117,5 @@ init python:
 
 label after_load:
     $ migrate171()
+    $ lock22()
     return

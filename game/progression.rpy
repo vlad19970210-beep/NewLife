@@ -22,6 +22,11 @@ init python:
     def gl_start():
         global gl_level,gl_last,gl_will
         global mood,profile_traits,past9
+        if neutral22:
+            profile_traits={}
+            gl_level={}
+            apply22(plan22,True)
+            return
         past9=[tuple(inclinations)]*7
         profile_traits=dict(source_traits[persona])
         gl_level={k:city_profiles[persona][k] for k in gl_names}
@@ -57,7 +62,7 @@ init python:
     def stam_limit():
         bonus = 20 if active9()==6 and archetype_tier(6)>=3 else 0
         return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13 + bonus
-    def will_limit(): return min(150,max(50,city_profiles[persona]["willpowermax"])+gl_will_bonus)
+    def will_limit(): return min(150,(base_will22 if neutral22 else max(50,city_profiles[persona]["willpowermax"]))+gl_will_bonus)
     def cafe_tips():
         t=sum(renpy.random.randint(1,125) for _ in range(4))+appearance()-100+rating("servng")
         t=int(round(t * archetype_pay_mult("tips") * location_dresscode_check("cafe")["pay_mult"]))

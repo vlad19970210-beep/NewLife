@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.21.4-gameplay"
+define config.version = "0.22.0-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -211,8 +211,10 @@ init python:
                 note += " Соседка оставила мне завтрак."
 
 label start:
+    $ fresh22()
     call screen editor
     $ settle()
+    $ note="Первый день в Москве. Я сняла комнату в Бирюлёве. До первой оплаты аренды неделя."
     jump daily
 
 label daily:

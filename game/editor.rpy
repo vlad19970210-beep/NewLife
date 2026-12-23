@@ -33,7 +33,11 @@ screen dossier():
         xysize (1170,626)
         vbox:
             spacing 12
-            text ("%s, %d   /   %s" % (hero,years,origins[city_id][0])) size 27 bold True
+            hbox:
+                spacing 26
+                text ("%s, %d   /   %s" % (hero,years,"Москва" if neutral22 else origins[city_id][0])) size 27 bold True
+                if sandbox22:
+                    textbutton "Песочница" action [Function(begin22,True),Show("workshop22",live=True)] text_size 16 text_color "#91e3cc"
             hbox:
                 spacing 15
                 textbutton "Характеристики" action SetScreenVariable("section",0)

@@ -364,8 +364,8 @@ init -1 python:
         skin = skin or skin_tone
 
         phys = visual18_physiology_state()
-        if phys["suggested_shape"] and shape == "hourglass" and build == "medium":
-            shape = phys["suggested_shape"]
+        build,shape = "medium","hourglass"
+        phys = dict(phys, xzoom=1.0, yzoom=1.0)
 
         build_row = _lookup_row(creator_builds, build)
         shape_row = _lookup_row(creator_shapes, shape)
