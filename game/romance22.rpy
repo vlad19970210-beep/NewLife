@@ -85,7 +85,7 @@ init python:
             lock=("Уже в паре" if i in couples24 else "Сначала обсуди прошлый случай" if secret22 or repair22.get(partner11) else
                 "Сначала заверши встречу" if open_date20() else "После алкоголя отложим" if alcohol10 else
                 "Сначала помириться" if i in fights11 else "Нужны дружба 70 и свидание" if rel11[i]<70 or not dates11[i] else
-                "Нет взаимного интереса" if interest21(i)<45 else open11(i) or ("Не хватит времени" if clock+15>people11[i][6]*60 else ""))
+                "Нет взаимного интереса" if interest21(i)<45 else open11(i) or ("Не хватит времени" if clock+15>hours28(i)[1]*60 else ""))
             rows.append(("kiss22","Поцеловаться по взаимному желанию",15,lock))
         if wounds22.get(i,0)>0:
             rows.append(("heal22","Записать, что я хочу отпустить",20,"Уже писала сегодня" if used10.get("heal22") else ""))

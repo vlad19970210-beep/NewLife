@@ -179,6 +179,8 @@ init python:
         gl_gain(skill,100)
         bank26+=amount
         worked26=day
+        street28()
+        if first28(zone24(place),"job"): add28(zone24(place),"Рабочая смена",2,3)
         attendance26+=1
         service26+=1
         jobs_done26+=1

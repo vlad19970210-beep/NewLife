@@ -93,7 +93,7 @@ init python:
         if not v or v[1] not in ("bar","club","private") or clock<v[2]*60 or clock+20>=1440: return -1
         if v[1] in ("club","private") and visits25.get(place)!=day: return -1
         # A guest cannot be on shift at the same time.
-        pool=[i for i in range(1,len(people11)) if people11[i][6]*60<=clock and i not in fights11 and i!=today11]
+        pool=[i for i in range(1,len(people11)) if hours28(i)[1]*60<=clock and i not in fights11 and i!=today11]
         return pool[(day+places.index(place))%len(pool)] if pool else -1
 
     def nearby25(i):
@@ -208,7 +208,7 @@ init python:
         return appearance()//5+int(look[6]==people11[i][10])*5+trust20.get(i,0)//10+((day*3+i*11)%16)>=15
 
     def local_profiles25():
-        return [i for i in candidates25() if zone24(people11[i][3])==zone24(place) and people11[i][5]*60<=clock<people11[i][6]*60]
+        return [i for i in candidates25() if zone24(people11[i][3])==zone24(place) and hours28(i)[0]*60<=clock<hours28(i)[1]*60]
 
     def swipe25(i,like):
         global phone_note25,clock
