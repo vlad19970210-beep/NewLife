@@ -184,6 +184,8 @@ init python:
             clock = 480
             place = previous if key=="stay25" else home25()
             health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
+            # Аренда списывается до ночных расчётов, чтобы due() не считал новый счёт долгом.
+            settle25(nightly27)
             before_night=snap10()
             gl_reset()
             fullness = clamp(fullness - 15)
@@ -199,7 +201,6 @@ init python:
                 if places.index(place)==35: fullness=clamp(fullness+45)
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4])
-            settle25(nightly27)
             tick26()
             if not food and money < 220 and fullness < 35:
                 food = 1
