@@ -359,8 +359,8 @@ init -1 python:
         hstyle = hstyle or hair_style
         eye = eye or eye_color
         lip = lip or lip_shape
-        build = build or body_build
-        shape = shape or body_shape
+        build = "medium"
+        shape = "wide_hips"
         skin = skin or skin_tone
 
         phys = visual18_physiology_state()
@@ -372,7 +372,7 @@ init -1 python:
         active_bk = _active_body_key16(build, shape)
         x0 = 184
 
-        # Modular v3.2b wardrobe on the canonical +3 wide_hips body (see modular_v3.rpy)
+        # Single canonical modular v3.2b wardrobe renderer (see modular_v3.rpy)
         if mv3_can_render(r, active_bk, underwear_only):
             return mv3_displayable(r)
 

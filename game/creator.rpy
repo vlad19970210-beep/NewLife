@@ -4,7 +4,7 @@ default hair_style = "long_straight"
 default eye_color = "brown"
 default lip_shape = "natural"
 default body_build = "medium"
-default body_shape = "hourglass"
+default body_shape = "wide_hips"
 default skin_tone = "natural"
 default height_id = "168"
 default start_outfit = "skirt"
@@ -260,7 +260,7 @@ init python:
 
     def set_shape16(code):
         global body_shape
-        body_shape = code
+        body_shape = "wide_hips"
 
     def set_skin16(code):
         global skin_tone, look
@@ -309,7 +309,7 @@ init python:
         set_eye16(renpy.random.choice(creator_eyes)[0])
         set_lip16(renpy.random.choice(creator_lips)[0])
         set_build16(renpy.random.choice(creator_builds)[0])
-        set_shape16(renpy.random.choice(creator_shapes)[0])
+        set_shape16("wide_hips")
         set_skin16(renpy.random.choice(creator_skins)[0])
         set_height16(renpy.random.choice(creator_heights)[0])
         start_outfit = renpy.random.choice(creator_outfits)[0]
@@ -393,7 +393,7 @@ screen creator_ui(in_game=False):
             align (0.5, 0.5)
             spacing 1
             text ("%s, %d  ·  %s" % (chosen_name(), years, height_label16())) size 14 color "#91e3cc" xalign 0.5
-            text ("%s · %s" % (build_label16(), shape_label16())) size 12 color "#a6bbc9" xalign 0.5
+            text build_label16() size 12 color "#a6bbc9" xalign 0.5
 
     # Right tabbed panel
     hbox:
@@ -478,12 +478,6 @@ screen creator_ui(in_game=False):
                     spacing 8
                     for row in creator_builds:
                         textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 210 selected (body_build == row[0]) action Function(set_build16, row[0])
-
-                text ("Форма тела (10):  " + shape_label16()) size 15 bold True color "#f6f3ef"
-                grid 5 2:
-                    spacing 6
-                    for row in creator_shapes:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (body_shape == row[0]) action Function(set_shape16, row[0])
 
                 text ("Тон кожи (6):  " + skin_label16()) size 15 bold True color "#f6f3ef"
                 hbox:

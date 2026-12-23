@@ -213,14 +213,8 @@ init python:
         return m
 
     def _active_body_key16(build, shape):
-        # 4 builds x 10 shapes map onto 13 active asset sets (14 on disk):
-        # "medium" is the canonical baseline build whose anatomy matches "hourglass"
-        # (kept on disk for legacy/direct lookups). When build != "medium" and
-        # shape == "hourglass", dedicated build assets (slim/athletic/curvy) are used;
-        # otherwise the selected shape's assets are used with proportional bxzoom.
-        if build != "medium" and shape == "hourglass":
-            return build
-        return shape
+        # Single canonical body for the whole game (ignores legacy multi-shape values in old saves).
+        return "wide_hips"
 
     def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
         kind = kind or "skirt"
@@ -372,7 +366,6 @@ screen zoom16():
         text ("%d лет  ·  %s" % (years, origins[city_id][0])) size 17 color "#a6bbc9"
         text ("Рост: " + height_label16()) size 16 color "#efebe8"
         text ("Телосложение: " + build_label16()) size 16 color "#efebe8"
-        text ("Форма тела: " + shape_label16()) size 16 color "#efebe8"
         text ("Тон кожи: " + skin_label16()) size 16 color "#efebe8"
         text ("Причёска: " + hairstyle_label16()) size 16 color "#91e3cc"
         text ("Цвет волос: " + hair_label16()) size 16 color "#91e3cc"

@@ -1,12 +1,10 @@
 # NewLife — modular v3.2b wardrobe renderer (visual zone only) [Grok Bot]
-# 84/84 clothing & shoe layers (slots 0,1,2,3,8) on the canonical +3 "wide_hips" body.
+# 84/84 clothing & shoe layers (slots 0,1,2,3,8) on the single canonical body.
 # Pure Ren'Py: Composite + AlphaMask over pre-baked lossless WebP layers (no runtime PIL).
 # Does NOT touch raw15 indices, wardrobe171, slot order, gameplay or saves.
-# Other 13 body keys and slots 4-7 / 9-11 keep the legacy visual18 renderer.
 
 init -2 python:
     MV3_DIR = "art/modular_v3/"
-    MV3_BODY_KEYS = ("wide_hips",)
     MV3_SPLIT_COATS = (1, 18, 21, 23, 24)
     # Boots that sit OVER fitted/straight trousers; floor-length bottoms always drape over shoes.
     MV3_BOOTS_OVER = (107, 108, 115)
@@ -24,8 +22,8 @@ init -2 python:
             return mv3_item(j, "front") is not None
         return mv3_item(j) is not None
 
-    def mv3_can_render(r, bk, underwear_only=False):
-        if not mv3_enabled or underwear_only or bk not in MV3_BODY_KEYS:
+    def mv3_can_render(r, bk=None, underwear_only=False):
+        if not mv3_enabled or underwear_only:
             return False
         if not r or len(r) < 12:
             return False
