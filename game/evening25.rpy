@@ -40,9 +40,9 @@ init python:
     def forecast25():
         return 3500+premium25+(7-(day-1)%7)*(rent26(lease25)-500)
 
-    def settle25():
+    def settle25(nightly=None):
         global money,paid,extra_paid25,premium25,note
-        premium25+=rent26(lease25)-500
+        premium25+=(rent26(lease25) if nightly is None else nightly)-500
         if (day-1)%7==0:
             bill=3500+premium25
             extra_paid25+=premium25

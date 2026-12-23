@@ -275,6 +275,7 @@ screen social11():
                 text "Мои люди" size 27 bold True xsize 255
                 text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) size 19 xsize 500 yalign 0.5
                 textbutton ("Почта"+(" · %d"%pending23() if pending23() else "")) action [SetVariable("socialpage",7),SetScreenVariable("sheet",0)] selected (socialpage==7) text_color "#91e3cc"
+                textbutton ("Вдвоём" + (" •" if offer27>0 else "")) action SetVariable("socialpage",8) selected (socialpage==8)
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 9
@@ -326,6 +327,8 @@ screen social11():
                             text ("Интерес %d   ·   Ревность %d   ·   Подробнее во вкладке «Влечение»"%(interest21(i),jealousy21.get(i,0))) size 16 color "#91e3cc"
                         if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
                             textbutton "Завершить встречу" action Return("mind")
+            elif socialpage==8:
+                use household27
             elif socialpage==7:
                 use mail23(sheet)
             elif socialpage==6:

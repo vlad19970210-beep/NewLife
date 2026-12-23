@@ -210,6 +210,7 @@ init python:
         global partner11,plan12
         if i!=partner11 or i<=0: return
         plan12=False
+        leave27(i,True)
         separate22(i)
         update23(i,"end")
         jealousy21.pop(i,None)

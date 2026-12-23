@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.19-gameplay"
+define config.version = "0.20-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -169,6 +169,7 @@ init python:
         if key=="visit24": visit24()
         if key in ("sleep","stay25") or clock >= 1440:
             previous=place
+            nightly27=rent26(lease25)
             evening_note=note
             note = "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             if key=="stay25": note="Утро в отеле."
@@ -191,13 +192,14 @@ init python:
             night10(before_night)
             cityday24()
             morning23()
+            household_day27()
             note+=" "+bodymsg
             if key=="stay25":
                 sweat=0
                 if places.index(place)==35: fullness=clamp(fullness+45)
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4])
-            settle25()
+            settle25(nightly27)
             tick26()
             if not food and money < 220 and fullness < 35:
                 food = 1
