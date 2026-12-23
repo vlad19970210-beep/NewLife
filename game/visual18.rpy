@@ -372,6 +372,10 @@ init -1 python:
         active_bk = _active_body_key16(build, shape)
         x0 = 184
 
+        # Modular v3.2b wardrobe on the canonical +3 wide_hips body (see modular_v3.rpy)
+        if mv3_can_render(r, active_bk, underwear_only):
+            return mv3_displayable(r)
+
         # Base anatomical body & skin mask
         if build != "medium" and shape == "hourglass":
             bpath, mpath = build_row[3], build_row[4]
