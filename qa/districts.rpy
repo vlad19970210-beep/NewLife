@@ -1,0 +1,117 @@
+testcase neighbourhoods:
+    if screen "main_menu":
+        click "Начать игру"
+    click "Начать игру в Москве"
+    $ test_map28()
+    click "Карта Москвы"
+    screenshot "moscow"
+    click "Репутация"
+    screenshot "district"
+    click "Правила"
+    screenshot "rules"
+    click "История"
+    click "Объясниться"
+    click "Царицыно"
+    screenshot "other"
+    click "К карте"
+    click "К игре"
+    click "Люди"
+    click "Саша"
+    click "Досье"
+    screenshot "profile"
+    click "К игре"
+    $ test_city28()
+    click "Карта Москвы"
+    click "Репутация"
+    click "Приглашение"
+    screenshot "invitation"
+    click "Встретиться"
+    $ assert not event28
+    click "К карте"
+    click "К игре"
+    click "Сохранить"
+    click "Ячейка 4"
+    $ test_long28()
+    click "Загрузить"
+    click "Ячейка 4"
+    $ assert day==3 and recent28 and pending28==[] and len(weeks28)==2
+    screenshot "district_complete"
+
+init python:
+    def test_map28():
+        global place,clock,wear13
+        assert set(zone24(p) for p in places)==set(range(12)) and len(places)==39
+        assert not local28
+        wear13=[-1,147,148,-1,160,161,-1,-1,107,-1,-1,-1]
+        street28()
+        assert not local28 and outfit28()==10
+        wear13[0]=1
+        assert outfit28()==5
+        wear13[0]=-1
+        wear13[1:4]=[30,8,-1]
+        assert outfit28()==0
+        wear13[1:4]=[-1,-1,146]
+        act("Арбат")
+        assert reputation28(2)==(2,50,10,0)
+        street28()
+        assert reputation28(2)==(2,50,10,0)
+        assert not heat28(1)
+        clock=780
+        met11[5]=True
+        connections23[5,1]=50
+        flirt21()
+        scene28("flirt")
+        assert heat28(2)==9 and len(pending28)==1
+        remember28(1,"Прогулялись по ВДНХ",7)
+        memory28(1,"help")
+        assert respect28[1]==56
+        for i in range(1,len(people11)):
+            assert hours28(i)[1]>hours28(i)[0] and 0<=district28(i)<12
+    def test_city28():
+        global day,clock,place,today11,mindpage,socialpage
+        assert reputation28(2)[3]==0
+        place=home25()
+        act("sleep")
+        assert day==2 and reputation28(3)[3]==2 and not pending28
+        for i in (3,5):
+            met11[i]=True
+            rel11[i]=80
+        connections23[3,5]=80
+        today11=3
+        used10["date10"]=1
+        mindpage=2
+        decide10("no10")
+        assert not recent28
+        used10.pop("no10",None)
+        decide10("yes10")
+        assert recent28=={3:2} and not pending28
+        personal28(3)
+        assert not pending28
+        personal28(5)
+        assert len(pending28)==1
+        personal28(5)
+        assert len(pending28)==1
+        act("sleep")
+        assert day==3 and reputation28(2)[3]==12 and not pending28
+        assert event28 and event28[2]==1
+        place=places[zones24[event28[3]][3][1]]
+        clock=900
+        assert not eventlock28()
+    def test_long28():
+        global day,clock,place
+        place="Арбат"
+        add28(2,"test",0,0,500,0)
+        assert heat28(2)<80
+        add28(2,"test",0,0,0,500)
+        assert title28(2)==image28[-1]
+        assert title28(1)==image28[0]
+        day=8
+        daily28()
+        assert reputation28(2)[2:]==(95,96)
+        daily28()
+        assert reputation28(2)[2:]==(95,96)
+        assert all(m[2]!="Прогулялись по ВДНХ" for m in memories28[1])
+        for d in range(9,110):
+            day=d
+            daily28()
+        assert not recent28 and not memories28[3] and len(weeks28)==7

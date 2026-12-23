@@ -72,6 +72,7 @@ init python:
         global strain
         i=today11
         if not open_date20(): return ""
+        if k=="yes10": personal28(i)
         finish_date22(i,k)
         ease=min(5,trust20.get(i,0)//8)
         ease=min(ease,strain)

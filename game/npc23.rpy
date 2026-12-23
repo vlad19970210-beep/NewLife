@@ -48,6 +48,7 @@ init python:
 
     def update23(i,k):
         if i<=0: return
+        memory28(i,k)
         if k in topics20:
             affection23[i]=clamp(npcfeel23(i)+(5 if tastes21[i][0]==k else 2))
             return
@@ -174,6 +175,7 @@ init python:
         row=next((x for x in choices23(m) if x[0]==k),None)
         if not row or locked11(i,row): return
         if k=="pass23":
+            if i>0 and m[2] in ("pair","date"): memory28(i,k)
             close23(m,"Прочитано" if m[2]=="news" else "Без ответа")
             if m[2] in ("pair","date"): pause23[i]=day+4
 

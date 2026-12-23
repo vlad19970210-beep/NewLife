@@ -122,6 +122,8 @@ init python:
         if key=="wash": gl_hair=gl_teeth=100
         if key=="care": gl_skin=clamp(gl_skin+15)
         if key=="eat": gl_teeth=clamp(gl_teeth-6)
+        if mins>0:
+            pulse28[key]=pulse28.get(key,0)+mins
         biotick(key,mins)
         advance9(mins)
         mindtick(key,mins,before10)
