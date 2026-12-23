@@ -57,6 +57,16 @@ testcase neighbourhoods:
     click "Назад"
     click "К игре"
     click "Гардероб"
+    $ wear13=[-1,-1,-1,46,12,14,-1,-1,111,116,127,136]
+    $ madeup=False
+    $ assert dossier_wear284()[3]==46 and dossier_wear284()[11]==-1 and wear13[11]==136
+    click "Анкета"
+    click "Внешность и альбом"
+    screenshot "album_dress"
+    click "Закрыть анкету"
+    click "В меню"
+    screenshot "confirm_menu"
+    click "Нет"
     screenshot "district_complete"
 
 init python:

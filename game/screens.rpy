@@ -68,20 +68,20 @@ screen city():
     hbox:
         pos (36,28)
         spacing 10
-        text "День [day] · [wd]  [now]" size 20 bold True xsize 235 yalign 0.5
-        text "[money] ₽" size 20 color "#91e3cc" xsize 150 yalign 0.5
-        textbutton "Развитие" action Return("academy") text_color "#91e3cc" text_size 19 padding (13,12)
-        textbutton ("Люди"+(" · "+str(len(promises11)) if promises11 else "")) action Return("social") text_color "#f7cf9f" text_size 19 padding (13,12)
-        textbutton "Анкета" action Show("dossier") text_size 19 padding (13,12)
-        textbutton "Сохранить" action Show("slots",writing=True) text_size 19 padding (13,12)
-        textbutton "Загрузить" action Show("slots",writing=False) text_size 19 padding (13,12)
-        textbutton "В меню" action MainMenu(confirm=True) text_size 19 padding (13,12)
-        textbutton "Выход" action Quit(confirm=True) text_size 19 padding (13,12)
+        text "День [day] · [wd]  [now]" size 18 bold True xsize 257 yalign 0.5
+        text "[money] ₽" size 18 color "#91e3cc" xsize 150 yalign 0.5
+        textbutton "Развитие" action Return("academy") text_color "#91e3cc" text_size 19 padding (12,12)
+        textbutton ("Люди"+(" · "+str(len(promises11)) if promises11 else "")) action Return("social") text_color "#f7cf9f" text_size 19 padding (12,12)
+        textbutton "Анкета" action Show("dossier") text_size 19 padding (12,12)
+        textbutton "Сохранить" action Show("slots",writing=True) text_size 19 padding (12,12)
+        textbutton "Загрузить" action Show("slots",writing=False) text_size 19 padding (12,12)
+        textbutton "В меню" action MainMenu(confirm=True) text_size 19 padding (12,12)
+        textbutton "Выход" action Quit(confirm=True) text_size 19 padding (12,12)
     frame:
         pos (36,105)
         xysize (340,580)
         vbox:
-            spacing 9
+            spacing 7
             $ _hud_ai = active_archetype_info()
             $ _hud_fs = check_full_set_bonus()
             textbutton ("Архетип · %s (T%d)%s"%(_hud_ai["name"], _hud_ai["tier"], (" ★" if _hud_fs["active"] else ""))) action Show("progress_book") text_size 16 text_color _hud_ai["color"] padding (8,3)
@@ -97,7 +97,8 @@ screen city():
                 textbutton "Организм" action Return("body12") text_size 18 text_color "#91e3cc" padding (10,6)
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
             textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
-            text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
+            text ("Счёт · %d ₽"%bank26) size 16 color "#a6bbc9"
+            text ("Смен за неделю · %d"%attendance26 if employer26>=0 else "Смен в кафе · %d"%shifts) size 16
             text "Аренда   /   день [rentday]" bold True
             text ("К оплате ≈ %d ₽"%forecast25()) size 17
             text "Долг   ·   [debt] ₽" color "#f1be89"
@@ -208,3 +209,13 @@ screen yesno_prompt(message, yes_action, no_action):
 init 999 python:
     if not hasattr(layout, "yesno_prompt"):
         layout.screen_yesno_prompt()
+
+translate None strings:
+    old "Are you sure you want to quit?"
+    new "Выйти из игры? Несохранённые изменения пропадут."
+    old "Are you sure you want to return to the main menu?\nThis will lose unsaved progress."
+    new "Вернуться в главное меню?\nНесохранённые изменения пропадут."
+    old "Loading will lose unsaved progress.\nAre you sure you want to do this?"
+    new "Загрузить сохранение?\nНесохранённые изменения пропадут."
+    old "Are you sure you want to overwrite your save?"
+    new "Перезаписать сохранение?"
