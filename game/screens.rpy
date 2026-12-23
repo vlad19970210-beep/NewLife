@@ -143,22 +143,6 @@ screen city():
                         text title size 19
                         text (reason or info) xalign 1.0 size 18 color ("#d5a77f" if reason else "#adcbdb") yalign 0.5
 
-screen confirm(message,yes_action,no_action):
-    modal True
-    zorder 200
-    style_prefix "life"
-    add Solid("#071322ed")
-    frame:
-        align (0.5,0.5)
-        vbox:
-            spacing 20
-            text "Покинуть игру? Несохранённые изменения пропадут."
-            hbox:
-                spacing 18
-                textbutton "Да" action yes_action
-                textbutton "Остаться" action no_action
-    key "game_menu" action no_action
-
 label main_menu:
     call screen main_menu
     return
