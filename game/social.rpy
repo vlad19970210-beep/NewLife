@@ -7,25 +7,25 @@ define people11 = (
     ("Ника",26,"тренер","Парк",2,8,19,"бег","Разметить дорожку у пруда","run",2,"Сегодня без рекордов. Хочу просто добежать до моста до дождя."),
     ("Илья",28,"уличный фотограф","Арбат",3,12,21,"уличные портреты","Отобрать кадры для выставки","photoskl",4,"Смотри, как свет отражается в витрине. Тут можно снять целую историю."),
     ("Мира",24,"организатор турниров","Коворкинг",2,10,20,"шахматы","Расставить шахматные доски","chess",3,"Мне нужен ещё один человек на турнир. Даже если не играешь, приходи смотреть."),
-    ("Костя",30,"владелец цветочной лавки","Магазин",1,9,20,"витрины и цветы","Оформить витрину с цветами","artskls",1,"Весь день собираю букеты для других. Дома у меня один кактус."))
+    ("Костя",30,"владелец цветочной лавки","Магазин",1,9,20,"витрины и цветы","Оформить витрину с цветами","artskls",1,"Весь день собираю букеты для других. Дома у меня один кактус."))+extra24
 define circles11 = ("Дом и семья","Работа","Спорт и игры","Творчество")
 define colors11 = ("#f7cf9f","#96d8cb","#a7c7ff","#d3b3ff")
-default rel11 = [70,50,0,0,0,0,0,0]
-default met11 = [True,True,False,False,False,False,False,False]
+default rel11 = [70,50,0,0,0,0,0,0]+[0]*len(extra24)
+default met11 = [True,True,False,False,False,False,False,False]+[False]*len(extra24)
 default rep11 = [0]*4
 default fame11 = 0
 default touches11 = {}
 default journal11 = []
 default promises11 = {}
 default fights11 = []
-default helped11 = [0]*8
-default dates11 = [0]*8
+default helped11 = [0]*(8+len(extra24))
+default dates11 = [0]*(8+len(extra24))
 default partner11 = -1
 default today11 = -1
 default selected11 = 2
 default socialpage = 0
 default socialnote = "Я могу познакомиться с людьми в разных районах Москвы. У каждого своё расписание."
-default last11 = [0]*8
+default last11 = [0]*(8+len(extra24))
 
 init python:
     def rank11(i):
@@ -70,6 +70,7 @@ init python:
         return 1
 
     def dateblock11(i):
+        if i in couples24: return "Уже в паре"
         if i==0 or not met11[i]: return "Нет знакомства"
         if partner11 not in (-1,i): return "Уже в отношениях"
         if i in fights11: return "Сначала помириться"
@@ -82,10 +83,15 @@ init python:
         p=people11[i]
         local=open11(i)
         if not met11[i]: return [("meet","Познакомиться",15,local)]
+        if socialpage==7: return reply_rows23(i)
+        if socialpage==6: return romance_rows22(i)
         if socialpage==1:
             if i==0: return [("family","Поделиться переживаниями",30,"")]
-            if partner11==i: return [("date","Предложить свидание",60,dateblock11(i)),("end","Завершить отношения",15,"")]
-            return [("date","Предложить свидание",60,dateblock11(i)),("pair","Обсудить отношения",30,"Уже в отношениях" if partner11>=0 else "Сначала помириться" if i in fights11 else "Дружба 70 и два свидания" if rel11[i]<70 or dates11[i]<2 else "")]
+            if partner11==i:
+                rows=[("date","Предложить свидание",60,dateblock11(i))]
+                if jealousy21.get(i,0): rows.append(("repair21","Обсудить ревность",25,""))
+                return rows+[("end","Завершить отношения",15,"")]
+            return [("date","Предложить свидание",60,dateblock11(i)),("pair","Обсудить отношения",30,"Уже в отношениях" if partner11>=0 or i in couples24 else "Сначала помириться" if i in fights11 else "Дружба 70 и два свидания" if rel11[i]<70 or dates11[i]<2 else "")]
         rows=[("chat","Поговорить лично",30,local),("text","Написать сообщение",10,""),("support","Попросить поддержки",20,"Сначала помириться" if i in fights11 else "Нужна дружба" if rel11[i]<50 else "")]
         if i in promises11:
             due11=promises11[i]
@@ -99,7 +105,7 @@ init python:
         key,title,mins,why=row
         if why: return why
         if key=="pledge" and touches11.get((i,"cancel"))==day: return "Планы уже отменены"
-        if key in ("chat","invite") and clock+mins>people11[i][6]*60: return "Не хватит времени"
+        if key in ("meet","chat","invite") and clock+mins>people11[i][6]*60: return "Не хватит времени"
         if touches11.get((i,key))==day: return "Сегодня уже было"
         if clock+mins>=1440: return "Слишком поздно"
         return ""
@@ -120,7 +126,10 @@ init python:
         last11[i]=day
         touches11[i,key]=day
         topic="social"
-        if key=="meet":
+        if key in ("kiss22","tell22","mend22","heal22"):
+            detail=choice22(i,key)
+            topic=key
+        elif key=="meet":
             met11[i]=True
             rel11[i]=20
             detail=p[11]
@@ -154,7 +163,7 @@ init python:
                 detail+=" "+dcheck["reaction"]
         elif key=="text":
             change11(i,1)
-            detail=("Мама прислала фотографию нашего старого двора.","Саша прислал короткую запись с репетиции. На фоне слышно, как идёт дождь.","Лера оставила мне на кухне книгу с запиской.","Тимур объяснил, как отличить два сорта кофе по запаху.","Ника прислала маршрут в обход раскопанной дорожки.","Илья нашёл старый снимок того же переулка, где мы встретились.","Мира прислала шахматную задачу. Говорит, её можно решить за два хода.","Костя прислал фото первого бутона на своём кактусе.")[i]
+            detail=("Мама прислала фотографию нашего старого двора.","Саша прислал короткую запись с репетиции. На фоне слышно, как идёт дождь.","Лера оставила мне на кухне книгу с запиской.","Тимур объяснил, как отличить два сорта кофе по запаху.","Ника прислала маршрут в обход раскопанной дорожки.","Илья нашёл старый снимок того же переулка, где мы встретились.","Мира прислала шахматную задачу. Говорит, её можно решить за два хода.","Костя прислал фото первого бутона на своём кактусе.")[i] if i<8 else greetings23[i]
         elif key in ("support","family"):
             topic="call10"
             change11(i,1)
@@ -181,23 +190,35 @@ init python:
             topic="talk"
             circle11(c,2,3)
             detail="Меня представили друзьям. Известность +3."
+            group=group24(i)
+            if group:
+                for friend in group: change11(friend,1)
+                detail+=" С нами "+", ".join(people11[j][0] for j in group)+"."
+                log24(p[0]+" · "+detail)
         elif key=="date":
             today11=i
             dates10+=1
+            bond22[i]=attachment22(i)
             dates11[i]+=1
             topic="date10"
             change11(i,2)
             detail="Свидание состоялось. Завершение встречи можно выбрать в разделе «Психология» → «Близость»."
+            detail+=date21(i)
+        elif key=="repair21":
+            detail=resolve21(i)
         elif key=="pair":
             partner11=i
             detail="Мы оба хотим быть вместе. Договорились встречаться только друг с другом."
         elif key=="end":
-            global plan12
-            plan12=False
-            partner11=-1
-            dates11[i]=0
-            if today11==i: used10["no10"]=1
+            end_pair23(i)
             detail="Мы решили расстаться. Можно продолжать общаться по-дружески."
+        elif key in ("reply23","intro23","talk23"):
+            detail=reply23(i,key)
+            topic="talk"
+        if key!="end":
+            shared22(i,key)
+            update23(i,key)
+        social_memory18(key,i)
         gl_tick(topic,mins,before)
         report11(i,title,detail,old)
 
@@ -212,6 +233,8 @@ init python:
             circle11(people11[i][4],-6)
             if i not in fights11: fights11.append(i)
             strain=clamp(strain+5)
+            update23(i,"miss")
+            social_memory18("miss",i)
             report11(i,"Пропущена встреча","Я не пришла и не предупредила. Репутация −6. Можно извиниться.",old)
 
     def dress_rep171(c, check):
@@ -237,6 +260,7 @@ screen social11():
     style_prefix "edit"
     key "game_menu" action Return("back")
     default sheet = 0
+    default book24 = selected11//7
     add Solid("#0d1722")
     $ i=selected11
     $ p=people11[i]
@@ -248,28 +272,37 @@ screen social11():
             spacing 14
             hbox:
                 spacing 22
-                text "Мои люди" size 27 bold True xsize 350
-                text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) size 19 xsize 618 yalign 0.5
+                text "Мои люди" size 27 bold True xsize 255
+                text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) size 19 xsize 500 yalign 0.5
+                textbutton ("Почта"+(" · %d"%pending23() if pending23() else "")) action [SetVariable("socialpage",7),SetScreenVariable("sheet",0)] selected (socialpage==7) text_color "#91e3cc"
+                textbutton ("Вдвоём" + (" •" if offer27>0 else "")) action SetVariable("socialpage",8) selected (socialpage==8)
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 9
-                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История")):
-                    textbutton word action [SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
+                for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История","Влечение","Чувства")):
+                    textbutton word action [SetVariable("selected11",target11() if idx in (5,6) and (i==0 or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
             if socialpage<2:
                 hbox:
                     spacing 30
                     vbox:
                         spacing 6
-                        for j,person in enumerate(people11):
+                        xsize 330
+                        hbox:
+                            spacing 12
+                            textbutton "Назад" action SetScreenVariable("book24",book24-1) sensitive book24>0 text_size 15
+                            text ("%d / %d"%(book24+1,(len(people11)+6)//7)) yalign 0.5 size 17
+                            textbutton "Далее" action SetScreenVariable("book24",book24+1) sensitive (book24+1)*7<len(people11) text_size 15
+                        for j in range(book24*7,min(len(people11),book24*7+7)):
+                            $ person=people11[j]
                             button:
                                 xysize (318,55)
                                 action SetVariable("selected11",j)
                                 selected (j==selected11)
                                 vbox:
                                     text (person[0]+("   •   Встреча" if j in promises11 else "   •   Обиделись" if j in fights11 else "")) size 17 color colors11[person[4]] bold True
-                                    text (rank11(j)+"   ·   "+person[3]) size 15
+                                    text (rank11(j)+" · "+person[3]) size 13
                     vbox:
-                        spacing 10
+                        spacing 7
                         xsize 800
                         text ("%s, %d   ·   %s"%(p[0],p[1],p[2])) color accent size 23 bold True
                         text ("%s   ·   %02d:00 – %02d:00   ·   %s"%(p[3],p[5],p[6],circles11[p[4]])) size 18
@@ -278,6 +311,8 @@ screen social11():
                         fixed:
                             xysize (790,69)
                             text (socialnote if journal11 and journal11[0][2].startswith(p[0]+" ") else (p[11] if met11[i] else "Для знакомства нужно встретиться лично. Место и время указаны выше.")) size 17 yalign 0.5 xmaximum 780
+                        if socialpage==1 and relation24(i):
+                            text relation24(i) size 16 color "#efd2a8"
                         for row in socialrows(i):
                             $ why=locked11(i,row)
                             button:
@@ -288,8 +323,18 @@ screen social11():
                                     xysize (752,24)
                                     text row[1] size 17 yalign 0.5
                                     text (why or "%d мин"%row[2]) size 16 xalign 1.0 yalign 0.5 color "#f7cf9f"
+                        if socialpage==1 and i>0 and met11[i]:
+                            text ("Интерес %d   ·   Ревность %d   ·   Подробнее во вкладке «Влечение»"%(interest21(i),jealousy21.get(i,0))) size 16 color "#91e3cc"
                         if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
                             textbutton "Завершить встречу" action Return("mind")
+            elif socialpage==8:
+                use household27
+            elif socialpage==7:
+                use mail23(sheet)
+            elif socialpage==6:
+                use feelings22(sheet)
+            elif socialpage==5:
+                use chemistry_panel21
             elif socialpage==2:
                 text ("Известность в Москве   ·   %d / 100"%fame11) color "#91e3cc" size 22
                 text "С 20 очков меня узнают при знакомстве. Репутация в каждом кругу меняется отдельно." size 18

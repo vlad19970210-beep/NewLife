@@ -1,0 +1,43 @@
+param([string]$phase)
+$ErrorActionPreference = 'Stop'
+$root = (Get-Location).Path
+$sdk = Join-Path $env:RUNNER_TEMP 'renpy-8.6.2-sdk'
+$archive = Join-Path $env:RUNNER_TEMP 'sdk.zip'
+if ($phase -eq 'sdk') {
+    curl.exe --max-time 90 --retry 1 -fsSL 'https://github.com/renpy/renpy/releases/download/8.6.2.26112614/renpy-8.6.2-sdk.zip' -o $archive
+    if ((Get-FileHash $archive).Hash -ne 'a740bb9c3268ebf9d78ea5f121c63ea6bcdfd7bd4ff6e5b139b8a8dbc56b6e97') { throw 'SDK checksum mismatch' }
+    7z.exe x -y -bso0 "-o$env:RUNNER_TEMP" $archive
+    if ($LASTEXITCODE) { throw 'SDK extraction failed' }
+    exit 0
+}
+$env:RENPY_DISABLE_SOUND='1'
+$env:SDL_AUDIODRIVER='dummy'
+$env:RENPY_RENDERER='angle2'
+$python = "$sdk/lib/py3-windows-x86_64/python.exe"
+if ($phase -eq 'package') {
+    Move-Item qa "$env:RUNNER_TEMP/qa"
+    & $python "$sdk/renpy.py" $root lint
+    if ($LASTEXITCODE) { throw 'lint failed' }
+    & $python "$sdk/renpy.py" "$sdk/launcher" distribute $root --package win --destination "$env:RUNNER_TEMP/dist"
+    if ($LASTEXITCODE) { throw 'distribution failed' }
+    Move-Item "$env:RUNNER_TEMP/qa" qa
+    exit 0
+}
+$zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
+7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
+$game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
+Copy-Item "qa/relationships.rpy" "$game/game/testcases.rpy"
+Push-Location $game
+$p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
+if (!$p.WaitForExit(90000)) {
+    Get-Content log.txt -Tail 30 -ErrorAction SilentlyContinue
+    Get-Content traceback.txt -ErrorAction SilentlyContinue
+    throw 'Game timeout'
+}
+if ($p.ExitCode -or !(Test-Path tests/screenshots/shared.png) -or !(Test-Path tests/screenshots/complete.png)) {
+    Get-Content log.txt -Tail 35 -ErrorAction SilentlyContinue
+    Get-ChildItem tests/screenshots -ErrorAction SilentlyContinue
+    if (Test-Path traceback.txt) { Get-Content traceback.txt }
+    throw "Windows gameplay failed, exit $($p.ExitCode)"
+}
+Pop-Location

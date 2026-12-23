@@ -95,11 +95,10 @@ screen city():
                 spacing 12
                 textbutton "Организм" action Return("body12") text_size 18 text_color "#91e3cc" padding (10,6)
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
-            text "Смен в кафе   ·   [shifts]"
-            text ("До повышения   ·   %d" % (3-shifts) if shifts<3 else "Ставка   ·   1 200 ₽") color "#91e3cc"
-            null height 6
+            textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
+            text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
             text "Аренда   /   день [rentday]" bold True
-            text "3 500 ₽ каждые 7 дней" size 18
+            text ("К оплате ≈ %d ₽"%forecast25()) size 17
             text "Долг   ·   [debt] ₽" color "#f1be89"
     frame:
         pos (397,105)
@@ -108,8 +107,14 @@ screen city():
             spacing 9
             hbox:
                 spacing 6
-                for p in places:
-                    textbutton p action Return(p) sensitive (place != p) text_insensitive_color "#91e3cc" text_size 17 padding (10,12)
+                textbutton "Карта Москвы" action Return("map24") text_color "#91e3cc" text_size 18 padding (12,11)
+                textbutton "Новости" action Return("news24") text_size 17 padding (10,12)
+                textbutton "Жильё" action Return("housing25") text_size 17 padding (10,12)
+                textbutton "Знакомства" action Return("dating25") text_color "#edaabd" text_size 17 padding (10,12)
+                if place!=home25():
+                    textbutton "Домой" action Return(home25()) sensitive (clock+trip24(home25())<1440) text_size 17 padding (10,12)
+                if nearby24>0 and together11(nearby24):
+                    textbutton ("Рядом · "+people11[nearby24][0]) action Return("near24") text_size 17 padding (10,12)
                 textbutton "Ждать" action Return("wait") text_size 17 padding (10,12)
             hbox:
                 spacing 8
