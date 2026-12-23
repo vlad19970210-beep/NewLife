@@ -1,0 +1,29 @@
+name: NewLife 0.21 Windows
+on:
+  push:
+    branches: [audit-ui-021]
+permissions:
+  contents: read
+jobs:
+  gameplay:
+    runs-on: windows-2022
+    timeout-minutes: 9
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify SDK
+        run: ./qa/windows.ps1 sdk
+      - name: Lint and package
+        run: ./qa/windows.ps1 package
+      - name: Run NewLife.exe
+        run: ./qa/windows.ps1 play
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NewLife-QA-Combined
+          path: ${{ runner.temp }}/dist/*-win.zip
+          if-no-files-found: error
+          compression-level: 0

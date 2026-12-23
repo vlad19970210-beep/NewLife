@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.20-gameplay"
+define config.version = "0.21.2-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -166,6 +166,10 @@ init python:
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
         public11(key)
         if travel: arrival24()
+        if travel or key in ("work","gig","walk","visit24","enjoy25","desk","party","run"):
+            street28()
+        if key in ("work","gig","desk") and public28() and first28(zone24(place),"job"):
+            add28(zone24(place),"Выполнена работа",2,3)
         if key=="visit24": visit24()
         if key in ("sleep","stay25") or clock >= 1440:
             previous=place
@@ -191,6 +195,7 @@ init python:
             rollover11()
             night10(before_night)
             cityday24()
+            daily28()
             morning23()
             household_day27()
             note+=" "+bodymsg
