@@ -1,6 +1,8 @@
 # Zone keys are stable indices in zones24. Only actual game actions produce records.
 default local28 = {}
 default marks28 = {}
+# Old districts stored unsigned boldness, contributing half its value.
+default signed28 = {}
 default feed28 = {}
 default recent28 = {}
 default pending28 = []
@@ -13,7 +15,7 @@ default event28 = None
 default pulse28 = {}
 default weeks28 = []
 default news28 = ""
-define labels28 = ("Известность","Надёжность","Смелость образа","Слухи о личной жизни")
+define labels28 = ("Известность","Надёжность","Мнение об одежде","Слухи о личной жизни")
 define image28 = ("Без ярлыка","На виду","Любит флирт","Скандальная слава","«Шлюха»")
 define manners28 = ("Тактичность","Общительность","Импульсивность")
 define fears28 = ("Огласка","Одиночество","Обман")
@@ -39,27 +41,43 @@ init python:
         return a,b
 
     def reputation28(z):
-        return local28.get(z,(0,50,0,0))
+        a,b,c,d=local28.get(z,(0,50,0,0))
+        return a,b,c if signed28.get(z) else -(c//2),d
+
+    def standing28(z):
+        a,b,c,d=reputation28(z)
+        return max(-100,min(100,c-d))
 
     def heat28(z):
-        a,b,c,d=reputation28(z)
-        return min(100,c//2+d)
+        return max(0,-standing28(z))
 
     def title28(z):
-        h=heat28(z)
-        return image28[sum(h>=n for n in (10,25,50,80))]
+        score=standing28(z)
+        if score>=80: return "Скромница"
+        if score>=50: return "Сдержанная"
+        if score>=25: return "Сдержанный стиль"
+        if score>=10: return "Одевается неброско"
+        return image28[sum(-score>=n for n in (10,25,50,80))]
 
     def log28(z,msg):
         feed28[z]=[(day,msg)]+feed28.get(z,[])[:29]
 
     def add28(z,why,fame=0,reliable=0,style=0,rumour=0):
         before=reputation28(z)
-        after=tuple(clamp(x+y) for x,y in zip(before,(fame,reliable,style,rumour)))
+        old=standing28(z)
+        label=title28(z)
+        a,b,c,d=before
+        after=(clamp(a+fame),clamp(b+reliable),max(-100,min(100,c+style)),clamp(d+rumour))
         if before==after: return
         local28[z]=after
+        signed28[z]=True
         diff=" · ".join("%s %+d"%(n,b-a) for n,a,b in zip(("изв.","над.","образ","слухи"),before,after) if a!=b)
+        now=standing28(z)
+        if old!=now: diff+=" · 18+ %+d → %+d"%(old,now)
         log28(z,why+" · "+diff)
-        if rumour or style: log24(zones24[z][0]+" · "+why+" · 18+ %d/100"%heat28(z))
+        if rumour or style: log24(zones24[z][0]+" · "+why+" · 18+ %+d"%now)
+        if label!=title28(z):
+            log28(z,"Теперь в районе говорят обо мне — "+title28(z))
 
     def first28(z,k):
         if marks28.get((z,k))==day: return False
@@ -73,22 +91,42 @@ init python:
         # Only visible garments. Never use preview15, underwear, cosmetic toggles or the archetype.
         if years<18: return 0
         coat,top,bot,dress=wear13[:4]
-        meta=V18_ITEMS.get(dress,{})
+        jacket=V18_ITEMS.get(coat,{}).get("code")
+        upper=V18_ITEMS.get(top,{}).get("code")
+        lower=V18_ITEMS.get(bot,{}).get("code")
+        gown=V18_ITEMS.get(dress,{}).get("code")
         if dress>=0:
-            level=10 if dress==146 else 6 if meta.get("high_hem") else 0
+            level={"j146":-10,"j149":-6}.get(gown,4 if dress==50 else 0)
         else:
-            level=(5 if top in (147,168) else 0)+(5 if bot==148 else 0)
-        if coat>=0: level//=2
-        if level and wear13[6]==164 and (dress>=0 or V18_ITEMS.get(bot,{}).get("subtype")=="skirt"): level+=1
+            level=(-5 if upper=="j147" else 0) + (-5 if lower=="j148" else 0)
+            if upper in ("j011","j030") and lower in ("j008","j009","j077","tpl_culottes","j151","tpl_maxi"):
+                level=6
+        if level<0:
+            if coat>=0: level=-max(1,abs(level)//2)
+            if wear13[6]==164 and (gown in ("j146","j149") or lower=="j148"): level-=1
+        elif level>0 and jacket in ("j001","j003"): level+=2
+        return level
+
+    def clothing28():
+        level=outfit28()
+        if level and venue25() and venue25()[1] in ("club","private"):
+            level=(1 if level>0 else -1)*max(1,abs(level)//2)
         return level
 
     def street28():
         if not public28(): return
         z=zone24(place)
-        amount=outfit28()
+        amount=clothing28()
         if amount and first28(z,"wear"):
-            if venue25() and venue25()[1] in ("club","private"): amount=max(1,amount//2)
-            add28(z,"Заметили наряд · "+place,2,0,amount)
+            why="Обсуждают смелый наряд" if amount<0 else "Отметили закрытый наряд"
+            add28(z,why+" · "+place,2 if amount<0 else 0,0,amount)
+
+    def clothes_hint28(z):
+        if marks28.get((z,"wear"))==day: return "Сегодня наряд здесь уже учли. Следующая оценка завтра."
+        if not outfit28(): return "Нейтральный наряд. На репутацию не влияет."
+        if zone24(place)==z and public28():
+            return "Влияние наряда здесь   %+d к мнению об одежде при выходе на публику."%clothing28()
+        return "Текущий наряд на улице   %+d к мнению об одежде. В клубе эффект слабее."%outfit28()
 
     def remember28(i,text,days=14):
         memories28[i]=[(day,day+days,text)]+memories28.get(i,[])[:19]
@@ -96,7 +134,7 @@ init python:
     def attitude28(i):
         z=district28(i)
         local=reputation28(z)
-        return min(3,local[0]//25) + (local[1]-50)//10 + tastes21[i][2]*(heat28(z)//10) + (respect28.get(i,50)-50)//8 - temper28.get(i,0)//10
+        return min(3,local[0]//25) + (local[1]-50)//10 - tastes21[i][2]*int(standing28(z)/10) + (respect28.get(i,50)-50)//8 - temper28.get(i,0)//10
 
     def memory28(i,k):
         if i<=0: return
@@ -166,7 +204,8 @@ init python:
             if recent28[i]<=day-30: del recent28[i]
         for z in range(len(zones24)):
             if z in local28 and (day-1)%7==0:
-                add28(z,"Неделя прошла",-1,0,-5,-4)
+                impression=reputation28(z)[2]
+                add28(z,"Неделя прошла",-1,0,max(-5,min(5,-impression)),-4)
         for packet in list(pending28):
             due,z,w,j,line,n=packet
             if due>day: continue
@@ -271,19 +310,27 @@ screen districts28(start28):
             spacing 6
             text "Район                         18+" size 18 color "#efc69f"
             for idx28,row28 in enumerate(zones24):
-                textbutton (("• " if zone24(place)==idx28 else "")+row28[0]+"   ·   "+str(heat28(idx28))) action [SetScreenVariable("area28",idx28),SetScreenVariable("offset28",0),SetScreenVariable("page28",0)] selected (area28==idx28) xysize (310,39) text_size 17 padding (10,6)
+                textbutton (("• " if zone24(place)==idx28 else "")+row28[0]+"   ·   "+("%+d"%standing28(idx28))) action [SetScreenVariable("area28",idx28),SetScreenVariable("offset28",0),SetScreenVariable("page28",0)] selected (area28==idx28) xysize (310,39) text_size 17 padding (10,6)
     frame:
         pos (405,85)
         xysize (839,602)
         vbox:
             spacing 10
-            text (zones24[area28][0]+"   /   "+title28(area28)+"   ·   18+   %d/100"%heat28(area28)) size 24 color "#91e3cc" bold True
+            text (zones24[area28][0]+"   /   "+title28(area28)+"   ·   18+   %+d"%standing28(area28)) size 21 color "#91e3cc" bold True
             for ix28,n28 in enumerate(labels28):
                 $ v28=reputation28(area28)[ix28]
                 hbox:
-                    text (n28+"   "+str(v28)) size 18 xsize 317
-                    bar value v28 range 100 xysize (445,9) yalign 0.5 left_bar Solid("#e8a796" if ix28>=2 else "#91e3cc") right_bar Solid("#304455")
-            text "18+ = половина смелости образа + слухи. Это мнение окружающих. На характер и согласие оно не влияет." size 16 color "#baceda" xmaximum 780
+                    text (n28+"   "+(("%+d"%v28) if ix28==2 else str(v28))) size 18 xsize 317
+                    if ix28==2:
+                        fixed:
+                            xysize (445,11)
+                            yalign 0.5
+                            add Solid("#304455") xysize (445,9)
+                            add Solid("#e8a796" if v28<0 else "#91e3cc") xpos (222+min(0,int(v28*2.22))) xysize (int(abs(v28)*2.22),9)
+                            add Solid("#f7f4ed") xpos 222 xysize (1,11)
+                    else:
+                        bar value v28 range 100 xysize (445,9) yalign 0.5 left_bar Solid("#e8a796" if ix28>=2 else "#91e3cc") right_bar Solid("#304455")
+            text clothes_hint28(area28) size 16 color "#baceda" xmaximum 780
             hbox:
                 spacing 9
                 textbutton "История" action SetScreenVariable("page28",0) selected (page28==0) text_size 16
@@ -303,7 +350,7 @@ screen districts28(start28):
                 if area28==zone24(place) and reputation28(area28)[3]>0:
                     textbutton "Объясниться · 30 мин · слухи −10" action Function(clarify28,area28) sensitive (public28() and not open_date20() and clock+30<1440 and day-marks28.get((area28,"clarify"),-10)>=7) text_size 16
             elif page28==1:
-                for rule28 in ("0–9 без ярлыка · 10 на виду · 25 любит флирт · 50 скандальная слава · 80 «Шлюха». Одежда сама по себе даёт максимум 50 из 100.","Клубное мини +10 к образу. Корсет и кожаная мини-юбка по +5. Верхняя одежда смягчает эффект. Считаем один раз в районе за день.","Флирт +4 к слухам, поцелуй на людях +10. Обсуждение разных партнёров за 30 дней возможно через их личное знакомство. Чужой слух передаётся только на один шаг.","Каждую неделю образ −5, слухи −4. Объясниться можно раз в неделю в людном месте района вне свидания. Надёжность растёт от работы и помощи.","Знакомые ценят или избегают внимания по-разному. Их реакция видна в разделе «Люди → Досье»."):
+                for rule28 in ("Репутация 18+ от −100 до +100. Из мнения об одежде вычитаются слухи. Оценка не меняет характер или согласие героини.","−80 «Шлюха» · −50 скандальная слава · −25 любит флирт · −10 на виду. От −9 до +9 без ярлыка. От +10 неброский стиль, от +80 скромница.","Клубное мини −10, корсет и кожаная мини по −5. Закрытый верх с брюками, миди или макси +6. Длинное пальто с таким комплектом ещё +2.","Считается первый значимый выход в районе за день. Примерка и бельё под одеждой не влияют. В клубах эффект слабее.","Флирт +4 к слухам, поцелуй на людях +10. Слухи переходят через знакомых. Раз в неделю мнение на 5 ближе к нулю, слухи −4. Разговор снимает до 10."):
                     text rule28 size 16 xmaximum 765
             else:
                 if event28:

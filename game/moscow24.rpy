@@ -195,7 +195,7 @@ screen map24():
         vbox:
             spacing 8
             text zones24[zone][0] size 24 bold True color "#91e3cc"
-            textbutton ("18+   %d   ·   "%heat28(zone)+title28(zone)) action Show("districts28",start28=zone) text_size 15 padding (7,3)
+            textbutton ("18+   %+d   ·   "%standing28(zone)+title28(zone)) action Show("districts28",start28=zone) text_size 15 padding (7,3)
             for id24 in zone_places25(zone):
                 textbutton (places[id24]+(" · дом" if places[id24]==home25() else "")) action SetScreenVariable("dest",id24) selected (dest==id24) xsize 367 text_size 17 padding (10,6)
             $ travel24=trip24(places[dest])
