@@ -213,9 +213,8 @@ init python:
         return m
 
     def _active_body_key16(build, shape):
-        if build != "medium" and shape == "hourglass":
-            return build
-        return shape
+        # Single canonical body for the whole game (ignores legacy multi-shape values in old saves).
+        return "wide_hips"
 
     def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
         kind = kind or "skirt"
@@ -326,14 +325,17 @@ init python:
 
         return Composite((783, 1728), *args)
 
-    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
+    def hero_layers16(kind, hair=None, w=256, h=558, x=29, y=72, face_zoom=False, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
         comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings, wear=wear, prefer_creator_hair=prefer_creator_hair)
         if face_zoom:
             cropped = Crop((186, 0, 412, 620), comp)
             return [(Transform(cropped, xysize=(w, h), fit="contain"), x, y)]
+        # Enforce exact native canvas aspect ratio (783:1728) centered horizontally & anchored to floor
+        native_aspect = 783.0 / 1728.0
         hz = _lookup_row(creator_heights, height_id)[3]
-        sw = int(round(w * hz))
-        sh = int(round(h * hz))
+        fit_h = min(float(h), float(w) / native_aspect)
+        sh = int(round(fit_h * (hz / 1.06)))
+        sw = int(round(sh * native_aspect))
         sx = x + (w - sw) // 2
         sy = y + (h - sh)
         return [(Transform(comp, xysize=(sw, sh)), sx, sy)]
@@ -356,7 +358,7 @@ screen zoom16():
     add Solid("#111a28fa")
     add Solid("#fffefe") pos (476,0) xysize (328,720)
     for pic,xx,yy in studio16():
-        add Transform(pic,zoom=1.24) pos (int(640+(xx-157)*1.24),int((yy-76)*1.24))
+        add Transform(pic,zoom=1.26) pos (int(640+(xx-157)*1.26),int((yy-68)*1.26))
     vbox:
         pos (56,96)
         spacing 10
@@ -364,7 +366,6 @@ screen zoom16():
         text ("%d лет  ·  %s" % (years, origins[city_id][0])) size 17 color "#a6bbc9"
         text ("Рост: " + height_label16()) size 16 color "#efebe8"
         text ("Телосложение: " + build_label16()) size 16 color "#efebe8"
-        text ("Форма тела: " + shape_label16()) size 16 color "#efebe8"
         text ("Тон кожи: " + skin_label16()) size 16 color "#efebe8"
         text ("Причёска: " + hairstyle_label16()) size 16 color "#91e3cc"
         text ("Цвет волос: " + hair_label16()) size 16 color "#91e3cc"
@@ -389,4 +390,7 @@ screen lineup16():
     add Solid("#111a28")
     if renpy.loadable("atelier/8.png"):
         add Transform("atelier/8.png",xysize=(1080,720)) pos (100,0)
+    else:
+        add Transform(hero_displayable16(cur_o16(),wear=wearing15()),xysize=(316,698)) pos (482,11)
+        text "Предпросмотр образа" pos (40,28) size 24 color "#aaf1dc"
     textbutton "×" pos (1200,12) action Hide("lineup16")

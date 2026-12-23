@@ -49,7 +49,6 @@ screen dossier():
                         for label_t, val_t in (
                             ("Рост", height_label16()),
                             ("Телосложение", build_label16()),
-                            ("Форма тела", shape_label16()),
                             ("Тон кожи", skin_label16()),
                             ("Цвет глаз", eye_label16()),
                             ("Форма губ", lip_label16()),
