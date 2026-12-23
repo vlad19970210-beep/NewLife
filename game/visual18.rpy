@@ -132,9 +132,9 @@ init -1 python:
         # =====================================================================
         8:   {"code": "j008",         "slot": 2, "subtype": "pants", "pant_fit": "straight"},                                                    # Джинсы
         9:   {"code": "j009",         "slot": 2, "subtype": "pants", "pant_fit": "straight"},                                                    # Брюки (чёрные)
-        76:  {"code": "j077",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#84a4d8", "hue": 140, "br": 0.08},         # Клёш (голубой деним)
+        76:  {"code": "tpl_flare",    "slot": 2, "subtype": "pants", "pant_fit": "wide",     "tint": "#c4dcff", "br": 0.08, "sat": 1.12},         # Клёш (голубой деним)
         77:  {"code": "j077",         "slot": 2, "subtype": "pants", "pant_fit": "straight"},                                                    # Карго (хаки)
-        78:  {"code": "j077",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#44424e", "sat": 0.15, "br": -0.26},       # Палаццо (графит)
+        78:  {"code": "tpl_palazzo",  "slot": 2, "subtype": "pants", "pant_fit": "wide",     "tint": "#606472", "sat": 0.18, "br": 0.08},         # Палаццо (графит)
         79:  {"code": "j008",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#b8c6d8", "br": 0.16, "sat": 0.65},        # Прямые (светлый деним)
         80:  {"code": "j009",         "slot": 2, "subtype": "pants", "pant_fit": "straight", "tint": "#687898", "br": 0.12},                     # Со стрелкой (тёмно-синие)
         81:  {"code": "j153",         "slot": 2, "subtype": "pants", "pant_fit": "slim",     "tint": "#6e88b8", "br": 0.16},                     # Скинни (синие)
@@ -165,16 +165,16 @@ init -1 python:
         # =====================================================================
         # CAT 8: Колготки (slot 7 — 10 items)
         # =====================================================================
-        96:  {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#f2cfd6", "alpha": 0.65},              # Пудровые
-        97:  {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#584c5e", "alpha": 0.85, "con": 1.25}, # В клетку
-        98:  {"code": "fishnet",      "slot": 7, "subtype": "stockings"},                                             # Сетка (колготки)
-        99:  {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#847872", "alpha": 0.88},              # Лапша (плотные)
-        100: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#565a66", "alpha": 0.72},              # Дымчатые
-        101: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#e8c4d8", "br": 0.10, "alpha": 0.70},  # С искрами
-        102: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#443a4e", "alpha": 0.82},              # Ромбики
-        103: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#24242c", "alpha": 0.92},              # Ночные (чёрные плотные)
-        104: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#383842", "alpha": 0.75},              # Горошек
-        105: {"code": "tights_sheer", "slot": 7, "subtype": "tights", "tint": "#9c7c66", "alpha": 0.78},              # Капучино
+        96:  {"code": "tights_sheer",   "slot": 7, "subtype": "tights", "tint": "#f4bcc8", "alpha": 0.72},              # Пудровые
+        97:  {"code": "tights_plaid",   "slot": 7, "subtype": "tights"},                                                # В клетку
+        98:  {"code": "fishnet",        "slot": 7, "subtype": "stockings"},                                             # Сетка (колготки)
+        99:  {"code": "tights_ribbed",  "slot": 7, "subtype": "tights"},                                                # Лапша (плотные)
+        100: {"code": "tights_sheer",   "slot": 7, "subtype": "tights", "tint": "#4a5264", "alpha": 0.76},              # Дымчатые
+        101: {"code": "tights_sparkle", "slot": 7, "subtype": "tights"},                                                # С искрами
+        102: {"code": "tights_diamond", "slot": 7, "subtype": "tights"},                                                # Ромбики
+        103: {"code": "tights_opaque",  "slot": 7, "subtype": "tights"},                                                # Ночные (чёрные плотные)
+        104: {"code": "tights_polka",   "slot": 7, "subtype": "tights"},                                                # Горошек
+        105: {"code": "tights_sheer",   "slot": 7, "subtype": "tights", "tint": "#8a5c3e", "alpha": 0.84},              # Капучино
 
         # =====================================================================
         # CAT 9: Обувь (slot 8 — 10 items)
@@ -501,10 +501,10 @@ init -1 python:
                         leg_disp = AlphaMask(leg_disp, shoe_occ_path)
                     stack.extend([(0, 0), leg_disp])
 
-        # High boots go ABOVE leggings/skirts/dresses; low shoes go BELOW straight/wide pants
+        # High boots go ABOVE slim pants/leggings only; dresses, skirts, and straight/wide pants drape OVER boots
         boots_over_pants = bool(
             meta_shoe and meta_shoe.get("shoe_height") == "high"
-            and (not is_pants or meta_bot.get("pant_fit") == "slim")
+            and is_pants and meta_bot.get("pant_fit") == "slim"
         )
 
         if j_shoes >= 0 and not boots_over_pants:
