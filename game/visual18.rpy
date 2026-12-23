@@ -40,7 +40,7 @@ init -1 python:
         29:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#96a89c", "br": 0.02},         # Свитер (шалфей)
         30:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False},                                         # Рубашка (белая шёлк)
         31:  {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#f498c0", "br": 0.36, "sat": 1.35}, # Бюстье (розовое)
-        32:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#4a4e58", "br": -0.42, "con": 1.18}, # Водолазка (графит)
+        32:  {"code": "tpl_turtleneck", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#525864", "br": -0.28, "con": 1.16}, # Водолазка (графит)
         33:  {"code": "j147", "slot": 1, "subtype": "top", "sleeves": False, "tuck": True,  "low_cut": True,  "tint": "#842640", "br": 0.08, "con": 1.15}, # Корсаж (винный)
         34:  {"code": "j011", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": False, "low_cut": False, "tint": "#c8b0c8", "br": 0.06},         # Кардиган (лавандовый)
         35:  {"code": "j030", "slot": 1, "subtype": "top", "sleeves": True,  "tuck": True,  "low_cut": False, "tint": "#b8d0ee", "br": -0.05},        # Поло (небесно-голубое)
@@ -179,16 +179,16 @@ init -1 python:
         # =====================================================================
         # CAT 9: Обувь (slot 8 — 10 items)
         # =====================================================================
-        106: {"code": "j106", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},               # Туфли с бантом (розовые)
-        107: {"code": "j107", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Берцы
-        108: {"code": "j108", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Сапоги (до колена)
-        109: {"code": "j109", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},              # Балетки
-        110: {"code": "j110", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},               # Лодочки
-        111: {"code": "j111", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": True},               # Платформа (босоножки на каблуке)
-        112: {"code": "j112", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": False},              # Кеды
-        113: {"code": "j113", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Ботильоны
-        114: {"code": "j114", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "heel_skin": False},              # Лоферы
-        115: {"code": "j115", "slot": 8, "subtype": "shoes", "shoe_height": "high", "heel_skin": False},              # Ботфорты (выше колена)
+        106: {"code": "j106", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "foot_mode": "pump"},             # Туфли с бантом (розовые)
+        107: {"code": "j107", "slot": 8, "subtype": "shoes", "shoe_height": "high", "foot_mode": "closed"},           # Берцы
+        108: {"code": "j108", "slot": 8, "subtype": "shoes", "shoe_height": "high", "foot_mode": "closed"},           # Сапоги (до колена)
+        109: {"code": "j109", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "foot_mode": "pump"},             # Балетки
+        110: {"code": "j110", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "foot_mode": "pump"},             # Лодочки
+        111: {"code": "j111", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "foot_mode": "open"},             # Платформа (босоножки на каблуке)
+        112: {"code": "j112", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "foot_mode": "closed"},           # Кеды
+        113: {"code": "j113", "slot": 8, "subtype": "shoes", "shoe_height": "high", "foot_mode": "closed"},           # Ботильоны
+        114: {"code": "j114", "slot": 8, "subtype": "shoes", "shoe_height": "low",  "foot_mode": "closed"},           # Лоферы
+        115: {"code": "j115", "slot": 8, "subtype": "shoes", "shoe_height": "high", "foot_mode": "closed"},           # Ботфорты (выше колена)
 
         # =====================================================================
         # CAT 10: Украшения (slot 9 — 10 items)
@@ -214,7 +214,7 @@ init -1 python:
         130: {"code": "shoulder_bob",  "slot": 10, "subtype": "hair"},                 # Каре
         131: {"code": "long_waves",    "slot": 10, "subtype": "hair"},                 # Волны
         132: {"code": "messy_bun",     "slot": 10, "subtype": "hair"},                 # Два пучка / пучок
-        133: {"code": "long_straight", "slot": 10, "subtype": "hair"},                 # Длинные
+        133: {"code": "long_straight", "slot": 10, "subtype": "hair", "no_pink_shortcut": True}, # Длинные (в выбранном цвете)
         134: {"code": "pixie",         "slot": 10, "subtype": "hair"},                 # Пикси
         135: {"code": "short_bob",     "slot": 10, "subtype": "hair"},                 # Низкий хвост / боб
 
@@ -453,17 +453,26 @@ init -1 python:
         if (hide_arms or lower_occ != "none") and renpy.loadable(occ_path):
             base_comp = AlphaMask(base_comp, occ_path)
 
-        # Hide flat bare feet beneath shoes so bare toes never poke out
+        # Geometry-aware per-shoe-type foot occlusion (continuous ankle/instep for pumps & real toes for open sandals)
+        shoe_occ_path = None
         if j_shoes >= 0:
-            nf_path = "art/v18_aux/%s_occ_nofeet.webp" % active_bk
-            if renpy.loadable(nf_path):
-                base_comp = AlphaMask(base_comp, nf_path)
+            fmode = meta_shoe.get("foot_mode", "closed") if meta_shoe else "closed"
+            cand = "art/v18_aux/%s_occ_shoe_%s.webp" % (active_bk, fmode)
+            if renpy.loadable(cand):
+                shoe_occ_path = cand
+            else:
+                nf_path = "art/v18_aux/%s_occ_nofeet.webp" % active_bk
+                if renpy.loadable(nf_path):
+                    shoe_occ_path = nf_path
+            if shoe_occ_path:
+                base_comp = AlphaMask(base_comp, shoe_occ_path)
 
         # 2. Build independent Z-order garment stack
         stack = [(0, 0), base_comp]
 
-        # Restore natural bare midriff skin when wearing a crop-top over pants/skirt
-        if j_dress < 0 and lower_occ != "none":
+        # Restore natural bare midriff skin ONLY when wearing a crop-top or no top over pants/skirt
+        show_midriff = (j_dress < 0 and lower_occ != "none" and (j_top < 0 or (meta_top and meta_top.get("cropped"))))
+        if show_midriff:
             mpath_mid = "art/v18_aux/%s_midriff.webp" % active_bk
             if renpy.loadable(mpath_mid):
                 mdisp = Transform(mpath_mid, matrixcolor=smat) if smat is not None else mpath_mid
@@ -481,13 +490,16 @@ init -1 python:
             if p and renpy.loadable(p):
                 stack.extend([(0, 0), _v18_styled(p, j_bra)])
 
-        # Stockings (slot 6) or Full Tights (slot 7) — hidden under opaque pants, sits BELOW shoes/skirts/dresses
+        # Stockings (slot 6) or Full Tights (slot 7) — hidden under opaque pants, masked cleanly with foot_mode when wearing shoes
         if not is_pants:
             leg_j = j_stock if j_stock >= 0 else j_tights
             if leg_j >= 0:
                 p = visual18_item_path(active_bk, leg_j)
                 if p and renpy.loadable(p):
-                    stack.extend([(0, 0), _v18_styled(p, leg_j)])
+                    leg_disp = _v18_styled(p, leg_j)
+                    if shoe_occ_path:
+                        leg_disp = AlphaMask(leg_disp, shoe_occ_path)
+                    stack.extend([(0, 0), leg_disp])
 
         # High boots go ABOVE leggings/skirts/dresses; low shoes go BELOW straight/wide pants
         boots_over_pants = bool(
@@ -495,30 +507,34 @@ init -1 python:
             and (not is_pants or meta_bot.get("pant_fit") == "slim")
         )
 
-        # Heeled pumps/sandals arched-instep skin patch (recolored with skin tone!)
-        if meta_shoe and meta_shoe.get("heel_skin"):
-            skp = "art/v18_aux/%s_j110_skin.webp" % active_bk
-            if renpy.loadable(skp):
-                skd = Transform(skp, matrixcolor=smat) if smat is not None else skp
-                stack.extend([(0, 0), skd])
-
         if j_shoes >= 0 and not boots_over_pants:
             p = visual18_item_path(active_bk, j_shoes)
             if p and renpy.loadable(p):
                 stack.extend([(0, 0), _v18_styled(p, j_shoes)])
 
+        # Mask outer sleeves of under-layer top/dress when wearing closed-sleeve outerwear (preserves center chest, hood, collar & hands)
+        mask_under_sleeves = bool(j_jacket >= 0 and meta_jack and meta_jack.get("sleeves"))
+        under_sl_path = ("art/v18_aux/%s_occ_under_sleeves.webp" % active_bk) if mask_under_sleeves else None
+        if under_sl_path and not renpy.loadable(under_sl_path):
+            under_sl_path = None
+
+        def _maybe_mask_sleeves(disp, meta_item):
+            if under_sl_path and meta_item and meta_item.get("sleeves"):
+                return AlphaMask(disp, under_sl_path)
+            return disp
+
         # Dress OR Top + Bottom
         if j_dress >= 0:
             p = visual18_item_path(active_bk, j_dress)
             if p and renpy.loadable(p):
-                stack.extend([(0, 0), _v18_styled(p, j_dress)])
+                stack.extend([(0, 0), _maybe_mask_sleeves(_v18_styled(p, j_dress), meta_dress)])
         else:
             tuck = True if (meta_top is None or meta_top.get("tuck", True)) else False
             if tuck:
                 if j_top >= 0:
                     p = visual18_item_path(active_bk, j_top)
                     if p and renpy.loadable(p):
-                        stack.extend([(0, 0), _v18_styled(p, j_top)])
+                        stack.extend([(0, 0), _maybe_mask_sleeves(_v18_styled(p, j_top), meta_top)])
                 if j_bottom >= 0:
                     p = visual18_item_path(active_bk, j_bottom)
                     if p and renpy.loadable(p):
@@ -531,7 +547,7 @@ init -1 python:
                 if j_top >= 0:
                     p = visual18_item_path(active_bk, j_top)
                     if p and renpy.loadable(p):
-                        stack.extend([(0, 0), _v18_styled(p, j_top)])
+                        stack.extend([(0, 0), _maybe_mask_sleeves(_v18_styled(p, j_top), meta_top)])
 
         if j_shoes >= 0 and boots_over_pants:
             p = visual18_item_path(active_bk, j_shoes)
@@ -585,12 +601,20 @@ init -1 python:
         # 6. Hair (slot 10 overrides hstyle when in wardrobe/game; Creator UI preserves hair_style)
         eff_hstyle = hstyle
         eff_hair = hair
+        use_pink_shortcut = (eff_hstyle == "long_straight" and eff_hair == "pink")
         if (not prefer_creator_hair) and j_hair >= 0:
             hmeta = V18_ITEMS.get(j_hair)
             if hmeta:
                 eff_hstyle = hmeta["code"]
+                if hmeta.get("pink_hint"):
+                    eff_hair = "pink"
+                    use_pink_shortcut = True
+                elif hmeta.get("no_pink_shortcut"):
+                    use_pink_shortcut = False
+                else:
+                    use_pink_shortcut = (eff_hstyle == "long_straight" and eff_hair == "pink")
 
-        if eff_hstyle == "long_straight" and eff_hair == "pink":
+        if use_pink_shortcut:
             args.extend([(407 - x0, 48), "art/new_hair/style_long_straight_pink.png"])
         else:
             hrow = _lookup_row(creator_hairstyles, eff_hstyle)

@@ -10,6 +10,7 @@ default height_id = "168"
 default start_outfit = "skirt"
 default start_lingerie = "pink_basic"
 default start_stockings = "none"
+default start_stockings_manual = False
 default start_makeup = 0
 default creator_tab = 0
 default creator_face_zoom = False
@@ -192,19 +193,40 @@ init python:
     def stockings_label16(sid=None):
         return _lookup_row(creator_stockings, sid or start_stockings)[1]
 
+    _HAIRSTYLE_TO_ITEM18 = {
+        "high_pony":     126,
+        "bangs_layers":  128,
+        "twin_tails":    129,
+        "shoulder_bob":  130,
+        "long_waves":    131,
+        "big_curls":     131,
+        "messy_bun":     132,
+        "pixie":         134,
+        "short_bob":     135,
+    }
+
     def creator_outfit_wear(oid=None, mk=None, lid=None, sid=None):
         oid = oid or start_outfit
         mk = start_makeup if mk is None else mk
         lid = lid or start_lingerie
-        sid = sid or start_stockings
         base_set = _lookup_row(creator_outfits, oid)[2]
         w = list(base_set)
         lrow = _lookup_row(creator_lingeries, lid)
         w[4], w[5] = lrow[2], lrow[3]
-        srow = _lookup_row(creator_stockings, sid)
-        w[6] = srow[2]
-        w[7] = -1
-        w[10] = 126 + (4, 8, 7, 5, 3, 0)[look[5] % 6]
+        # Preserve preset tights/stockings unless the player explicitly picked stockings or "Без чулок"
+        if sid is not None or start_stockings_manual:
+            eff_sid = start_stockings if sid is None else sid
+            if eff_sid == "none":
+                w[6] = -1
+                w[7] = -1
+            else:
+                srow = _lookup_row(creator_stockings, eff_sid)
+                w[6] = srow[2]
+                w[7] = -1
+        if hair_style == "long_straight":
+            w[10] = 127 if hair_id == "pink" else 133
+        else:
+            w[10] = _HAIRSTYLE_TO_ITEM18.get(hair_style, 127)
         w[11] = creator_makeups[mk % len(creator_makeups)][1]
         return w
 
@@ -253,8 +275,9 @@ init python:
         look = [idx] + look[1:]
 
     def set_outfit16(code, apply_now=False):
-        global start_outfit, creator_show_lingerie, wear13
+        global start_outfit, creator_show_lingerie, start_stockings_manual, wear13
         start_outfit = code
+        start_stockings_manual = False
         creator_show_lingerie = (code == "base")
 
     def set_lingerie16(code, apply_now=False):
@@ -263,8 +286,9 @@ init python:
         creator_show_lingerie = True
 
     def set_stockings16(code, apply_now=False):
-        global start_stockings, wear13
+        global start_stockings, start_stockings_manual, wear13
         start_stockings = code
+        start_stockings_manual = True
 
     def set_makeup16(idx, apply_now=False):
         global start_makeup, madeup, cosmetic9, wear13

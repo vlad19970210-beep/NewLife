@@ -213,6 +213,11 @@ init python:
         return m
 
     def _active_body_key16(build, shape):
+        # 4 builds x 10 shapes map onto 13 active asset sets (14 on disk):
+        # "medium" is the canonical baseline build whose anatomy matches "hourglass"
+        # (kept on disk for legacy/direct lookups). When build != "medium" and
+        # shape == "hourglass", dedicated build assets (slim/athletic/curvy) are used;
+        # otherwise the selected shape's assets are used with proportional bxzoom.
         if build != "medium" and shape == "hourglass":
             return build
         return shape
@@ -326,14 +331,17 @@ init python:
 
         return Composite((783, 1728), *args)
 
-    def hero_layers16(kind, hair=None, w=262, h=578, x=26, y=76, face_zoom=False, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
+    def hero_layers16(kind, hair=None, w=256, h=558, x=29, y=72, face_zoom=False, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
         comp = hero_displayable16(kind, hair=hair, lingerie=lingerie, stockings=stockings, wear=wear, prefer_creator_hair=prefer_creator_hair)
         if face_zoom:
             cropped = Crop((186, 0, 412, 620), comp)
             return [(Transform(cropped, xysize=(w, h), fit="contain"), x, y)]
+        # Enforce exact native canvas aspect ratio (783:1728) centered horizontally & anchored to floor
+        native_aspect = 783.0 / 1728.0
         hz = _lookup_row(creator_heights, height_id)[3]
-        sw = int(round(w * hz))
-        sh = int(round(h * hz))
+        fit_h = min(float(h), float(w) / native_aspect)
+        sh = int(round(fit_h * (hz / 1.06)))
+        sw = int(round(sh * native_aspect))
         sx = x + (w - sw) // 2
         sy = y + (h - sh)
         return [(Transform(comp, xysize=(sw, sh)), sx, sy)]
@@ -356,7 +364,7 @@ screen zoom16():
     add Solid("#111a28fa")
     add Solid("#fffefe") pos (476,0) xysize (328,720)
     for pic,xx,yy in studio16():
-        add Transform(pic,zoom=1.24) pos (int(640+(xx-157)*1.24),int((yy-76)*1.24))
+        add Transform(pic,zoom=1.26) pos (int(640+(xx-157)*1.26),int((yy-68)*1.26))
     vbox:
         pos (56,96)
         spacing 10
