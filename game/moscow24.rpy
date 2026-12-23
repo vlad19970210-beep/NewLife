@@ -222,7 +222,7 @@ screen map24():
                     $ a28,b28=hours28(j24)
                     $ available24=a28*60<=arrival_time24 and arrival_time24+15<=b28*60
                     if not travel24 and available24:
-                        textbutton (p24[0]+"  ·  %02d–%02d  ·  Открыть контакт"%(p24[5],p24[6])) text_size 16 padding (8,4) action Return(("profile24",j24))
+                        textbutton (p24[0]+"  ·  %02d–%02d  ·  Открыть контакт"%(a28,b28)) text_size 16 padding (8,4) action Return(("profile24",j24))
                     else:
                         text ("%s  ·  %02d–%02d  ·  %s"%(p24[0],a28,b28,"на месте" if available24 else "не застать")) size 16 color ("#91e3cc" if available24 else "#adc6d0")
             textbutton ("Вы здесь" if not travel24 else "Поздно для поездки" if arrival_time24>=1440 else "Отправиться"):

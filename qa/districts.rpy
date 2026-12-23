@@ -49,6 +49,14 @@ testcase neighbourhoods:
     screenshot "style_rules"
     click "К карте"
     click "К игре"
+    $ note="Мы договорились встретиться завтра. "*25
+    $ renpy.restart_interaction()
+    click "Читать всё"
+    click "Далее"
+    screenshot "long_message"
+    click "Назад"
+    click "К игре"
+    click "Гардероб"
     screenshot "district_complete"
 
 init python:
@@ -63,6 +71,8 @@ init python:
         assert outfit28()==-5
         wear13[0]=-1
         wear13[1:4]=[30,8,-1]
+        assert outfit28()==6
+        wear13[1]=32
         assert outfit28()==6
         wear13[1:4]=[-1,-1,146]
         act("Арбат")

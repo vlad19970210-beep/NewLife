@@ -102,7 +102,7 @@ init python:
             level={"j146":-10,"j149":-6}.get(gown,4 if dress==50 else 0)
         else:
             level=(-5 if upper=="j147" else 0) + (-5 if lower=="j148" else 0)
-            if upper in ("j011","j030") and lower in ("j008","j009","j077","tpl_culottes","j151","tpl_maxi"):
+            if upper in ("j011","j030","tpl_turtleneck") and lower in ("j008","j009","j077","tpl_culottes","j151","tpl_maxi"):
                 level=6
         if level<0:
             if coat>=0: level=-max(1,abs(level)//2)
