@@ -69,9 +69,10 @@ screen city():
         spacing 11
         text "День [day] · [wd]  [now]" size 20 bold True xsize 235 yalign 0.5
         text "[money] ₽" size 20 color "#91e3cc" xsize 120 yalign 0.5
-        textbutton "Развитие" padding (10,12) action Return("academy") text_color "#91e3cc"
-        textbutton ("Люди"+(" · "+str(len(promises11)) if promises11 else "")) action Return("social") text_color "#f7cf9f" padding (10,12)
-        textbutton "Анкета" action Show("dossier")
+        textbutton "Развитие" padding (9,12) action Return("academy") text_color "#91e3cc"
+        textbutton ("Люди"+(" · "+str(len(promises11)) if promises11 else "")) action Return("social") text_color "#f7cf9f" padding (9,12)
+        textbutton "Цели" padding (9,12) action Show("quests28") text_color "#ffe08a"
+        textbutton "Анкета" padding (9,12) action Show("dossier")
         textbutton "Сохранить" action Show("slots",writing=True)
         textbutton "Загрузить" action Show("slots",writing=False)
         textbutton "В меню" action MainMenu(confirm=True)
@@ -97,9 +98,23 @@ screen city():
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
             textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
             text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
-            text ("Дом родителей" if lease25==0 else "Аренда   /   день [rentday]") bold True
-            text ("К оплате ≈ %d ₽"%forecast25()) size 17
-            text "Долг   ·   [debt] ₽" color "#f1be89"
+            if lease25==0:
+                text "Дом родителей · без аренды" size 16 color "#b5cad6"
+            else:
+                text ("Аренда (день %d) · ≈ %d ₽"%(rentday,forecast25())) size 16 bold True
+            if debt>0:
+                text "Долг · [debt] ₽" size 16 color "#f1be89"
+            $ _hud_goal = active_goal28()
+            button:
+                xsize 288
+                padding (10, 7)
+                background Frame("art/ui/btn_dark_idle.webp", 10, 10)
+                hover_background Frame("art/ui/btn_dark_hover.webp", 10, 10)
+                action Show("quests28")
+                vbox:
+                    spacing 2
+                    text ("Цель · " + _hud_goal["status"]) size 13 color "#ffe08a" bold True
+                    text _hud_goal["title"] size 14 color "#edf3f7" xmaximum 268
     frame:
         pos (397,105)
         xysize (847,580)
@@ -119,19 +134,15 @@ screen city():
             hbox:
                 spacing 8
                 for i,t in enumerate(pages):
-                    textbutton t action SetVariable("tab",i) selected_background "#22534e" text_size 17 padding (10,8)
+                    textbutton t action SetVariable("tab",i) selected (min(tab,len(pages)-1)==i) selected_background "#22534e" text_size 17 padding (10,8)
+                textbutton "Примерочная" action Show("closet13") text_size 17 padding (10,8) text_color "#91e3cc"
                 textbutton "Психология" action Return("mind") text_size 17 padding (10,8) text_color "#91e3cc"
                 text ("Пот %d" % sweat) size 16 color "#a6bbc9" yalign 0.5
             fixed:
                 xsize 790
                 ysize 94
                 text note size 18 yalign 0.5 xmaximum 785
-            text (here_title() if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","На мне  /  "+summary13(),"Общение")[tab-1]) size 22 bold True color "#91e3cc"
-            if tab in (2,3):
-                hbox:
-                    spacing 12
-                    textbutton "Мои вещи" action Show("closet13") text_size 17 text_color "#91e3cc"
-                    textbutton "Образ из Girl Life" action Show("clothes9") text_size 17
+            text (here_title() if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","Общение")[min(tab,3)-1]) size 22 bold True color "#91e3cc"
             for k,title,info,reason in options_here():
                 button:
                     xsize 797

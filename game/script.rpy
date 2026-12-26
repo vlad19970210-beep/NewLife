@@ -137,7 +137,7 @@ init python:
             if name=="Сергей":
                 rows.append(("advice","Попросить совета у Сергея","20 мин",home_once("advice")))
         if homeroom=="hall" and due():
-            rows.append(("pay","Погасить долг","До 3 500 ₽ за платёж","Нет денег" if not money else ""))
+            rows.append(("pay","Погасить долг","До 3 500 ₽ за платёж","Нет денег" if not funds26() else ""))
         return rows
 
     def regular_actions():
@@ -153,7 +153,7 @@ init python:
                 ("wash","Принять душ","30 мин   /   смывает пот",""),
                 ("rest","Отдохнуть","1 ч   /   +25 сил",""),
                 ("sleep","Лечь спать","До 08:00 следующего дня",""),
-                ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not money else ""))]
+                ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not funds26() else ""))]
         if place == "Кафе":
             study_block=weekday18() and clock<840
             open_shift=(840 if weekday18() else 540)<=clock<=960
@@ -162,9 +162,9 @@ init python:
                       "Нужно 35 сил" if gl_last < 35 else "Сытость от 25" if fullness < 25 else
                       "Нужен душ" if sweat > 80 else "Настроение от 15" if mood < 15 else "")
             return [("work","Выйти на смену","4 ч   /   +%d ₽" % (1200 if shifts >= 3 else 900),reason),
-                    ("lunch","Заказать обед","30 мин   /   220 ₽   /   +65 сытости","Мало денег" if money < 220 else "")]
+                    ("lunch","Заказать обед","30 мин   /   220 ₽   /   +65 сытости","Мало денег" if not can_afford26(220) else "")]
         if place == "Магазин":
-            return [("buy","Купить продукты","30 мин   /   300 ₽   /   3 порции","Мало денег" if money < 300 else "")]
+            return [("buy","Купить продукты","30 мин   /   300 ₽   /   3 порции","Мало денег" if not can_afford26(300) else "")]
         if place == "Коворкинг":
             return [("desk","Разобрать заказы","1 ч   /   +250 ₽","На сегодня заказы закончились" if used10.get("desk",0)>=4 else "Нужно 15 сил" if gl_last < 15 else "")]
         if place in ("ВДНХ","Арбат"):
@@ -174,7 +174,7 @@ init python:
 
     def act(key):
         global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note, strain
-        global gigs, last_job, album, water, madeup, tab, homeroom, home_done, home_late, class_day
+        global gigs, last_job, album, album2_28, exhibition28, water, madeup, tab, homeroom, home_done, home_late, class_day
         if key in ("wine25","table25"):
             special25(key)
             return
@@ -210,7 +210,7 @@ init python:
                       "bath":"Ванная. На полке мамины баночки и моё полотенце.",
                       "stair":"Лестничная клетка. Пахнет подъездом. Дальше можно выйти во двор."}[homeroom]
                 return
-        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,class18=240,week_talk=20).get(key,30)
+        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,class18=240,week_talk=20,snap2=30,exhibit28=120).get(key,30)
         if key.startswith("kin") and key[3:].isdigit():
             minutes=15
         if key=="guest25":
@@ -219,7 +219,7 @@ init python:
         if travel: minutes=travel
         if key=="enjoy25": minutes=venue25()[4]
         if key=="stay25":
-            money-=venue25()[5]
+            spend_any26(venue25()[5])
             minutes=0
         if key=="visit24": minutes=60
         if key.startswith("set"):
@@ -251,7 +251,28 @@ init python:
             if len(album) == 3:
                 bonus=750+rating("observ")
                 money += bonus
-                note = "Собрала три снимка Москвы. Редакция районного журнала купила серию за %d ₽!" % bonus
+                note = "Собрала три снимка Москвы. Редакция районного журнала купила серию за %d ₽! Открылась глава 2 альбома: Смотровая, Парящий мост и Набережная." % bonus
+        elif key == "snap2":
+            album2_28 = album2_28 + (place,)
+            gl_gain("photoskl", 18)
+            note = "Снимок для главы 2 сохранён (%d из 3)." % len(album2_28)
+            if len(album2_28) == 3:
+                bonus2 = 1600 + rating("observ") * 2 + rating("photoskl")
+                money += bonus2
+                note = "Глава 2 альбома собрана! Гонорар %d ₽. Илья ждёт на Арбате, чтобы открыть совместную фотовыставку." % bonus2
+        elif key == "exhibit28":
+            exhibition28 = True
+            money += 2500
+            mood = clamp(mood + 12)
+            circle11(3, 8, 6)
+            if not met11[5]:
+                met11[5] = True
+                rel11[5] = 20
+            old_i = rel11[5]
+            change11(5, 8)
+            gl_gain("photoskl", 35)
+            report11(5, "Фотовыставка на Арбате", "Совместная выставка «Моя Москва» собрала полный зал. Гонорар +2 500 ₽, известность +6.", old_i)
+            note = "Выставка «Моя Москва» на Арбате прошла при полном зале! Гонорар +2 500 ₽, творчество +8, известность +6."
         elif key == "work":
             tips = cafe_tips()
             dcheck = location_dresscode_check("cafe")
@@ -266,13 +287,13 @@ init python:
                 note += " Теперь я постоянная сменщица. Ставка выросла до 1 200 ₽ плюс чаевые."
         elif key == "buy":
             food += 3
-            money -= 300
+            spend_any26(300)
             note = "Купила продукты на три порции. Поем дома."
         elif key in ("eat","lunch"):
             if key == "eat":
                 food -= 1
             else:
-                money -= 220
+                spend_any26(220)
             fullness = clamp(fullness + (50 if key == "eat" else 65))
             company=[people11[i][0] for i in kin_present("kitchen")] if key=="eat" and homeroom=="kitchen" else []
             if company:
@@ -295,8 +316,8 @@ init python:
             gl_last = max(0,gl_last - 5)
             note = "Свернула с привычного маршрута. Нашла отличное место для прогулок."
         elif key == "pay":
-            amount = min(money,due(),3500)
-            money -= amount
+            amount = min(funds26(),due(),3500)
+            spend_any26(amount)
             paid += amount
             note = "Перевела хозяйке %d ₽." % amount
         elif key.startswith("kin") and key[3:].isdigit():
@@ -374,7 +395,8 @@ init python:
             gl_gain("intel",12)
             gl_last=max(0,gl_last-15)
             mood=clamp(mood-4)
-            note="Четыре пары. Конспект толще, чем утром."
+            uni_extra=record_uni_class28(from_campus=(place=="Кампус"))
+            note="Четыре пары. Конспект толще, чем утром."+uni_extra
         elif key=="week_talk":
             home_done["week_talk"]=day
             if week_score()>=6:
@@ -393,6 +415,8 @@ init python:
         public11(key)
         if travel: arrival24()
         if key=="visit24": visit24()
+        h_ms=sync_housing_milestones28()
+        if h_ms: note=(note+" "+h_ms).strip()
         if key in ("sleep","stay25") or clock >= 1440:
             previous=place
             nightly27=rent26(lease25)
@@ -543,6 +567,9 @@ label social_loop:
     if _return=="mind":
         $ mindpage=2
         jump mind_loop
+    if isinstance(_return, tuple) and _return[0]=="goto_npc":
+        $ act(_return[1])
+        jump social_loop
     if isinstance(_return, tuple) and _return[0]=="mail23":
         $ respond23(_return[1],_return[2])
         if open_date20() and _return[2]=="date":

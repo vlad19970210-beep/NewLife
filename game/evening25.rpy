@@ -58,7 +58,7 @@ init python:
         if moved25==day: return "Завтра"
         if clock+60>=1440: return "Поздно"
         if open_date20(): return "Сначала заверши встречу"
-        if money<movefee26(i): return "Мало денег"
+        if not can_afford26(movefee26(i)): return "Мало денег"
         return ""
 
     def move25(i):
@@ -66,7 +66,7 @@ init python:
         was=lease25
         if i not in range(len(rentals25)) or move_lock25(i): return
         before=snap10()
-        money-=movefee26(i)
+        spend_any26(movefee26(i))
         lease25=i
         moved25=day
         clock+=60
@@ -84,6 +84,8 @@ init python:
             note="Переехала · %s. Следующая аренда при этой ставке — %d ₽."%(place,forecast25())
             if was==0:
                 note+=" Мама суёт контейнер с едой. «Звони. Комната тебя ждёт»."
+        h_note=sync_housing_milestones28()
+        if h_note: note+=" "+h_note
         journal18(note)
 
     def zone_places25(z):
@@ -125,7 +127,7 @@ init python:
         if not v: return [("sit","Передохнуть во дворе","30 мин · +10 сил","")]
         name,kind,start,end,minutes,cost,title,_=v
         reason="Открыто %02d–%02d"%(start,end) if not open25(v) else ""
-        lock=reason or ("Мало денег" if money<cost else "")
+        lock=reason or ("Мало денег" if not can_afford26(cost) else "")
         if kind=="private" and ticket25<day: lock="Нужно приглашение из клуба"
         if kind in ("club","private") and gl_last<10: lock="Нужно 10 сил"
         if kind=="hotel" and open_date20(): lock="Сначала заверши встречу"
@@ -135,7 +137,7 @@ init python:
         rows=[(key,title,info,lock)]
         if kind=="bar": rows.append(("wine25","Бокал вина","45 мин · 350 ₽",reason or habitlock12(1)))
         if kind=="dinner" and partner11>0:
-            rows.append(("table25","Ужин вдвоём · "+people11[partner11][0],"1 ч · %d ₽"%(2*cost),reason or dateblock11(partner11) or ("Мало денег" if money<2*cost else "")))
+            rows.append(("table25","Ужин вдвоём · "+people11[partner11][0],"1 ч · %d ₽"%(2*cost),reason or dateblock11(partner11) or ("Мало денег" if not can_afford26(2*cost) else "")))
         guest=guest25()
         if guest>0:
             rows.append(("guest25",("Поговорить" if met11[guest] else "Познакомиться")+" · "+people11[guest][0],"20 мин","Уже общались" if visits25.get(("guest",place))==day else ""))
@@ -144,7 +146,7 @@ init python:
     def enjoy25():
         global money,gl_last,sweat,mood,strain,fullness,water,ticket25,note,party
         name,kind,start,end,minutes,cost,title,desc=venue25()
-        money-=cost
+        spend_any26(cost)
         visits25[name]=day
         if kind in ("club","private"):
             gl_last-=10
@@ -185,7 +187,7 @@ init python:
             socialpage=1
             socialact(partner11,"date")
             if today11==partner11 and open_date20():
-                money-=venue25()[5]*2
+                spend_any26(venue25()[5]*2)
                 fullness=clamp(fullness+80)
                 visits25[place]=day
                 note="Ужин вдвоём. Встречу можно завершить в разделе «Психология → Близость»."
@@ -200,8 +202,8 @@ init python:
         global money,note
         if j not in stock25() or j in owned15 or item_lock15(j) or not open25(venue25()): return
         price=item_price15(j)
-        if price>money: return
-        money-=price
+        if not can_afford26(price): return
+        spend_any26(price)
         owned15.append(j)
         note="В гардеробе · %s. Потратила %d ₽."%(raw15[j][0],price)
 
@@ -303,9 +305,9 @@ screen boutique25():
             hbox:
                 spacing 35
                 text place size 27 bold True
-                text ("Баланс %d ₽"%money) size 21 yalign 0.5 color "#91e3cc"
+                text ("Кошелёк + карта · %d ₽"%funds26()) size 20 yalign 0.5 color "#91e3cc"
                 textbutton "К игре" action Return("back25")
-            text (note if note.startswith("В гардеробе ·") else "Выбери вещь для покупки. Примерить её можно через «Гардероб → Мои вещи».") size 17
+            text (note if note.startswith("В гардеробе ·") else "Выбери вещь для покупки. Примерить её можно в разделе «Примерочная».") size 17
             hbox:
                 spacing 15
                 textbutton "Назад" action SetScreenVariable("part25",part25-1) sensitive part25>0
@@ -315,7 +317,7 @@ screen boutique25():
                 $ lock25=item_lock15(j25)
                 button:
                     xysize (1100,49)
-                    sensitive (not lock25 and j25 not in owned15 and money>=price25)
+                    sensitive (not lock25 and j25 not in owned15 and can_afford26(price25))
                     action Confirm("Купить «%s» за %d ₽?"%(raw15[j25][0],price25),Function(purchase25,j25))
                     fixed:
                         xysize (1040,28)

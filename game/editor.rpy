@@ -168,16 +168,25 @@ screen dossier():
                                     spacing 8
                                     text "Заказы по Москве" color "#91e3cc" size 21 bold True
                                     text ("Выполнено — %d. Базовая ставка — %d ₽." % (gigs,gig_pay())) size 17 color "#edf3f7" xmaximum 416
-                                    text ("На сегодня всё" if last_job == day else "Один заказ в любой локации вне дома\nс 08:00 до 20:00.") size 16 color "#f9cd9f" xmaximum 416
+                                    text ("На сегодня всё" if last_job == day else "Один заказ в базовых локациях вне дома\nс 08:00 до 20:00.") size 16 color "#f9cd9f" xmaximum 416
                             frame:
                                 xysize (452, 230)
                                 padding (18, 14)
                                 vbox:
                                     spacing 7
                                     text "Альбом   /   Моя Москва" color "#91e3cc" size 21 bold True
-                                    text "Собери три снимка для журнала\nи получи от 750 ₽." size 16 color "#edf3f7" xmaximum 416
-                                    for i,p in enumerate(("Парк","Арбат","ВДНХ")):
-                                        text (("✓   " if p in album else "○   ") + captions[i]) size 18 color ("#91e3cc" if p in album else "#c0ced9")
+                                    if len(album) < 3:
+                                        text "Глава 1: три снимка для журнала (от 750 ₽)." size 15 color "#edf3f7" xmaximum 416
+                                        for i,p in enumerate(("Парк","Арбат","ВДНХ")):
+                                            text (("✓   " if p in album else "○   ") + captions[i]) size 17 color ("#91e3cc" if p in album else "#c0ced9")
+                                    elif not exhibition28:
+                                        text ("Глава 2: выставка с Ильёй (%d/3)." % len(album2_28)) size 15 color "#ffe08a" xmaximum 416
+                                        for i,p in enumerate(ALBUM2_SPOTS28):
+                                            text (("✓   " if p in album2_28 else "○   ") + ALBUM2_CAPTIONS28[i]) size 15 color ("#91e3cc" if p in album2_28 else "#c0ced9")
+                                        if len(album2_28) >= 3:
+                                            text "★ Открой выставку на Арбате!" size 15 color "#ffe08a" bold True
+                                    else:
+                                        text "✓ Обе главы собраны, выставка на Арбате прошла!" size 16 color "#ffe08a" xmaximum 416
 
 screen dossier_meters(heading, pairs):
     vbox:

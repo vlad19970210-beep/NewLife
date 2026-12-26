@@ -69,9 +69,9 @@ init python:
         if j<0: return
         if item_lock15(j): return
         cost=item_price15(j)
-        if cost>money: return
+        if not can_afford26(cost): return
         if j not in owned15:
-            money-=cost
+            spend_any26(cost)
             owned15.append(j)
         choose13(j)
         if cost: memo13="Куплено за %d ₽. "%cost+memo13
@@ -96,20 +96,6 @@ init python:
         preview15=-1
         underwear15=False
         memo13=""
-
-screen art15():
-    zorder 170
-    modal True
-    key "game_menu" action Hide("art15")
-    add "art/ui/studio_bg_1280.webp"
-    add Transform("art/moscow.png",xysize=(1140,642)) pos (70,6)
-    frame:
-        pos (70,660)
-        xysize (1140,50)
-        padding (0,0)
-        background Frame("art/ui/panel_dark.webp", 22, 22)
-        text "МОСКВА    /    Студийные эскизы" xpos 16 yalign 0.5 size 21 color "#f6f3ef"
-    textbutton "Закрыть" pos (1070,666) action Hide("art15") style "studio_button" text_style "studio_button_text"
 
 style studio_button is edit_button:
     padding (8,5)
@@ -209,11 +195,11 @@ screen closet13():
         spacing 8
         if preview15>=0:
             text (raw15[preview15][0]+(" · "+tags13.get(raw15[preview15][3],raw15[preview15][3]) if raw15[preview15][3] else "")) size 14 color "#91e3cc" yalign 0.5
-            textbutton ("Купить и надеть · %d ₽"%price if price else "Надеть") sensitive (not p_lock and price<=money) action Function(commit15)
+            textbutton ("Купить и надеть · %d ₽"%price if price else "Надеть") sensitive (not p_lock and can_afford26(price)) action Function(commit15)
             textbutton "Отменить" action SetVariable("preview15",-1)
             if p_lock:
                 text p_lock size 14 color "#ffb998" yalign 0.5
-            elif price>money:
+            elif not can_afford26(price):
                 text "Мало ₽" size 14 color "#ffb998" yalign 0.5
         else:
             text (raw15[wear13[cur]][0] if wear13[cur]>=0 else "Не надето") size 15 color "#91e3cc" yalign 0.5

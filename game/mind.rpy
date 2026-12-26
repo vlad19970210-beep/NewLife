@@ -141,7 +141,7 @@ init python:
         key,title,mins,price,why=row
         if key in hkeys12: return habitlock12(hkeys12.index(key))
         if key=="soft10" and stop12[1]: return "Пауза до утра"
-        return why or ("Мало денег" if money<price else "Слишком поздно" if clock+mins>=1440 else "")
+        return why or ("Мало денег" if not can_afford26(price) else "Слишком поздно" if clock+mins>=1440 else "")
 
     def decide10(k):
         global clock,money,gl_will,gl_last,water,fullness,mood,strain,alcohol10,faith10,dates10,close10,lastclose,arousal9,note,mindnote,plan12,sober10,scroll10
@@ -155,7 +155,7 @@ init python:
             mindnote=socialnote
             return
         before=snap10()
-        money-=price
+        spend_any26(price)
         clock+=mins
         water=clamp(water-mins*4//30)
         fullness=clamp(fullness-mins*3//30)

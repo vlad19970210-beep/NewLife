@@ -140,7 +140,7 @@ init python:
         if i==1 and clock<1080: return "С 18:00"
         if expecting12 and i in (1,2): return "Недоступно в этой главе"
         if clock+htime12[i]>=1440: return "Слишком поздно"
-        if money<hcost12[i]: return "Не хватает денег"
+        if not can_afford26(hcost12[i]): return "Не хватает денег"
         if used10.get(hkeys12[i],0)>=hlimit12[i]: return "На сегодня хватит"
         return ""
 
@@ -230,7 +230,7 @@ init python:
                 bodymsg=mindnote
                 return
             mins=htime12[i]
-            money-=hcost12[i]
+            spend_any26(hcost12[i])
             consume12(i)
             if i==3:
                 gl_sleep=clamp(gl_sleep+max(1,10-habits[i]//10))
@@ -294,8 +294,8 @@ screen body12():
                     vbox:
                         spacing 14
                         xsize 570
-                        text "Изменения тела" color "#91e3cc" size 23 bold True
-                        text ("Вес %.1f кг   ·   Жир %.1f%%   ·   Мышцы %.1f кг"%(weight12(),fat12(),muscleKg())) size 18
+                        text "Тонус и режим" color "#91e3cc" size 23 bold True
+                        text ("Рост %s   ·   Восстановление %d%%"%(height_label16(),recovery12)) size 18
                         text ("Нагрузка за день   ·   %d усл. мин"%bodyload) size 18
                         text ("Силовая тренировка   ·   %d мин"%strength12) size 18
                         text ("Приёмов пищи   ·   %d"%intake12) size 18
@@ -361,14 +361,14 @@ screen body12():
                     textbutton "Раньше" action SetScreenVariable("pg12",pg12+1) sensitive ((pg12+1)*7<len(trend12))
                 fixed:
                     xysize (1110,26)
-                    for heading,x12 in zip(("День","Нагрузка","Еда","Восстановление","Тяга утром","Вес","Соцсети / алкоголь / никотин / кофе"),(0,82,209,279,461,606,701)):
+                    for heading,x12 in zip(("День","Нагрузка","Еда","Восстановление","Тяга утром","Соцсети / алкоголь / никотин / кофе"),(0,82,209,279,461,606)):
                         text heading xpos x12 size 17 color "#91e3cc"
                 if not trend12:
                     text "Первая запись появится после сна."
                 for dy,load,meals,rec,stress,w,reps in trend12[pg12*7:pg12*7+7]:
                     fixed:
                         xysize (1110,22)
-                        for value,x12 in zip((str(dy),"%d мин"%load,str(meals),"%d%%"%rec,"+%d"%stress,"%.1f"%w,"  /  ".join(str(x) for x in reps)),(0,82,209,279,461,606,701)):
+                        for value,x12 in zip((str(dy),"%d мин"%load,str(meals),"%d%%"%rec,"+%d"%stress,"  /  ".join(str(x) for x in reps)),(0,82,209,279,461,606)):
                             text value xpos x12 size 18
                 text "Тяга утром показывает, сколько напряжения добавила пауза в закрепившихся привычках. Нагрузка измеряется в условных минутах." size 16 xmaximum 1080
             if bodytab not in (1,2) or (bodytab==2 and plan12):
