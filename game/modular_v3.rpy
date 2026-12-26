@@ -192,9 +192,15 @@ init -2 python:
         lowb = (jt >= 0 or jd >= 0)
         u4 = mv3_extra(g(4))
         u5 = mv3_extra(g(5))
-        use_v15 = (not lowb) and (u5 is not None) and (u4 is not None or jb >= 0) and renpy.loadable(MV3_DIR + "base_underwear.webp")
+        use_v15 = (
+            renpy.loadable(MV3_DIR + "base_underwear.webp")
+            and (
+                ((not lowb) and (u5 is not None) and (u4 is not None or jb >= 0))
+                or ((jt >= 0) and (jd < 0) and (jb < 0) and (u4 is not None))
+            )
+        )
         tag = "l" if lowb else "m"
-        base_img = "base_lowcut.webp" if lowb else ("base_underwear.webp" if use_v15 else "base_mannequin.webp")
+        base_img = "base_underwear.webp" if use_v15 else ("base_lowcut.webp" if lowb else "base_mannequin.webp")
         base = [(0, 0), MV3_DIR + base_img]
         tuck_j = jd if jd >= 0 else jb
         if tuck_j >= 0:
