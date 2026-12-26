@@ -1,36 +1,83 @@
 # Московские контакты. name, age, role, place, circle, hours, interest, errand, reward skill, style, first line
+define family11 = (
+    ("Сергей",46,"семья · отчим","Квартира",0,7,23,"работа и дом","Спросить, как смена","persuas",1,"Я дома после шести. Если что-то сломается — зови, не жди."),
+    ("Артём",15,"семья · брат, сын мамы и отчима","Квартира",0,15,22,"школа","Спросить про уроки","intel",0,"Контрольную написал. Не идеально, но сам."),
+    ("Миша",7,"семья · брат, сын мамы и отчима","Квартира",0,13,21,"рисунки","Найти синий карандаш","artskls",0,"Смотри, это наша квартира. Вот моё окно."),
+    ("Алина",20,"семья · старшая сестра","Квартира",0,8,23,"общая комната","Разобрать общую полку","intel",2,"Твоя половина стола снова на моей. Я подвинула."))
 define people11 = (
-    ("Мама",49,"семья","Квартира",0,8,22,"семейные истории","Разобрать семейные снимки","photoskl",0,"Нашла твои старые фотографии. Помнишь, куда мы ездили тем летом?"),
+    ("Мама",44,"семья · мама","Квартира",0,7,23,"семья","Накрыть к ужину","cleaning",0,"Чайник уже стоит. К ужину, надеюсь, соберёмся все."),
     ("Саша",25,"давний друг, звукорежиссёр","ВДНХ",3,11,21,"концерты","Записать звуки фонтанов","musicprod",4,"Я всё-таки нашёл ту песню из нашей переписки. Хочешь послушать?"),
     ("Лера",23,"соседка, иллюстратор","Квартира",0,8,22,"книги и рисунок","Собрать полку для книг","hndiwrk",2,"Можешь брать с полки что угодно. Только оставляй закладки на месте."),
     ("Тимур",27,"старший бариста","Кафе",1,9,17,"кофе","Подготовить стойку к открытию","servng",1,"Я думал, навсегда запомню первый заказ. Сейчас помню только разбитую чашку."),
     ("Ника",26,"тренер","Парк",2,8,19,"бег","Разметить дорожку у пруда","run",2,"Сегодня без рекордов. Хочу просто добежать до моста до дождя."),
     ("Илья",28,"уличный фотограф","Арбат",3,12,21,"уличные портреты","Отобрать кадры для выставки","photoskl",4,"Смотри, как свет отражается в витрине. Тут можно снять целую историю."),
     ("Мира",24,"организатор турниров","Коворкинг",2,10,20,"шахматы","Расставить шахматные доски","chess",3,"Мне нужен ещё один человек на турнир. Даже если не играешь, приходи смотреть."),
-    ("Костя",30,"владелец цветочной лавки","Магазин",1,9,20,"витрины и цветы","Оформить витрину с цветами","artskls",1,"Весь день собираю букеты для других. Дома у меня один кактус."))+extra24
+    ("Костя",30,"владелец цветочной лавки","Магазин",1,9,20,"витрины и цветы","Оформить витрину с цветами","artskls",1,"Весь день собираю букеты для других. Дома у меня один кактус."))+extra24+family11
 define circles11 = ("Дом и семья","Работа","Спорт и игры","Творчество")
 define colors11 = ("#f7cf9f","#96d8cb","#a7c7ff","#d3b3ff")
-default rel11 = [70,50,0,0,0,0,0,0]+[0]*len(extra24)
-default met11 = [True,True,False,False,False,False,False,False]+[False]*len(extra24)
+default rel11 = [70,50,0,0,0,0,0,0]+[0]*len(extra24)+[75,70,65,70]
+default met11 = [True,True,False,False,False,False,False,False]+[False]*len(extra24)+[True,True,True,True]
 default rep11 = [0]*4
 default fame11 = 0
 default touches11 = {}
 default journal11 = []
 default promises11 = {}
 default fights11 = []
-default helped11 = [0]*(8+len(extra24))
-default dates11 = [0]*(8+len(extra24))
+default helped11 = [0]*(8+len(extra24)+len(family11))
+default dates11 = [0]*(8+len(extra24)+len(family11))
 default partner11 = -1
 default today11 = -1
 default selected11 = 2
 default socialpage = 0
 default socialnote = "Я могу познакомиться с людьми в разных районах Москвы. У каждого своё расписание."
-default last11 = [0]*(8+len(extra24))
+default last11 = [0]*(8+len(extra24)+len(family11))
 
 init python:
+    def kin11(i):
+        return 0<=i<len(people11) and str(people11[i][2]).startswith("семья")
+
+    def kin_pad():
+        for arr,fill in ((rel11,0),(met11,False),(helped11,0),(dates11,0),(last11,0)):
+            arr.extend([fill]*max(0,len(people11)-len(arr)))
+        for i in range(len(people11)):
+            if not kin11(i): continue
+            met11[i]=True
+            if rel11[i]<40: rel11[i]=65
+    config.after_load_callbacks.append(kin_pad)
+
+    kin_day = {
+        "Мама": ((420,540,"kitchen"),(540,1020,"hall"),(1020,1170,"kitchen"),(1170,1260,"living"),(1260,1350,"parents")),
+        "Сергей": ((440,520,"kitchen"),(1080,1170,"kitchen"),(1170,1260,"living"),(1260,1380,"parents")),
+        "Артём": ((900,1110,"boys"),(1110,1170,"kitchen"),(1170,1320,"boys")),
+        "Миша": ((450,510,"kitchen"),(780,840,"kitchen"),(840,1110,"boys"),(1110,1160,"kitchen"),(1160,1260,"living")),
+        "Алина": ((460,530,"mine"),(960,1140,"mine"),(1140,1200,"kitchen"),(1200,1260,"living"),(1260,1410,"mine"))}
+
+    def kin_present(room):
+        found=[]
+        for i,person in enumerate(people11):
+            if not kin11(i): continue
+            for start,end,where in kin_day.get(person[0],()):
+                if where==room and start<=clock<end:
+                    found.append(i)
+                    break
+        return found
+
+    def kin_blurb(room):
+        names=[people11[i][0] for i in kin_present(room)]
+        return "Сейчас здесь: "+", ".join(names) if names else "Сейчас никого"
+
+    def kin_line(name):
+        return {
+            "Мама":"Мама наливает чай и спрашивает, поела ли я.",
+            "Сергей":"Отчим спрашивает, как прошёл день, и предлагает помочь, если что-то сломалось.",
+            "Артём":"Артём ворчит про контрольную и всё-таки показывает смешное видео.",
+            "Миша":"Миша показывает рисунок школы и просит найти синий карандаш.",
+            "Алина":"Алина двигает мои учебники со своей половины стола и сразу возвращает их на место."
+        }[name]
+
     def rank11(i):
         if not met11[i]: return "Не знакомы"
-        if i==0: return "Семья"
+        if kin11(i): return "Семья"
         if i==partner11: return "В отношениях"
         n=rel11[i]
         return "Особая близость" if n>=90 else "Близкая дружба" if n>=70 else "Дружба" if n>=50 else "Знакомство" if n>=20 else "Прохлада"
@@ -65,13 +112,15 @@ init python:
         return "Нужно прийти — "+p[3] if place!=p[3] else ("С %02d до %02d"%(p[5],p[6]) if not together11(i) else "")
 
     def target11():
-        if partner11>=0: return partner11
-        if selected11>0 and met11[selected11] and rel11[selected11]>=50: return selected11
+        if partner11>=0 and not kin11(partner11): return partner11
+        if selected11>0 and not kin11(selected11) and met11[selected11] and rel11[selected11]>=50: return selected11
         return 1
 
     def dateblock11(i):
         if i in couples24: return "Уже в паре"
-        if i==0 or not met11[i]: return "Нет знакомства"
+        if not met11[i]: return "Нет знакомства"
+        if kin11(i): return "Это семья"
+        if people11[i][1]<18: return "Слишком молод"
         if partner11 not in (-1,i): return "Уже в отношениях"
         if i in fights11: return "Сначала помириться"
         if rel11[i]<50: return "Нужна дружба"
@@ -83,10 +132,11 @@ init python:
         p=people11[i]
         local=open11(i)
         if not met11[i]: return [("meet","Познакомиться",15,local)]
+        if kin11(i):
+            return [("family","Поговорить по-семейному",20,"" if place=="Квартира" else "Они дома, в квартире родителей")]
         if socialpage==7: return reply_rows23(i)
         if socialpage==6: return romance_rows22(i)
         if socialpage==1:
-            if i==0: return [("family","Поделиться переживаниями",30,"")]
             if partner11==i:
                 rows=[("date","Предложить свидание",60,dateblock11(i))]
                 if jealousy21.get(i,0): rows.append(("repair21","Обсудить ревность",25,""))
@@ -98,7 +148,7 @@ init python:
             rows.extend([("help",p[8],45,local or ("Завтра" if day<due11 else "Не хватит времени" if clock+45>p[6]*60 else "")),("cancel","Предупредить об отмене",5,"")])
         elif i in fights11: rows.append(("sorry","Извиниться за срыв встречи",15,""))
         else: rows.append(("pledge","Пообещать помочь завтра",5,"Уже помогла" if touches11.get((i,"help"))==day else ""))
-        if i!=0 and rel11[i]>=50: rows.append(("invite","Вместе в компании",60,local or ("Сначала помириться" if i in fights11 else "Нужна репутация 10" if rep11[p[4]]<10 else "")))
+        if not kin11(i) and rel11[i]>=50: rows.append(("invite","Вместе в компании",60,local or ("Сначала помириться" if i in fights11 else "Нужна репутация 10" if rep11[p[4]]<10 else "")))
         return rows
 
     def locked11(i,row):
@@ -280,7 +330,7 @@ screen social11():
             hbox:
                 spacing 9
                 for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История","Влечение","Чувства")):
-                    textbutton word action [SetVariable("selected11",target11() if idx in (5,6) and (i==0 or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
+                    textbutton word action [SetVariable("selected11",target11() if idx in (5,6) and (kin11(i) or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
             if socialpage<2:
                 hbox:
                     spacing 30

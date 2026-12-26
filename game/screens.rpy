@@ -97,7 +97,7 @@ screen city():
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
             textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
             text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
-            text "Аренда   /   день [rentday]" bold True
+            text ("Дом родителей" if lease25==0 else "Аренда   /   день [rentday]") bold True
             text ("К оплате ≈ %d ₽"%forecast25()) size 17
             text "Долг   ·   [debt] ₽" color "#f1be89"
     frame:
@@ -126,7 +126,7 @@ screen city():
                 xsize 790
                 ysize 94
                 text note size 18 yalign 0.5 xmaximum 785
-            text ((place + "    /    " + districts[places.index(place)]) if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","На мне  /  "+summary13(),"Общение")[tab-1]) size 22 bold True color "#91e3cc"
+            text (here_title() if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","На мне  /  "+summary13(),"Общение")[tab-1]) size 22 bold True color "#91e3cc"
             if tab in (2,3):
                 hbox:
                     spacing 12
