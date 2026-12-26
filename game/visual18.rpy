@@ -374,7 +374,7 @@ init -1 python:
 
         # Single canonical modular v3.2b wardrobe renderer (see modular_v3.rpy)
         if mv3_can_render(r, active_bk, underwear_only):
-            return mv3_displayable(r)
+            return mv3_displayable(r, underwear_only)
 
         # Base anatomical body & skin mask
         if build != "medium" and shape == "hourglass":

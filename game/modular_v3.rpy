@@ -1,5 +1,6 @@
 # NewLife — modular v3.2b wardrobe renderer (visual zone only) [Grok Bot]
 # 84/84 clothing & shoe layers (slots 0,1,2,3,8) on the single canonical body.
+# Catalog cards for those 84 items crop the same layers (mv3_thumb).
 # Pure Ren'Py: Composite + AlphaMask over pre-baked lossless WebP layers (no runtime PIL).
 # Does NOT touch raw15 indices, wardrobe171, slot order, gameplay or saves.
 
@@ -11,8 +12,141 @@ init -2 python:
     MV3_FLOOR_BOTTOMS = (43, 76, 78, 83)
     mv3_enabled = True
 
+    # Per-item tight crop on the 783x1728 modular layer, for catalog cards.
+    MV3_THUMB = {
+        0: (142, 324, 512, 551),
+        1: (134, 329, 527, 1044),
+        2: (146, 318, 502, 579),
+        3: (133, 274, 530, 618),
+        4: (149, 411, 497, 976),
+        5: (189, 341, 425, 1058),
+        6: (200, 625, 393, 340),
+        7: (201, 634, 391, 337),
+        8: (201, 641, 389, 920),
+        9: (201, 634, 392, 927),
+        10: (161, 325, 475, 552),
+        11: (155, 305, 485, 558),
+        16: (126, 264, 543, 631),
+        17: (150, 324, 493, 569),
+        18: (131, 300, 538, 1029),
+        19: (119, 301, 556, 634),
+        20: (157, 323, 480, 542),
+        21: (108, 286, 578, 1047),
+        22: (150, 330, 498, 555),
+        23: (137, 301, 524, 1040),
+        24: (119, 297, 562, 936),
+        25: (155, 320, 484, 551),
+        26: (254, 377, 302, 242),
+        27: (164, 320, 466, 549),
+        28: (153, 317, 491, 552),
+        29: (160, 321, 476, 554),
+        30: (156, 325, 483, 546),
+        31: (254, 397, 287, 293),
+        32: (163, 251, 467, 613),
+        33: (249, 401, 306, 264),
+        34: (158, 322, 478, 561),
+        35: (162, 304, 470, 567),
+        36: (200, 640, 395, 331),
+        37: (200, 635, 394, 316),
+        38: (180, 627, 437, 768),
+        39: (152, 634, 489, 707),
+        40: (201, 623, 392, 620),
+        41: (202, 633, 391, 332),
+        42: (201, 637, 392, 316),
+        43: (184, 630, 432, 1025),
+        44: (161, 639, 474, 450),
+        45: (200, 641, 393, 338),
+        46: (200, 405, 394, 610),
+        47: (155, 392, 491, 989),
+        48: (191, 374, 436, 1253),
+        49: (140, 390, 517, 987),
+        50: (208, 337, 378, 864),
+        51: (203, 407, 389, 588),
+        52: (205, 391, 385, 616),
+        53: (133, 338, 527, 1257),
+        54: (142, 400, 520, 1004),
+        55: (153, 355, 495, 1060),
+        76: (201, 634, 395, 977),
+        77: (200, 634, 393, 881),
+        78: (193, 634, 408, 999),
+        79: (198, 631, 395, 918),
+        80: (201, 629, 392, 920),
+        81: (201, 631, 392, 878),
+        82: (203, 629, 385, 972),
+        83: (205, 629, 384, 986),
+        84: (165, 628, 463, 787),
+        85: (209, 639, 378, 902),
+        106: (247, 1557, 304, 102),
+        107: (226, 1346, 342, 317),
+        108: (238, 1182, 323, 479),
+        109: (236, 1559, 325, 98),
+        110: (247, 1563, 303, 97),
+        111: (259, 1420, 281, 242),
+        112: (232, 1485, 325, 172),
+        113: (251, 1391, 296, 269),
+        114: (238, 1510, 322, 151),
+        115: (235, 991, 330, 669),
+        146: (202, 406, 388, 591),
+        147: (253, 399, 303, 306),
+        148: (201, 621, 392, 384),
+        149: (201, 391, 391, 580),
+        150: (121, 393, 558, 1012),
+        151: (201, 626, 392, 565),
+        152: (251, 369, 295, 252),
+        153: (201, 635, 392, 872),
+        166: (142, 322, 510, 567),
+        167: (152, 301, 489, 595),
+        168: (249, 395, 297, 256),
+        169: (241, 354, 316, 287),
+    }
+
+    # Slot windows for catalog cards of the fitted extra layers (lingerie, hose, jewelry, makeup).
+    MV3_EXTRA_CROP = {
+        4: (190, 650, 420, 330),
+        5: (230, 380, 340, 310),
+        6: (200, 930, 400, 650),
+        7: (200, 930, 400, 720),
+        9: (280, 150, 230, 240),
+        11: (300, 110, 190, 210),
+    }
+
+    def mv3_thumb(j, w, h):
+        """Catalog card. Clothing uses the canonical layer; lingerie, hose, jewelry
+        and makeup use the fitted extra layer. Hair stays on the legacy card."""
+        box = MV3_THUMB.get(j)
+        if box:
+            path = mv3_item(j, "front") if j in MV3_SPLIT_COATS else mv3_item(j)
+            if not path:
+                return None
+            x, y, cw, ch = box
+            return Transform(Crop((x, y, cw, ch), path), xysize=(int(w), int(h)), fit="contain")
+        meta = V18_ITEMS.get(j)
+        crop = MV3_EXTRA_CROP.get(meta.get("slot")) if meta else None
+        path = mv3_extra(j)
+        if not crop or not path:
+            return None
+        x, y, cw, ch = crop
+        return Transform(Crop((x, y, cw, ch), path), xysize=(int(w), int(h)), fit="contain")
+
+
     def mv3_item(j, part=None):
         p = MV3_DIR + "items/i%03d%s.webp" % (j, ("_" + part) if part else "")
+        return p if renpy.loadable(p) else None
+
+    def mv3_extra(j):
+        if j is None or j < 0 or j not in V18_ITEMS:
+            return None
+        p = MV3_DIR + "extra/i%03d.webp" % j
+        if renpy.loadable(p):
+            return p
+        meta = V18_ITEMS[j]
+        sub = meta.get("subtype")
+        if sub == "jewelry":
+            p = "art/v18_acc/%s.webp" % meta["code"]
+        elif sub == "makeup":
+            p = "art/v18_makeup/%s.webp" % meta["code"]
+        else:
+            return None
         return p if renpy.loadable(p) else None
 
     def mv3_has(j):
@@ -23,7 +157,7 @@ init -2 python:
         return mv3_item(j) is not None
 
     def mv3_can_render(r, bk=None, underwear_only=False):
-        if not mv3_enabled or underwear_only:
+        if not mv3_enabled:
             return False
         if not r or len(r) < 12:
             return False
@@ -33,10 +167,12 @@ init -2 python:
                 return False
         return True
 
-    def mv3_displayable(r):
+    def mv3_displayable(r, underwear_only=False):
         def g(s):
             return r[s] if r[s] in V18_ITEMS else -1
         jj, jt, jb, jd, js = g(0), g(1), g(2), g(3), g(8)
+        if underwear_only:
+            jj = jt = jb = jd = js = -1
         if jd >= 0:
             jb = -1  # dress replaces bottom (same as legacy priority)
 
@@ -53,8 +189,9 @@ init -2 python:
         masks = []
         if tuck_j >= 0:
             masks.append(MV3_DIR + "tuck/erase_%s_i%03d.webp" % (tag, tuck_j))
-        if js >= 0:
-            masks.append(MV3_DIR + "tuck/erase_i%03d.webp" % js)
+        # Shoe erase masks (tuck/erase_iNNN) are wider than the shoe sprites and
+        # cut the foot out of open toes, pump throats and boot collars. The shoe
+        # layer covers the foot; toes do not hang past the sole.
         for ep in masks:
             if renpy.loadable(ep):
                 body = AlphaMask(body, ep)
@@ -64,9 +201,12 @@ init -2 python:
             if p:
                 stack.extend([(0, 0), p])
 
-        # 2. Long coat back lining
+        # 2. Long coat back lining, then hose and underwear (under the clothes)
         if jj in MV3_SPLIT_COATS:
             put(mv3_item(jj, "back_lining"))
+        put(mv3_extra(g(7) if g(7) >= 0 else g(6)))
+        put(mv3_extra(g(4)))
+        put(mv3_extra(g(5)))
 
         # 3-4. Bottom / dress + shoes
         boots_over = (js in MV3_BOOTS_OVER and jb >= 0 and jb not in MV3_FLOOR_BOTTOMS)
@@ -84,5 +224,7 @@ init -2 python:
             put(mv3_item(jt))
         if jj >= 0:
             put(mv3_item(jj, "front") if jj in MV3_SPLIT_COATS else mv3_item(jj))
+        put(mv3_extra(g(9)))
+        put(mv3_extra(g(11)))
         put(MV3_DIR + "hair_front.webp")
         return Composite((783, 1728), *stack)
