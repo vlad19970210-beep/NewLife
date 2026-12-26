@@ -1,5 +1,5 @@
-# NewLife — modular v3.2b wardrobe renderer (visual zone only) [Grok Bot]
-# 84/84 clothing & shoe layers (slots 0,1,2,3,8) on the single canonical body.
+# NewLife — modular v3.3 wardrobe renderer (visual zone only) [Grok Bot]
+# 84/84 clothing & shoe layers (slots 0,1,2,3,8) + 32/32 underwear layers (slots 4,5) on canonical v15 mannequin.
 # Catalog cards for those 84 items crop the same layers (mv3_thumb).
 # Pure Ren'Py: Composite + AlphaMask over pre-baked lossless WebP layers (no runtime PIL).
 # Does NOT touch raw15 indices, wardrobe171, slot order, gameplay or saves.
@@ -102,8 +102,8 @@ init -2 python:
 
     # Slot windows for catalog cards of the fitted extra layers (lingerie, hose, jewelry, makeup).
     MV3_EXTRA_CROP = {
-        4: (190, 650, 420, 330),
-        5: (230, 380, 340, 310),
+        4: (204, 700, 384, 190),
+        5: (240, 380, 312, 202),
         6: (200, 930, 400, 650),
         7: (200, 930, 400, 720),
         9: (280, 150, 230, 240),
@@ -176,10 +176,15 @@ init -2 python:
         if jd >= 0:
             jb = -1  # dress replaces bottom (same as legacy priority)
 
-        # 1. Base body: low-cut (bare-skin chest) under any top/dress, else neutral mannequin
+        # 1. Base body: low-cut under any top/dress; canonical v15 mannequin (base_underwear)
+        # when modular underwear covers exposed zones; safe fallback to base_mannequin if uncovered.
         lowb = (jt >= 0 or jd >= 0)
+        u4 = mv3_extra(g(4))
+        u5 = mv3_extra(g(5))
+        use_v15 = (not lowb) and (u5 is not None) and (u4 is not None or jb >= 0) and renpy.loadable(MV3_DIR + "base_underwear.webp")
         tag = "l" if lowb else "m"
-        base = [(0, 0), MV3_DIR + ("base_lowcut.webp" if lowb else "base_mannequin.webp")]
+        base_img = "base_lowcut.webp" if lowb else ("base_underwear.webp" if use_v15 else "base_mannequin.webp")
+        base = [(0, 0), MV3_DIR + base_img]
         tuck_j = jd if jd >= 0 else jb
         if tuck_j >= 0:
             pp = MV3_DIR + "tuck/patch_%s_i%03d.webp" % (tag, tuck_j)
@@ -205,8 +210,10 @@ init -2 python:
         if jj in MV3_SPLIT_COATS:
             put(mv3_item(jj, "back_lining"))
         put(mv3_extra(g(7) if g(7) >= 0 else g(6)))
-        put(mv3_extra(g(4)))
-        put(mv3_extra(g(5)))
+        if jb < 0 and jd < 0:
+            put(u4)
+        if jt < 0 and jd < 0:
+            put(u5)
 
         # 3-4. Bottom / dress + shoes
         boots_over = (js in MV3_BOOTS_OVER and jb >= 0 and jb not in MV3_FLOOR_BOTTOMS)
