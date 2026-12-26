@@ -59,6 +59,7 @@ init python:
         outer=wear13[0] if use13 else -1
         warmth=(14 if outer in (3,16,18,19,21,22) else 9 if outer>=0 else 0)
         if use13 and wear13[7]>=0: warmth+=2
+        elif use13 and wear13[6]>=0: warmth+=1
         return weather25()+warmth
 
     def odour25():
@@ -172,7 +173,7 @@ init python:
             if open_date20(): return "Идёт встреча"
         if k in ("w25rest","w25care","w25brush") and place!=home25(): return "Только дома"
         if k=="w25pill":
-            if plan12 or expecting12: return "Планирование или беременность"
+            if plan12 or pending25 or expecting12: return "Планирование или беременность"
             if pillday25==day: return "Уже принято"
             if not pills25: return "Нет запаса"
         if k=="w25test":

@@ -54,6 +54,16 @@ init python:
         welltick25("run",60)
         assert sprain25 and blocked25("run")
         today11=partner11=1
+        policy25=1
+        for n in range(3):
+            care25("w25pill")
+            assert streak25==n+1 and lockcare25("w25pill")
+            if n<2: day+=1
+        assert not planok25()
+        day+=2
+        wellnight25()
+        assert not streak25 and planok25()
+        policy25=0
         used10["date10"]=1
         mindpage=2
         assert safe25()
