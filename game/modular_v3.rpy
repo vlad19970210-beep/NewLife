@@ -155,8 +155,9 @@ init -2 python:
         masks = []
         if tuck_j >= 0:
             masks.append(MV3_DIR + "tuck/erase_%s_i%03d.webp" % (tag, tuck_j))
-        if js >= 0:
-            masks.append(MV3_DIR + "tuck/erase_i%03d.webp" % js)
+        # Shoe erase masks (tuck/erase_iNNN) are wider than the shoe sprites and
+        # cut the foot out of open toes, pump throats and boot collars. The shoe
+        # layer covers the foot; toes do not hang past the sole.
         for ep in masks:
             if renpy.loadable(ep):
                 body = AlphaMask(body, ep)
