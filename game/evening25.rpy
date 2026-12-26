@@ -15,7 +15,7 @@ define -10 nightlife25 = (
     ("Отель «Фонари»","hotel",15,24,0,1100,"Снять номер до утра","Из номера видны крыши Таганки. В стоимость входит завтрак."))
 # name, zone, daily rate, move cost, sleep mood
 define -10 rentals25 = (
-    ("Квартира",0,500,0,0),
+    ("Квартира",0,0,0,0),
     ("Студия у парка",6,700,1400,2),
     ("Лофт на Чистых",4,950,2600,4),
     ("Апартаменты в Сити",5,1400,4900,6))
@@ -62,7 +62,7 @@ init python:
         return ""
 
     def move25(i):
-        global lease25,money,clock,moved25,place,tab,note,nearby24,water,fullness
+        global lease25,money,clock,moved25,place,tab,note,nearby24,water,fullness,homeroom
         if i not in range(len(rentals25)) or move_lock25(i): return
         before=snap10()
         money-=movefee26(i)
@@ -73,9 +73,11 @@ init python:
         fullness=clamp(fullness-6)
         place=home25()
         tab=0
+        if i==0:
+            homeroom="hall"
         nearby24=-1
         gl_tick("move25",60,before)
-        note="Переехала · %s. Следующая аренда при этой ставке — %d ₽."%(place,forecast25())
+        note="Я снова у родителей. Аренды нет." if i==0 else "Переехала · %s. Следующая аренда при этой ставке — %d ₽."%(place,forecast25())
         journal18(note)
 
     def zone_places25(z):
@@ -268,17 +270,17 @@ screen housing25():
             for n25,h25 in enumerate(rentals25):
                 button:
                     xysize (1110,92)
-                    action Confirm("Переехать? Плата за переезд %d ₽. Аренда %d ₽ за ночь."%(movefee26(n25),rent26(n25)),Return(n25))
+                    action Confirm("Вернуться к родителям? Переезд бесплатный." if n25==0 else "Переехать? Плата за переезд %d ₽. Аренда %d ₽ за ночь."%(movefee26(n25),rent26(n25)),Return(n25))
                     sensitive (not move_lock25(n25))
                     hbox:
                         spacing 20
                         vbox:
                             xsize 345
-                            text h25[0] bold True size 21
+                            text ("Дом родителей" if n25==0 else h25[0]) bold True size 21
                             text zones24[h25[1]][0] size 17 color "#bacdda"
                         vbox:
                             xsize 430
-                            text ("В собственности" if n25 in deeds26 else "%d ₽ за ночь · %d ₽ в неделю"%(rent26(n25),7*rent26(n25))) size 19
+                            text ("Живу с родителями · без аренды" if n25==0 else "В собственности" if n25 in deeds26 else "%d ₽ за ночь · %d ₽ в неделю"%(rent26(n25),7*rent26(n25))) size 19
                             text ("Настроение после сна дома +%d"%h25[4]) size 16 color "#91e3cc"
                         text (move_lock25(n25) or "Переезд · %d ₽"%movefee26(n25)) size 18 color "#efd2a8" yalign 0.5
 
