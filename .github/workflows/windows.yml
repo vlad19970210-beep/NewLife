@@ -1,0 +1,27 @@
+name: NewLife 0.25 Windows
+on:
+  push:
+    branches: [gameplay-0.25]
+permissions:
+  contents: read
+jobs:
+  gameplay:
+    runs-on: windows-2022
+    timeout-minutes: 9
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify SDK
+        run: ./qa/windows.ps1 sdk
+      - name: Lint and package
+        run: ./qa/windows.ps1 package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NewLife-0.25-Windows
+          path: ${{ runner.temp }}/dist/*-win.zip
+          if-no-files-found: error
+          compression-level: 0
