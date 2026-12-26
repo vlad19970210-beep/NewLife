@@ -63,6 +63,7 @@ init python:
 
     def move25(i):
         global lease25,money,clock,moved25,place,tab,note,nearby24,water,fullness,homeroom
+        was=lease25
         if i not in range(len(rentals25)) or move_lock25(i): return
         before=snap10()
         money-=movefee26(i)
@@ -77,7 +78,12 @@ init python:
             homeroom="hall"
         nearby24=-1
         gl_tick("move25",60,before)
-        note="Я снова у родителей. Аренды нет." if i==0 else "Переехала · %s. Следующая аренда при этой ставке — %d ₽."%(place,forecast25())
+        if i==0:
+            note="Мама открывает дверь. «Комната на месте». Аренды нет."
+        else:
+            note="Переехала · %s. Следующая аренда при этой ставке — %d ₽."%(place,forecast25())
+            if was==0:
+                note+=" Мама суёт контейнер с едой. «Звони. Комната тебя ждёт»."
         journal18(note)
 
     def zone_places25(z):
