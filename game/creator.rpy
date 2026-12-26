@@ -327,43 +327,71 @@ init python:
             madeup = is_on
             cosmetic9 = code9
 
+define creator_ui_hair_swatches = {
+    "pink": "#e28cb0", "brunette": "#604030", "chestnut": "#926044", "blonde": "#dcc59c",
+    "platinum": "#f2f4fa", "redhead": "#c66c3e", "ash": "#c2c6ce", "black": "#292b33",
+}
+define creator_ui_eye_swatches = {
+    "brown": "#79502f", "green": "#5d9468", "grey": "#929ca5",
+    "blue": "#5c9bc5", "hazel": "#9b8145", "amber": "#c98c32",
+}
+define creator_ui_skin_swatches = {
+    "porcelain": "#f6e2dc", "natural": "#e8c3a8", "peach": "#efc09f",
+    "olive": "#c9ad83", "tan": "#c99570", "deep_tan": "#986344",
+}
+
 style creator_chip is edit_button:
     padding (9, 5)
-    background "#1d3144"
-    hover_background "#35536d"
-    selected_background "#256258"
+    background Frame("art/ui/btn_dark_idle.webp", 12, 12)
+    hover_background Frame("art/ui/btn_dark_hover.webp", 12, 12)
+    selected_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    selected_idle_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    selected_hover_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    insensitive_background Frame("art/ui/btn_dark_idle.webp", 12, 12)
 
 style creator_chip_text is edit_button_text:
     size 14
     color "#edf3f7"
-    selected_color "#b7ffe5"
+    hover_color "#ffffff"
+    selected_color "#e0fff3"
+    selected_hover_color "#ffffff"
+    insensitive_color "#aab8c5"
+    xalign 0.5
+    text_align 0.5
 
 style creator_tab is edit_button:
     padding (18, 9)
-    background "#162636"
-    hover_background "#264059"
-    selected_background "#256258"
+    background Frame("art/ui/btn_dark_idle.webp", 12, 12)
+    hover_background Frame("art/ui/btn_dark_hover.webp", 12, 12)
+    selected_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    selected_idle_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    selected_hover_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    insensitive_background Frame("art/ui/btn_dark_idle.webp", 12, 12)
 
 style creator_tab_text is edit_button_text:
     size 16
     bold True
-    color "#c8d9e6"
-    selected_color "#d4fff0"
+    color "#dce5ec"
+    hover_color "#ffffff"
+    selected_color "#e0fff3"
+    selected_hover_color "#ffffff"
 
 screen creator_ui(in_game=False):
     style_prefix "edit"
-    add Solid("#0d1722")
+    add "art/ui/studio_bg_1280.webp"
     # Header
     text "МОСКВА   /   НОВАЯ ЖИЗНЬ" pos (28, 14) color "#91e3cc" size 14 bold True
     text "Редактор персонажа" pos (28, 32) size 28 bold True color "#f6f3ef"
     hbox:
-        pos (884, 22)
+        xpos 1252
+        xanchor 1.0
+        ypos 22
         spacing 10
-        textbutton "Случайный образ" action Function(randomize_creator16, in_game) text_size 15 padding (14, 7)
+        textbutton "Случайный образ" action Function(randomize_creator16, in_game) text_size 15 padding (14, 7) style "creator_chip" text_style "creator_chip_text"
         if in_game:
-            textbutton "Закрыть" action Hide("creator_modal") text_size 15 padding (14, 7)
+            textbutton "Закрыть" action Hide("creator_modal") text_size 15 padding (14, 7) style "creator_chip" text_style "creator_chip_text"
         else:
-            textbutton "В меню" action MainMenu(confirm=True) text_size 15 padding (14, 7)
+            textbutton "В меню" action MainMenu(confirm=True) text_size 15 padding (14, 7) style "creator_chip" text_style "creator_chip_text"
 
     # Left live realistic preview column
     hbox:
@@ -377,10 +405,9 @@ screen creator_ui(in_game=False):
         pos (28, 112)
         xysize (288, 536)
         padding (6, 4)
-        background "#182838"
+        background "art/ui/pedestal_creator.webp"
         fixed:
             xysize (276, 528)
-            add Solid("#fffefe") pos (3, 2) xysize (270, 524)
             for pic, xx, yy in hero_layers16("base" if creator_show_lingerie else start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom, lingerie=start_lingerie, stockings=start_stockings, wear=creator_outfit_wear(), prefer_creator_hair=True):
                 add pic pos (xx, yy)
 
@@ -388,7 +415,7 @@ screen creator_ui(in_game=False):
         pos (28, 654)
         xysize (288, 50)
         padding (8, 5)
-        background "#152333"
+        background Frame("art/ui/panel_dark.webp", 22, 22)
         vbox:
             align (0.5, 0.5)
             spacing 1
@@ -399,131 +426,214 @@ screen creator_ui(in_game=False):
         pos (332, 74)
         spacing 8
         textbutton "1. Лицо и волосы" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 0) action SetVariable("creator_tab", 0)
-        textbutton "2. Фигура и кожа" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
+        textbutton "2. Рост и кожа" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
         textbutton "3. Гардероб и архетип" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
 
     frame:
         pos (332, 116)
         xysize (920, 526)
-        padding (18, 14)
-        background "#132130"
+        padding (14, 14)
+        background Frame("art/ui/panel_dark.webp", 22, 22)
         if creator_tab == 0:
-            vbox:
-                spacing 10
-                hbox:
-                    spacing 18
-                    vbox:
-                        spacing 3
-                        text "Имя" size 14 color "#a6bbc9"
-                        frame:
-                            background "#0d1722"
-                            padding (10, 5)
-                            xysize (250, 38)
-                            input value VariableInputValue("hero") length 14 pixel_width 226 allow "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- " size 18 color "#91e3cc"
-                    vbox:
-                        spacing 3
-                        text "Возраст" size 14 color "#a6bbc9"
-                        hbox:
-                            spacing 8
-                            textbutton "−" action SetVariable("years", max(18, years - 1)) sensitive (years > 18) padding (11, 5) text_size 17
-                            text str(years) size 20 yalign 0.5 color "#f6f3ef"
-                            textbutton "+" action SetVariable("years", min(29, years + 1)) sensitive (years < 29) padding (11, 5) text_size 17
-                    vbox:
-                        spacing 3
-                        text "Макияж" size 14 color "#a6bbc9"
-                        hbox:
-                            spacing 6
-                            for idx, mk in enumerate(creator_makeups):
-                                textbutton mk[0] style "creator_chip" text_style "creator_chip_text" selected (start_makeup == idx) action Function(set_makeup16, idx, in_game)
+            viewport:
+                id "creator_ui_scroll_0"
+                xysize (892, 498)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                spacing 8
+                vscrollbar_xsize 7
+                vscrollbar_unscrollable "hide"
+                vscrollbar_base_bar Solid("#2c3d4e")
+                vscrollbar_thumb Solid("#91b8ae")
+                vscrollbar_hover_thumb Solid("#c2f5e5")
+                vbox:
+                    spacing 14
+                    hbox:
+                        spacing 18
+                        vbox:
+                            spacing 3
+                            text "Имя" size 14 color "#c0ced9"
+                            frame:
+                                background Frame("art/ui/input_dark.webp", 12, 12)
+                                padding (10, 5)
+                                xysize (250, 38)
+                                input value VariableInputValue("hero") length 14 pixel_width 226 allow "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- " size 18 color "#91e3cc"
+                        vbox:
+                            spacing 3
+                            text "Возраст" size 14 color "#c0ced9"
+                            hbox:
+                                spacing 8
+                                textbutton "−" action SetVariable("years", max(18, years - 1)) sensitive (years > 18) padding (11, 5) text_size 17 style "creator_chip" text_style "creator_chip_text"
+                                text str(years) size 20 yalign 0.5 color "#f6f3ef"
+                                textbutton "+" action SetVariable("years", min(29, years + 1)) sensitive (years < 29) padding (11, 5) text_size 17 style "creator_chip" text_style "creator_chip_text"
+                        vbox:
+                            spacing 3
+                            text "Макияж" size 14 color "#c0ced9"
+                            hbox:
+                                spacing 6
+                                for idx, mk in enumerate(creator_makeups):
+                                    textbutton mk[0] style "creator_chip" text_style "creator_chip_text" selected (start_makeup == idx) action Function(set_makeup16, idx, in_game)
 
-                text ("Причёска (10):  " + hairstyle_label16()) size 15 bold True color "#f6f3ef"
-                grid 5 2:
-                    spacing 6
-                    for row in creator_hairstyles:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (hair_style == row[0]) action Function(set_hairstyle16, row[0])
+                    text ("Причёска (10):  " + hairstyle_label16()) size 15 bold True color "#f6f3ef"
+                    grid 5 2:
+                        spacing 6
+                        for row in creator_hairstyles:
+                            textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (hair_style == row[0]) action Function(set_hairstyle16, row[0])
 
-                text ("Цвет волос (8):  " + hair_label16()) size 15 bold True color "#f6f3ef"
-                hbox:
-                    spacing 6
-                    for row in creator_hairs:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" selected (hair_id == row[0]) action Function(set_hair16, row[0])
+                    text ("Цвет волос (8):  " + hair_label16()) size 15 bold True color "#f6f3ef"
+                    grid 4 2:
+                        spacing 7
+                        for row in creator_hairs:
+                            button:
+                                style "creator_chip"
+                                xysize (212, 34)
+                                padding (12, 4)
+                                selected (hair_id == row[0])
+                                action Function(set_hair16, row[0])
+                                hbox:
+                                    yalign 0.5
+                                    spacing 10
+                                    fixed:
+                                        xysize (20, 20)
+                                        yalign 0.5
+                                        add AlphaMask(Transform(Solid(creator_ui_hair_swatches[row[0]]), xysize=(20, 20)), "art/ui/swatch_mask.webp")
+                                        add "art/ui/swatch_ring.webp"
+                                    text row[1] style "creator_chip_text" yalign 0.5
 
-                text ("Цвет глаз (6):  " + eye_label16()) size 15 bold True color "#f6f3ef"
-                hbox:
-                    spacing 7
-                    for row in creator_eyes:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 116 selected (eye_color == row[0]) action Function(set_eye16, row[0])
+                    text ("Цвет глаз (6):  " + eye_label16()) size 15 bold True color "#f6f3ef"
+                    hbox:
+                        spacing 7
+                        for row in creator_eyes:
+                            button:
+                                style "creator_chip"
+                                xysize (140, 34)
+                                padding (12, 4)
+                                selected (eye_color == row[0])
+                                action Function(set_eye16, row[0])
+                                hbox:
+                                    yalign 0.5
+                                    spacing 10
+                                    fixed:
+                                        xysize (20, 20)
+                                        yalign 0.5
+                                        add AlphaMask(Transform(Solid(creator_ui_eye_swatches[row[0]]), xysize=(20, 20)), "art/ui/swatch_mask.webp")
+                                        add "art/ui/swatch_ring.webp"
+                                    text row[1] style "creator_chip_text" yalign 0.5
 
-                text ("Форма и размер губ (10):  " + lip_label16()) size 15 bold True color "#f6f3ef"
-                grid 5 2:
-                    spacing 6
-                    for row in creator_lips:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (lip_shape == row[0]) action Function(set_lip16, row[0])
+                    text ("Форма и размер губ (10):  " + lip_label16()) size 15 bold True color "#f6f3ef"
+                    grid 5 2:
+                        spacing 6
+                        for row in creator_lips:
+                            textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (lip_shape == row[0]) action Function(set_lip16, row[0])
 
         elif creator_tab == 1:
-            vbox:
-                spacing 11
-                hbox:
-                    spacing 14
-                    text ("Рост:  " + height_label16()) size 16 bold True color "#f6f3ef" yalign 0.5
-
-                hbox:
-                    spacing 6
-                    for row in creator_heights:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 103 selected (height_id == row[0]) action Function(set_height16, row[0])
-
-                text ("Тон кожи (6):  " + skin_label16()) size 15 bold True color "#f6f3ef"
-                hbox:
-                    spacing 7
-                    for row in creator_skins:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 140 selected (skin_tone == row[0]) action Function(set_skin16, row[0])
-
-        elif creator_tab == 2:
-            vbox:
+            viewport:
+                id "creator_ui_scroll_1"
+                xysize (892, 498)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
                 spacing 8
-                text ("1. Основная одежда (15):  " + outfit_label16()) size 15 bold True color "#f6f3ef"
-                grid 3 5:
-                    spacing 5
-                    for code, title, items in creator_outfits:
-                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 288 selected (start_outfit == code) action Function(set_outfit16, code, in_game)
-
-                text ("2. Нижнее бельё (5):  " + lingerie_label16()) size 15 bold True color "#ffb5ce"
-                hbox:
-                    spacing 6
-                    for code, title, brf_id, bra_id in creator_lingeries:
-                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_lingerie == code) action Function(set_lingerie16, code, in_game)
-
-                text ("3. Чулки (5):  " + stockings_label16()) size 15 bold True color "#ffb5ce"
-                hbox:
-                    spacing 6
-                    for code, title, st_id in creator_stockings:
-                        textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_stockings == code) action Function(set_stockings16, code, in_game)
-
-                $ _cfset = check_full_set_bonus(creator_outfit_wear())
-                if _cfset["active"]:
-                    text ("★ " + _cfset["label"]) size 13 bold True color "#ffe08a"
-                if not in_game:
+                vscrollbar_xsize 7
+                vscrollbar_unscrollable "hide"
+                vscrollbar_base_bar Solid("#2c3d4e")
+                vscrollbar_thumb Solid("#91b8ae")
+                vscrollbar_hover_thumb Solid("#c2f5e5")
+                vbox:
+                    spacing 16
                     hbox:
-                        spacing 10
-                        text ("Архетип (8 шаблонов / 10 в игре):  " + types_ru[persona] + "  ·  " + path_hints[persona]) size 13 bold True color types_accent[persona] yalign 0.5
-                        textbutton "Очки (10)" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
-                        textbutton "Характер" action Show("personality10") style "creator_chip" text_style "creator_chip_text"
-                    grid 4 2:
-                        spacing 5
-                        for i, title in enumerate(types_ru):
-                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 214 selected (persona == i) action Function(select_template, i)
+                        spacing 14
+                        text ("Рост:  " + height_label16()) size 16 bold True color "#f6f3ef" yalign 0.5
+
                     hbox:
                         spacing 6
-                        text "Город:" size 13 color "#a6bbc9" yalign 0.5
-                        for i, row in enumerate(origins):
-                            textbutton row[0] style "creator_chip" text_style "creator_chip_text" selected (city_id == i) action Function(origin14, i)
+                        for row in creator_heights:
+                            textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 103 ysize 42 selected (height_id == row[0]) action Function(set_height16, row[0])
+
+                    text ("Тон кожи (6):  " + skin_label16()) size 15 bold True color "#f6f3ef"
+                    grid 3 2:
+                        spacing 8
+                        for row in creator_skins:
+                            button:
+                                style "creator_chip"
+                                xysize (282, 54)
+                                padding (12, 4)
+                                selected (skin_tone == row[0])
+                                action Function(set_skin16, row[0])
+                                hbox:
+                                    yalign 0.5
+                                    spacing 10
+                                    fixed:
+                                        xysize (20, 20)
+                                        yalign 0.5
+                                        add AlphaMask(Transform(Solid(creator_ui_skin_swatches[row[0]]), xysize=(20, 20)), "art/ui/swatch_mask.webp")
+                                        add "art/ui/swatch_ring.webp"
+                                    text row[1] style "creator_chip_text" yalign 0.5
+
+        elif creator_tab == 2:
+            viewport:
+                id "creator_ui_scroll_2"
+                xysize (892, 498)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                spacing 8
+                vscrollbar_xsize 7
+                vscrollbar_unscrollable "hide"
+                vscrollbar_base_bar Solid("#2c3d4e")
+                vscrollbar_thumb Solid("#91b8ae")
+                vscrollbar_hover_thumb Solid("#c2f5e5")
+                vbox:
+                    spacing 8
+                    text ("1. Основная одежда (15):  " + outfit_label16()) size 15 bold True color "#f6f3ef"
+                    grid 3 5:
+                        spacing 5
+                        for code, title, items in creator_outfits:
+                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 288 selected (start_outfit == code) action Function(set_outfit16, code, in_game)
+
+                    text ("2. Нижнее бельё (5):  " + lingerie_label16()) size 15 bold True color "#ffb5ce"
+                    hbox:
+                        spacing 6
+                        for code, title, brf_id, bra_id in creator_lingeries:
+                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_lingerie == code) action Function(set_lingerie16, code, in_game)
+
+                    text ("3. Чулки (5):  " + stockings_label16()) size 15 bold True color "#ffb5ce"
+                    hbox:
+                        spacing 6
+                        for code, title, st_id in creator_stockings:
+                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_stockings == code) action Function(set_stockings16, code, in_game)
+
+                    $ _cfset = check_full_set_bonus(creator_outfit_wear())
+                    if _cfset["active"]:
+                        text ("★ " + _cfset["label"]) size 13 bold True color "#ffe08a"
+                    if not in_game:
+                        hbox:
+                            spacing 10
+                            text ("Архетип (8 шаблонов / 10 в игре):  " + types_ru[persona] + "  ·  " + path_hints[persona]) size 13 bold True color types_accent[persona] yalign 0.5
+                            textbutton "Очки (10)" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
+                            textbutton "Характер" action Show("personality10") style "creator_chip" text_style "creator_chip_text"
+                        grid 4 2:
+                            spacing 5
+                            for i, title in enumerate(types_ru):
+                                textbutton title style "creator_chip" text_style "creator_chip_text" xsize 214 selected (persona == i) action Function(select_template, i)
+                        hbox:
+                            spacing 6
+                            text "Город:" size 13 color "#c0ced9" yalign 0.5
+                            for i, row in enumerate(origins):
+                                textbutton row[0] style "creator_chip" text_style "creator_chip_text" selected (city_id == i) action Function(origin14, i)
 
     # Bottom action bar
     if in_game:
-        textbutton "Сохранить изменения" pos (984, 654) action Function(apply_creator_to_game, True) background "#256258" hover_background "#358677" padding (26, 12) text_size 18
+        textbutton "Сохранить изменения" pos (984, 654) action Function(apply_creator_to_game, True) background Frame("art/ui/btn_dark_selected.webp", 12, 12) hover_background Frame("art/ui/btn_dark_hover.webp", 12, 12) text_color "#ffffff" padding (26, 12) text_size 18
     else:
-        text "Бирюлёво Восточное  ·  800 ₽  ·  7 дней до оплаты аренды" pos (332, 666) size 15 color "#a6bbc9"
-        textbutton "Начать игру в Москве  →" pos (946, 652) action [Function(apply_creator_to_game, False), Return(True)] background "#256258" hover_background "#358677" padding (26, 12) text_size 18
+        frame:
+            pos (332, 654)
+            xysize (590, 50)
+            padding (14, 0)
+            background Frame("art/ui/panel_dark.webp", 22, 22)
+            text "Бирюлёво Восточное  ·  800 ₽  ·  7 дней до оплаты аренды" yalign 0.5 size 15 color "#d5e0e8"
+        textbutton "Начать игру в Москве  →" pos (946, 652) action [Function(apply_creator_to_game, False), Return(True)] background Frame("art/ui/btn_dark_selected.webp", 12, 12) hover_background Frame("art/ui/btn_dark_hover.webp", 12, 12) text_color "#ffffff" padding (26, 12) text_size 18
 
 screen creator_modal():
     modal True

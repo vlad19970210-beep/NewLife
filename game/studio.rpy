@@ -101,20 +101,28 @@ screen art15():
     zorder 170
     modal True
     key "game_menu" action Hide("art15")
-    add Solid("#111a28")
+    add "art/ui/studio_bg_1280.webp"
     add Transform("art/moscow.png",xysize=(1140,642)) pos (70,6)
-    text "МОСКВА    /    Студийные эскизы" pos (70,668) size 21
-    textbutton "Закрыть" pos (1070,660) action Hide("art15")
+    frame:
+        pos (70,660)
+        xysize (1140,50)
+        padding (0,0)
+        background Frame("art/ui/panel_dark.webp", 22, 22)
+        text "МОСКВА    /    Студийные эскизы" xpos 16 yalign 0.5 size 21 color "#f6f3ef"
+    textbutton "Закрыть" pos (1070,666) action Hide("art15") style "studio_button" text_style "studio_button_text"
 
 style studio_button is edit_button:
     padding (8,5)
-    background "#1f3144"
-    hover_background "#35506b"
-    selected_background "#1f6a58"
+    background Frame("art/ui/btn_dark_idle.webp", 12, 12)
+    hover_background Frame("art/ui/btn_dark_hover.webp", 12, 12)
+    selected_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    selected_idle_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    selected_hover_background Frame("art/ui/btn_dark_selected.webp", 12, 12)
+    insensitive_background Frame("art/ui/btn_dark_idle.webp", 12, 12)
 style studio_button_text is edit_button_text:
     size 14
     color "#f6f3ef"
-    insensitive_color "#7d91a5"
+    insensitive_color "#aab8c5"
     hover_color "#ffe0ae"
 screen closet13():
     zorder 130
@@ -216,7 +224,7 @@ screen closet13():
     if fset["active"]:
         text ("★ " + fset["label"]) pos (492,528) size 13 bold True color "#ffe08a"
     else:
-        text "Совет: подбери одежду, бельё и чулки в одном стиле архетипа для бонуса цельного сета." pos (492,528) size 13 color "#8da6b8"
+        text "Совет: подбери одежду, бельё и чулки в одном стиле архетипа для бонуса цельного сета." pos (492,528) size 13 color "#bdcad5"
     hbox:
         pos (492,550)
         spacing 12
