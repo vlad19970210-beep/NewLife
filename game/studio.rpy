@@ -108,9 +108,9 @@ screen art15():
 
 style studio_button is edit_button:
     padding (8,5)
-    background "#253749"
-    hover_background "#496079"
-    selected_background "#266455"
+    background "#1f3144"
+    hover_background "#35506b"
+    selected_background "#1f6a58"
 style studio_button_text is edit_button_text:
     size 14
     color "#f6f3ef"
@@ -123,7 +123,7 @@ screen closet13():
     on "show" action [Function(browse15,0),Function(filter_by15,-1),SetVariable("store15",0)]
     on "hide" action [SetVariable("hidecoat15",False),Function(exit15)]
     key "game_menu" action Hide("closet13")
-    add Solid("#101b28")
+    add "art/ui/studio_bg_1280.webp"
     $ ainfo = active_archetype_info()
     $ w_now = wearing15()
     $ fset = check_full_set_bonus(w_now)
@@ -136,7 +136,7 @@ screen closet13():
     text ("%s (T%d)%s   ·   %d ₽"%(ainfo["name"],ainfo["tier"],(" · −%d%%"%ainfo["discount"] if ainfo["discount"] else ""),money)) pos (740,22) color "#a6f1d4" size 15
     textbutton "Редактор" pos (1058,18) action Show("creator_modal")
     textbutton "К игре" pos (1168,18) action Hide("closet13")
-    add Solid("#fffefe") pos (26,68) xysize (262,566)
+    add "art/ui/pedestal_atelier.webp" pos (26,68)
     if category15!=0 and not underwear15 and wear13[0]>=0:
         textbutton ("Показать куртку" if hidecoat15 else "Скрыть куртку") pos (1110,68) action ToggleVariable("hidecoat15") text_size 13
     for item16,ix16,iy16 in studio16():
@@ -186,8 +186,8 @@ screen closet13():
             pos (492+i%5*153,134+i//5*118)
             xysize (146,112)
             padding (0,0)
-            background Solid("#9de4cf" if preview15==j else "#fcfaf7" if j not in wear13 else "#d2e6df")
-            hover_background Solid("#f7d8b2")
+            background ("art/ui/card_preview.webp" if preview15==j else "art/ui/card_idle.webp" if j not in wear13 else "art/ui/card_worn.webp")
+            hover_background "art/ui/card_hover.webp"
             action Function(fit15,j)
             fixed:
                 add cloth16(j,128,68,True) xpos 9 ypos 2
