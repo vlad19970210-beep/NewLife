@@ -376,6 +376,169 @@ style creator_tab_text is edit_button_text:
     selected_color "#e0fff3"
     selected_hover_color "#ffffff"
 
+style creator_card_text is creator_chip_text:
+    size 14
+    line_spacing 0
+
+init python:
+    # Visual-only mappings for creator thumbnail cards.
+    # Tighter framing for hairstyles that otherwise use the generic slot crop.
+    _CREATOR_UI_HAIR_CROP = {
+        129: (242, 54, 279, 494),
+        131: (206, 52, 381, 484),
+        133: (204, 43, 380, 597),
+    }
+
+    def creator_ui_scaled_crop(path, box, w, h):
+        x, y, cw, ch = box
+        w, h = int(w), int(h)
+        # Scale from the cropped dimensions, not the original full-body layer.
+        scaled = Transform(
+            Crop((x, y, cw, ch), path),
+            zoom=min(float(w) / cw, float(h) / ch),
+            align=(0.5, 0.5),
+            subpixel=True,
+        )
+        container = Fixed(xsize=w, ysize=h)
+        container.add(scaled)
+        return container
+
+    def creator_ui_thumb(j, w, h):
+        if j is None or j < 0:
+            return None
+        box = MV3_THUMB.get(j)
+        if box:
+            path = mv3_item(j, "front") if j in MV3_SPLIT_COATS else mv3_item(j)
+            if not path:
+                return None
+            return creator_ui_scaled_crop(path, box, w, h)
+
+        meta = V18_ITEMS.get(j)
+        crop = (MV3_EXTRA_ITEM_CROP.get(j) or MV3_EXTRA_CROP.get(meta.get("slot"))) if meta else None
+        path = mv3_extra(j)
+        if not crop or not path:
+            return None
+        if meta.get("slot") == 10:
+            crop = _CREATOR_UI_HAIR_CROP.get(j, crop)
+            if j == 127:
+                path = Composite((783, 1728), (0, 0), MV3_DIR + "hair_front.webp", (0, 0), path)
+            else:
+                back = MV3_DIR + "extra/i%03d_back.webp" % j
+                if renpy.loadable(back):
+                    path = Composite((783, 1728), (0, 0), back, (0, 0), path)
+        elif meta.get("slot") == 11:
+            return creator_ui_makeup_thumb(j, w, h)
+        return creator_ui_scaled_crop(path, crop, w, h)
+
+    def creator_ui_makeup_thumb(j, w, h):
+        layers = [(0, 0), MV3_DIR + "base_mannequin.webp"]
+        if j is not None and j >= 0:
+            path = mv3_extra(j)
+            if not path:
+                return None
+            layers.extend([(0, 0), path])
+        face = Composite((783, 1728), *layers)
+        return creator_ui_scaled_crop(face, (310, 91, 148, 164), w, h)
+
+    def creator_ui_hair_thumb(code, w, h):
+        if code == "long_straight":
+            j = 127 if hair_id == "pink" else 133
+        else:
+            j = _HAIRSTYLE_TO_ITEM18.get(code, 127)
+        return creator_ui_thumb(j, w, h)
+
+    def creator_ui_outfit_thumbs(items):
+        if items[3] >= 0:
+            ids = [items[3]]
+        elif items[0] >= 0 or items[1] >= 0 or items[2] >= 0:
+            top = items[0] if items[0] >= 0 else items[1]
+            ids = [j for j in (top, items[2]) if j >= 0]
+        else:
+            ids = [j for j in (items[5], items[4]) if j >= 0]
+        result = []
+        for j in ids:
+            t = creator_ui_thumb(j, 98 if len(ids) == 1 else 48, 54)
+            if t is not None:
+                result.append(t)
+        return result
+
+    def creator_ui_outfit_label(label):
+        if " · " in label:
+            garment, archetype = label.split(" · ", 1)
+            return garment + "\n{size=13}{color=#c0ced9}" + archetype + "{/color}{/size}"
+        return label
+
+screen creator_thumb_card(label, thumb, action_value, is_selected, cw=170, ch=90, tw=154, th=50, horizontal=False):
+    if thumb is None:
+        button:
+            style "creator_chip"
+            xysize (cw, ch)
+            selected is_selected
+            action action_value
+            fixed:
+                text label style "creator_card_text" align (0.5, 0.5) text_align 0.5
+    else:
+        button:
+            style "creator_chip"
+            xysize (cw, ch)
+            padding (7, 6)
+            selected is_selected
+            action action_value
+            if horizontal:
+                hbox:
+                    yalign 0.5
+                    spacing 8
+                    frame:
+                        xysize (tw + 4, th + 4)
+                        padding (2, 2)
+                        yalign 0.5
+                        background Frame("art/ui/creator_thumb_bg.webp", 10, 10)
+                        add thumb align (0.5, 0.5)
+                    text label style "creator_card_text" xalign 0.0 text_align 0.0 yalign 0.5 xmaximum (cw - tw - 26)
+            else:
+                vbox:
+                    align (0.5, 0.5)
+                    spacing 4
+                    frame:
+                        xysize (tw + 4, th + 4)
+                        padding (2, 2)
+                        xalign 0.5
+                        background Frame("art/ui/creator_thumb_bg.webp", 10, 10)
+                        add thumb align (0.5, 0.5)
+                    text label style "creator_card_text" xalign 0.5 text_align 0.5 xmaximum (cw - 14)
+
+screen creator_outfit_card(label, items, action_value, is_selected):
+    $ thumbs = creator_ui_outfit_thumbs(items)
+    if not thumbs:
+        button:
+            style "creator_chip"
+            xysize (288, 72)
+            selected is_selected
+            action action_value
+            fixed:
+                text creator_ui_outfit_label(label) style "creator_card_text" align (0.5, 0.5) text_align 0.5
+    else:
+        button:
+            style "creator_chip"
+            xysize (288, 72)
+            padding (6, 5)
+            selected is_selected
+            action action_value
+            hbox:
+                yalign 0.5
+                spacing 10
+                frame:
+                    xysize (108, 62)
+                    padding (4, 4)
+                    yalign 0.5
+                    background Frame("art/ui/creator_thumb_bg.webp", 10, 10)
+                    hbox:
+                        align (0.5, 0.5)
+                        spacing 2
+                        for thumb in thumbs:
+                            add thumb yalign 0.5
+                text creator_ui_outfit_label(label) style "creator_card_text" xalign 0.0 text_align 0.0 yalign 0.5 xmaximum 156
+
 screen creator_ui(in_game=False):
     style_prefix "edit"
     add "art/ui/studio_bg_1280.webp"
@@ -448,17 +611,17 @@ screen creator_ui(in_game=False):
                 vscrollbar_thumb Solid("#91b8ae")
                 vscrollbar_hover_thumb Solid("#c2f5e5")
                 vbox:
-                    spacing 14
+                    spacing 8
                     hbox:
-                        spacing 18
+                        spacing 14
                         vbox:
                             spacing 3
                             text "Имя" size 14 color "#c0ced9"
                             frame:
                                 background Frame("art/ui/input_dark.webp", 12, 12)
                                 padding (10, 5)
-                                xysize (250, 38)
-                                input value VariableInputValue("hero") length 14 pixel_width 226 allow "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- " size 18 color "#91e3cc"
+                                xysize (220, 38)
+                                input value VariableInputValue("hero") length 14 pixel_width 198 allow "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz- " size 18 color "#91e3cc"
                         vbox:
                             spacing 3
                             text "Возраст" size 14 color "#c0ced9"
@@ -473,13 +636,13 @@ screen creator_ui(in_game=False):
                             hbox:
                                 spacing 6
                                 for idx, mk in enumerate(creator_makeups):
-                                    textbutton mk[0] style "creator_chip" text_style "creator_chip_text" selected (start_makeup == idx) action Function(set_makeup16, idx, in_game)
+                                    use creator_thumb_card(mk[0], creator_ui_makeup_thumb(mk[1], 80, 62), Function(set_makeup16, idx, in_game), start_makeup == idx, cw=94, ch=102, tw=80, th=62)
 
                     text ("Причёска (10):  " + hairstyle_label16()) size 15 bold True color "#f6f3ef"
                     grid 5 2:
                         spacing 6
                         for row in creator_hairstyles:
-                            textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 170 selected (hair_style == row[0]) action Function(set_hairstyle16, row[0])
+                            use creator_thumb_card(row[1], creator_ui_hair_thumb(row[0], 154, 52), Function(set_hairstyle16, row[0]), hair_style == row[0], cw=170, ch=92, tw=154, th=52)
 
                     text ("Цвет волос (8):  " + hair_label16()) size 15 bold True color "#f6f3ef"
                     grid 4 2:
@@ -590,19 +753,19 @@ screen creator_ui(in_game=False):
                     grid 3 5:
                         spacing 5
                         for code, title, items in creator_outfits:
-                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 288 selected (start_outfit == code) action Function(set_outfit16, code, in_game)
+                            use creator_outfit_card(title, items, Function(set_outfit16, code, in_game), start_outfit == code)
 
                     text ("2. Нижнее бельё (5):  " + lingerie_label16()) size 15 bold True color "#ffb5ce"
                     hbox:
                         spacing 6
                         for code, title, brf_id, bra_id in creator_lingeries:
-                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_lingerie == code) action Function(set_lingerie16, code, in_game)
+                            use creator_thumb_card(title, creator_ui_thumb(bra_id, 154, 48), Function(set_lingerie16, code, in_game), start_lingerie == code, cw=170, ch=88, tw=154, th=48)
 
                     text ("3. Чулки (5):  " + stockings_label16()) size 15 bold True color "#ffb5ce"
                     hbox:
                         spacing 6
                         for code, title, st_id in creator_stockings:
-                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 170 selected (start_stockings == code) action Function(set_stockings16, code, in_game)
+                            use creator_thumb_card(title, creator_ui_thumb(st_id, 154, 48), Function(set_stockings16, code, in_game), start_stockings == code, cw=170, ch=88, tw=154, th=48)
 
                     $ _cfset = check_full_set_bonus(creator_outfit_wear())
                     if _cfset["active"]:
