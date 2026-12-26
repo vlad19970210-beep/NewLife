@@ -18,12 +18,13 @@ default fullness = 70
 default mood = 60
 default sweat = 25
 default place = "Квартира"
+default homeroom = "mine"
 default shifts = 0
 default paid = 0
 default note = ""
 define places = ("Квартира", "Кафе", "Магазин", "Парк", "Арбат", "ВДНХ", "Коворкинг")+tuple(x[0] for x in venues24)+extras25
 define weekdays = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
-define descriptions = ("За окном гудят электрички. На кухне ещё стоят коробки.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")+tuple(x[1] for x in venues24)+blurbs25
+define descriptions = ("Коридор квартиры родителей. Несколько дверей ведут в комнаты, входная — на лестницу.", "Звенит колокольчик над дверью. На доске висит график смен.", "У кассы пахнет свежим хлебом. Беру продукты на несколько дней.", "От пруда тянет прохладой. Здесь можно немного выдохнуть.", "На Арбате играет скрипач. В открытом окне кто-то подпевает.", "Смотрю на брызги фонтана «Дружба народов». Над павильонами собираются тучи.", "В коворкинге у Чистых прудов нашлось место у окна. На столе лежит пароль от Wi-Fi.")+tuple(x[1] for x in venues24)+blurbs25
 
 init python:
     def clamp(v):
@@ -32,10 +33,49 @@ init python:
     def due():
         return (day - 1) // 7 * 3500 + extra_paid25 - paid
 
+    def room_title():
+        return {"hall":"Коридор","mine":"Моя комната","kitchen":"Кухня","parents":"Комната родителей","bath":"Ванная"}.get(homeroom,"Коридор")
+
+    def here_title():
+        if place=="Квартира":
+            return "Дом родителей  ·  "+room_title()+"    /    "+districts[0]
+        return place+"    /    "+districts[places.index(place)]
+
+    def map_house_line(i):
+        if i==0:
+            return "Живу с родителями" if lease25==0 else "Дом родителей · без аренды"
+        if i==lease25:
+            return "Мой дом"
+        if i in deeds26:
+            return "В собственности · переезд через «Жильё»"
+        return "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[i][2])
+
+    def family_rows():
+        back=("room_hall","В коридор","К дверям комнат","")
+        if homeroom=="mine":
+            return [("rest","Отдохнуть","1 ч   /   +25 сил",""),
+                    ("sleep","Лечь спать","До 08:00 следующего дня",""),back]
+        if homeroom=="kitchen":
+            return [("eat","Поесть","30 мин   /   +50 сытости","Нет еды" if not food else ""),back]
+        if homeroom=="bath":
+            return [("wash","Принять душ","30 мин   /   смывает пот",""),back]
+        if homeroom=="parents":
+            why="" if together11(0) else "Родители уже легли" if clock>=1320 or clock<480 else "Мамы нет дома"
+            return [("mom_talk","Поговорить с мамой","Чай и новости дня",why),back]
+        rows=[("room_mine","Моя комната","Кровать, стол и гитара",""),
+              ("room_kitchen","Кухня","Чайник и семейный стол",""),
+              ("room_parents","Комната родителей","Постучать",""),
+              ("room_bath","Ванная","Душ",""),]
+        if due():
+            rows.append(("pay","Погасить долг","До 3 500 ₽ за платёж","Нет денег" if not money else ""))
+        return rows
+
     def regular_actions():
         # Код, действие, результат, причина блокировки.
+        if place=="Квартира":
+            return family_rows()
         if place!=home25():
-            if places.index(place)>=24 or place=="Квартира": return rows25()
+            if places.index(place)>=24: return rows25()
             if places.index(place)>=7: return local24()
         if place == home25():
             return [
@@ -61,7 +101,7 @@ init python:
 
     def act(key):
         global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note
-        global gigs, last_job, album, water, madeup, tab
+        global gigs, last_job, album, water, madeup, tab, homeroom
         if key in ("wine25","table25"):
             special25(key)
             return
@@ -71,6 +111,8 @@ init python:
                 return
             tab = 0
             place = key
+            if key=="Квартира":
+                homeroom="hall"
             dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
             mood = clamp(mood + dcheck["mood_mod"])
             note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != home25() else "")
@@ -81,7 +123,15 @@ init python:
         else:
             if not any(k == key and not reason for k,title,info,reason in options_here()):
                 return
-        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0).get(key,30)
+            if key.startswith("room_"):
+                homeroom={"room_hall":"hall","room_mine":"mine","room_kitchen":"kitchen","room_parents":"parents","room_bath":"bath"}[key]
+                note={"hall":"Коридор квартиры родителей. Отсюда двери в комнаты и выход на лестницу.",
+                      "mine":"Моя комната. Кровать у стены, на столе учебники, в углу гитара.",
+                      "kitchen":"Кухня. На плите чайник, на столе семейная скатерть.",
+                      "parents":"Комната родителей."+(" Мама здесь." if together11(0) else " Сейчас здесь пусто."),
+                      "bath":"Ванная. На полке мамины баночки и моё полотенце."}[homeroom]
+                return
+        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,mom_talk=15).get(key,30)
         if key=="guest25":
             guest=guest25()
             minutes=20
@@ -161,6 +211,10 @@ init python:
             money -= amount
             paid += amount
             note = "Перевела хозяйке %d ₽." % amount
+        elif key == "mom_talk":
+            old=rel11[0]
+            change11(0,1)
+            report11(0,"Разговор дома","Наливает чай и спрашивает, как прошёл день.",old)
         if key=="guest25": nearby25(guest)
         if key=="enjoy25": enjoy25()
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
@@ -171,7 +225,7 @@ init python:
             previous=place
             nightly27=rent26(lease25)
             evening_note=note
-            note = "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
+            note = "Я проснулась в своей комнате." if lease25==0 and key=="sleep" else "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             if key=="stay25": note="Утро в отеле."
             elif key=="enjoy25": note=evening_note+" Утром я дома."
             water = clamp(water - 15)
@@ -183,6 +237,8 @@ init python:
             day += 1
             clock = 480
             place = previous if key=="stay25" else home25()
+            if lease25==0 and key!="stay25":
+                homeroom="mine"
             health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
             # Аренда списывается до ночных расчётов, чтобы due() не считал новый счёт долгом.
             settle25(nightly27)

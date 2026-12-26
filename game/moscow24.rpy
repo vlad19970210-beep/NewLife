@@ -210,14 +210,14 @@ screen map24():
             spacing 8
             text zones24[zone][0] size 24 bold True color "#91e3cc"
             for id24 in zone_places25(zone):
-                textbutton (places[id24]+(" · дом" if places[id24]==home25() else "")) action SetScreenVariable("dest",id24) selected (dest==id24) xsize 367 text_size 17 padding (10,6)
+                textbutton ( ("Дом родителей" if id24==0 else places[id24]) +(" · дом" if places[id24]==home25() else "")) action SetScreenVariable("dest",id24) selected (dest==id24) xsize 367 text_size 17 padding (10,6)
             $ travel24=trip24(places[dest])
             $ arrival_time24=clock+travel24
             text ("В пути %d мин   ·   %02d:%02d"%(travel24,(arrival_time24//60)%24,arrival_time24%60)) size 19 color "#efd2a8"
             text descriptions[dest] size 16 xmaximum 365
             if dest>=36 or dest==0:
                 $ house25=0 if dest==0 else dest-35
-                text ("Мой дом" if house25==lease25 else "В собственности · переезд через «Жильё»" if house25 in deeds26 else "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[house25][2])) size 16 color "#91e3cc"
+                text map_house_line(house25) size 16 color "#91e3cc"
             if 0<dest<7:
                 text ("Отдых · еда · душ · сон","Смена · обед","Купить продукты","Прогулка · отдых · фото","Прогулка · фото","Прогулка · фото","Выполнить заказы")[dest] size 16 color "#91e3cc"
             if dest>=24 and dest<36:
