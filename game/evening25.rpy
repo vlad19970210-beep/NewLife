@@ -69,8 +69,6 @@ init python:
         lease25=i
         moved25=day
         clock+=60
-        water=clamp(water-8)
-        fullness=clamp(fullness-6)
         place=home25()
         tab=0
         nearby24=-1
@@ -123,7 +121,7 @@ init python:
         if kind=="hotel" and open_date20(): lock="Сначала заверши встречу"
         if visits25.get(name)==day: lock="Уже сегодня"
         key="shop25" if kind=="shop" else "stay25" if kind=="hotel" else "enjoy25"
-        info=("До 08:00" if kind=="hotel" else "%d мин"%minutes)+" · %d ₽"%cost if cost else "Бельё и чулки"
+        info=("До %02d:00"%alarm221 if kind=="hotel" else "%d мин"%minutes)+" · %d ₽"%cost if cost else "Бельё и чулки"
         rows=[(key,title,info,lock)]
         if kind=="bar": rows.append(("wine25","Бокал вина","45 мин · 350 ₽",reason or habitlock12(1)))
         if kind=="dinner" and partner11>0:
@@ -160,7 +158,6 @@ init python:
             mood=clamp(mood+8)
             note="Посидела у стойки. Настроение +8, вода +45."
         else:
-            fullness=clamp(fullness+80)
             mood=clamp(mood+15)
             note="Ужин в городе. Сытость +80, настроение +15."
         journal18(name+" · "+note)
@@ -178,7 +175,7 @@ init python:
             socialact(partner11,"date")
             if today11==partner11 and open_date20():
                 money-=venue25()[5]*2
-                fullness=clamp(fullness+80)
+                meal221("dinner221")
                 visits25[place]=day
                 note="Ужин вдвоём. Встречу можно завершить в разделе «Психология → Близость»."
                 journal18(place+" · "+note)

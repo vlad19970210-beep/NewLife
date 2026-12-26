@@ -115,10 +115,7 @@ init python:
         global clock,water,fullness,gl_last,sweat
         before=snap10()
         clock+=minutes
-        water=clamp(water-minutes*4//30)
-        fullness=clamp(fullness-minutes*3//30)
         gl_last=max(0,gl_last-cost)
-        sweat=clamp(sweat+minutes//20)
         gl_tick(key,minutes,before)
 
     def apply_lock26(i):

@@ -121,8 +121,6 @@ init python:
         before=snap10()
         old=rel11[i]
         clock+=mins
-        water=clamp(water-mins*4//30)
-        fullness=clamp(fullness-mins*3//30)
         last11[i]=day
         touches11[i,key]=day
         topic="social"

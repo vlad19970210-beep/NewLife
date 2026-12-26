@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.22.0-gameplay"
+define config.version = "0.22.1-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -42,7 +42,7 @@ init python:
                 ("eat","Поесть","30 мин   /   +50 сытости", "Нет еды" if not food else ""),
                 ("wash","Принять душ","30 мин   /   смывает пот",""),
                 ("rest","Отдохнуть","1 ч   /   +25 сил",""),
-                ("sleep","Лечь спать","До 08:00 следующего дня",""),
+                ("sleep","Лечь спать","До %02d:00 следующего дня"%alarm221,""),
                 ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not money else ""))]
         if place == "Кафе":
             reason = ("Начало с 09:00 до 16:00" if not 540 <= clock <= 960 else
@@ -95,10 +95,7 @@ init python:
             minutes = 0
         before10=snap10()
         clock += minutes
-        water = clamp(water - minutes//30*4)
         extra(key)
-        fullness = clamp(fullness - minutes // 30 * 3)
-        sweat = clamp(sweat + minutes // 30 * 2)
         if key in places:
             gl_last = max(0,gl_last - travel_cost())
         if key == "gig":
@@ -142,7 +139,6 @@ init python:
                 food -= 1
             else:
                 money -= 220
-            fullness = clamp(fullness + (50 if key == "eat" else 65))
             note = "Поела. Теперь и думать легче."
         elif key == "wash":
             madeup = False
@@ -178,19 +174,19 @@ init python:
             note = "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             if key=="stay25": note="Утро в отеле."
             elif key=="enjoy25": note=evening_note+" Утром я дома."
-            water = clamp(water - 15)
+            bedtime221()
+            water = clamp(water - slept221//32)
             madeup = False
             wear13[11]=-1
             tab = 0
             past9.pop(0)
             past9.append(tuple(inclinations))
             day += 1
-            clock = 480
+            clock = alarm221*60
             place = previous if key=="stay25" else home25()
-            health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
             before_night=snap10()
             gl_reset()
-            fullness = clamp(fullness - 15)
+            fullness = clamp(fullness - slept221//32)
             sweat = clamp(sweat + 10)
             rollover11()
             night10(before_night)
@@ -201,7 +197,7 @@ init python:
             note+=" "+bodymsg
             if key=="stay25":
                 sweat=0
-                if places.index(place)==35: fullness=clamp(fullness+45)
+                if places.index(place)==35: meal221("hotel221")
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4])
             settle25(nightly27)

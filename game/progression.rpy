@@ -126,7 +126,7 @@ init python:
         if key=="walk": gl_tan=clamp(gl_tan+4)
         if key=="wash": gl_hair=gl_teeth=100
         if key=="care": gl_skin=clamp(gl_skin+15)
-        if key=="eat": gl_teeth=clamp(gl_teeth-6)
+        if key in dishes221: gl_teeth=clamp(gl_teeth-6)
         if mins>0:
             pulse28[key]=pulse28.get(key,0)+mins
         biotick(key,mins)
@@ -175,12 +175,7 @@ init python:
         before10=snap10()
         score=rating(k)
         start=base(k)
-        physical=gl_group in ("Единоборства","Спорт","Танцы") or k in ("stren","stren_plus","agil","butt_tr","vital")
-        if physical:
-            sweat=clamp(sweat+6)
         clock+=60
-        water-=8
-        fullness-=6
         if exam:
             gl_done[k]=day
             gl_will-=5

@@ -58,8 +58,6 @@ init python:
         elif key=="run":
             rcost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
             gl_last-=rcost
-            sweat=clamp(sweat+12)
-            water=clamp(water-12)
             event9(6,"small","Пробежка")
             if active9()==6 and archetype_tier(6)>=3:
                 mood=clamp(mood+5)

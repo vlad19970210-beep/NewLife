@@ -157,8 +157,6 @@ init python:
         before=snap10()
         money-=price
         clock+=mins
-        water=clamp(water-mins*4//30)
-        fullness=clamp(fullness-mins*3//30)
         msg={"pause10":"Отключила уведомления. Наконец-то тихо.","call10":"Рассказала, как прошёл день. Меня выслушали.","reflect10":"Записала, что мне важно и на что я хочу потратить завтра время.","pray10":"Остановилась на несколько минут для молитвы."}.get(k,"")
         if k in topics20: msg=experience20(k)
         if k=="reflect19": msg=rethink18()
@@ -322,7 +320,7 @@ screen mind10():
 
 init python:
     def focus10():
-        return max(50,min(100,100+attention18()-min(35,max(0,strain-45)//2+max(0,20-gl_will)//2+fatigue12//10+(10 if alcohol10 else 0))))
+        return max(50,min(100,100+attention18()-min(35,max(0,strain-45)//2+max(0,20-gl_will)//2+fatigue12//10+missed221//60+(10 if alcohol10 else 0))))
 
     def service10(key):
         global faith10

@@ -26,7 +26,7 @@ if ($phase -eq 'package') {
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
 7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
 $game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
-foreach ($suite in @('relationships','districts','creator22')) {
+foreach ($suite in @('relationships','districts','creator22','physiology221')) {
     $target = Join-Path $game "game/testcases.rpy"
     Remove-Item "${target}c" -ErrorAction SilentlyContinue
     Copy-Item "qa/$suite.rpy" $target -Force
@@ -36,7 +36,7 @@ foreach ($suite in @('relationships','districts','creator22')) {
         Get-Content log.txt -Tail 30 -ErrorAction SilentlyContinue
         throw "Timeout for $suite"
     }
-    $marker = if ($suite -eq 'relationships') { 'complete' } elseif ($suite -eq 'districts') { 'district_complete' } else { 'creator_complete' }
+    $marker = if ($suite -eq 'relationships') { 'complete' } elseif ($suite -eq 'districts') { 'district_complete' } elseif ($suite -eq 'creator22') { 'creator_complete' } else { 'physiology_complete' }
     if ($p.ExitCode -or !(Test-Path "tests/screenshots/$marker.png")) {
         Get-Content log.txt -Tail 35 -ErrorAction SilentlyContinue
         Get-Content traceback.txt -ErrorAction SilentlyContinue

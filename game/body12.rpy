@@ -28,7 +28,7 @@ default coffee12 = 0
 default cigs12 = 0
 default assist12 = -1
 default bodymsg = "В сводке видны сегодняшние нагрузки. После сна можно сравнить изменения по дням."
-define bioTabs = ("Самочувствие","Цикл","Семья","Привычки","По дням")
+define bioTabs = ("Самочувствие","Цикл","Семья","Привычки","По дням","Питание","Сон")
 define habit12 = ("Соцсети","Алкоголь","Никотин","Кофеин")
 define hkeys12 = ("feed10","drink10","smoke12","coffee12")
 define htitle12 = ("Полистать соцсети","Бокал вина в баре","Перекур","Выпить кофе")
@@ -158,14 +158,11 @@ init python:
         if mins<=0: return
         coffee12=max(0,coffee12-mins)
         for i in range(4): paused12[i]=max(0,paused12[i]-mins)
-        if fullness<25: foodlow12+=mins
-        if water<25: thirst12+=mins
-        if k in ("eat","lunch"): intake12+=1
-        phys=k in ("practice10","exam10") and (gl_group in ("Спорт","Единоборства","Танцы") or gl_pick in ("stren","stren_plus","agil","butt_tr","vital"))
-        if k in ("run","dance","party","cheer12") or phys:
+        needs221(k,mins)
+        if physical221(k):
             bodyload+=mins
-            if phys and gl_pick in ("stren","stren_plus","butt_tr","wrstlng"): strength12+=mins
-            fatigue12=clamp(fatigue12+mins//5)
+            if k in ("practice10","exam10") and gl_pick in ("stren","stren_plus","butt_tr","wrstlng"): strength12+=mins
+            fatigue12=clamp(fatigue12+mins//5+soreness221*mins//600)
         elif k in ("walk","work","gig"):
             bodyload+=mins//3
             fatigue12=clamp(fatigue12+mins//15)
@@ -189,16 +186,12 @@ init python:
             stop12[i]=False
             paused12[i]=0
         strain=clamp(strain+withdrawal)
-        penalty=deficit+min(25,bodyload//18)+strain//10+8*used10.get("drink10",0)+cigs12*2+int(coffee12>0)*8+phaseCost()+withdrawal
+        penalty=nightcost221(deficit,withdrawal)
         recovery12=max(30,100-penalty)
         fatigue12=clamp(fatigue12-recovery12//2)
         gl_sleep=recovery12
         gl_last=stam_limit()*max(20,recovery12-fatigue12//3)//100
         gl_will=max(0,gl_will-penalty//5)
-        if not expecting12 and day-birth12>42:
-            shift=max(-3,min(3,intake12-1-bodyload//120-int(foodlow12>120)))
-            mass12=max(-3.0,min(5.0,mass12+shift*.025))
-            if strength12 and recovery12>=65: muscle12=min(5.0,muscle12+min(2,strength12//60)*.025)
         trend12.insert(0,(day-1,bodyload,intake12,recovery12,withdrawal,weight12(),tuple(used10.get(k,0) for k in hkeys12)))
         del trend12[30:]
         bodymsg="За ночь восстановление составило %d из 100."%recovery12+(" Тяга усилила напряжение на %d."%withdrawal if withdrawal else "")
@@ -208,6 +201,9 @@ init python:
 
     def bodyact(k):
         global bodymsg,clock,money,water,fullness,gl_will,strain,mindpage,plan12,assist12,gl_sleep,bodyload,gl_last
+        if k in ("snack221","protein221","nap221","comfort221"):
+            care221(k)
+            return
         i=choice12
         if k=="plan":
             if not plan12 and (partner11<1 or bioPhase()>=4 or partner11 in fights11 or used10.get("yes10") or used10.get("no10")): return
@@ -252,8 +248,6 @@ init python:
             bodymsg="Полчаса отдыха помогли снизить физическую усталость."
         else: return
         clock+=mins
-        water=clamp(water-mins*4//30)
-        fullness=clamp(fullness-mins*3//30)
         actionkey="sit" if k=="rest" else "call10" if k=="friend" else hkeys12[i] if k=="use" else "break12"
         gl_tick(actionkey,mins,before12)
         if k in ("use","pause","friend"): diary10[0]=(day,clock,psylabels[actionkey],diary10[0][3],bodymsg)
@@ -301,6 +295,10 @@ screen body12():
                         text ("Приёмов пищи   ·   %d"%intake12) size 18
                         text ("Опьянение   ·   "+("активно" if alcohol10 else "нет")+"     Кофеин   ·   "+("активен" if coffee12 else "нет")) size 18
                         text "Высокая усталость увеличивает расход сил. Вечерний кофе, алкоголь, курение и длительная нехватка еды или воды мешают восстановлению в игре." size 17 color "#b1c6d6"
+            elif bodytab==5:
+                use nutrition221
+            elif bodytab==6:
+                use recovery221(pg12)
             elif bodytab==1:
                 text phaseNames[bioPhase()] size 25 bold True color "#91e3cc"
                 if bioPhase()<4:
@@ -318,7 +316,9 @@ screen body12():
                 for label12,v12 in zip(("Эстроген","Прогестерон"),hormones12()):
                     text ("%s    ·    игровой индекс %d"%(label12,v12)) size 18
                     bar value v12 range 100 xsize 780 ysize 6 left_bar Solid("#91e3cc") right_bar Solid("#354959")
-                text ("Поправка к ночному восстановлению   −%d"%phaseCost()) size 18
+                text ("Поправка к ночному восстановлению   −%d"%max(0,phaseCost()-comfort221)) size 18
+                if phaseCost():
+                    textbutton ("Отдых уже учтён" if comfort221 else "Тихий отдых дома · 20 минут") action Return("comfort221") sensitive (not reason221("comfort221")) text_size 16
                 text "Это условный календарь персонажа. Он не подходит для прогнозов реального цикла или планирования беременности." size 16 color "#f7cf9f"
             elif bodytab==2:
                 text ("Партнёр   ·   "+(people11[partner11][0] if partner11>=0 else "сначала обсудите отношения в разделе «Люди»")) color "#91e3cc" size 22 bold True
@@ -371,5 +371,5 @@ screen body12():
                         for value,x12 in zip((str(dy),"%d мин"%load,str(meals),"%d%%"%rec,"+%d"%stress,"%.1f"%w,"  /  ".join(str(x) for x in reps)),(0,82,209,279,461,606,701)):
                             text value xpos x12 size 18
                 text "Тяга утром показывает, сколько напряжения добавила пауза в закрепившихся привычках. Нагрузка измеряется в условных минутах." size 16 xmaximum 1080
-            if bodytab not in (1,2) or (bodytab==2 and plan12):
+            if bodytab not in (1,2,6) or (bodytab==2 and plan12):
                 text bodymsg color "#b1c6d6" size 17 xmaximum 1080
