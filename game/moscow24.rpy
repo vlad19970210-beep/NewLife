@@ -112,7 +112,7 @@ init python:
         global nearby24,metday24,note
         nearby24=-1
         if metday24==day or place=="Квартира" or clock>=1440: return
-        pool=[i for i in range(1,len(people11)) if together11(i) and clock+15<=people11[i][6]*60]
+        pool=[i for i in range(1,len(people11)) if not kin11(i) and people11[i][1]>=18 and together11(i) and clock+15<=people11[i][6]*60]
         if not pool or renpy.random.randint(1,100)>45: return
         i=renpy.random.choice(pool)
         nearby24=i
@@ -123,7 +123,7 @@ init python:
     def rumour24():
         c=crowd21()
         if c<0 or outings24.get("rumour")==day: return
-        witnesses=[i for i in range(1,len(people11)) if met11[i] and together11(i)]
+        witnesses=[i for i in range(1,len(people11)) if not kin11(i) and people11[i][1]>=18 and met11[i] and together11(i)]
         for i in witnesses:
             for a,b in connections23:
                 if i not in (a,b): continue
