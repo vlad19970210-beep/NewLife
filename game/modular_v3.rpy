@@ -17,9 +17,9 @@ init -2 python:
 
     # Per-item tight crop on the 783x1728 modular layer, for catalog cards.
     MV3_THUMB = {
-        0: (142, 324, 512, 551),
-        1: (134, 329, 527, 1044),
-        2: (146, 318, 502, 579),
+        0: (142, 296, 512, 579),
+        1: (134, 303, 527, 1070),
+        2: (146, 299, 502, 598),
         3: (133, 274, 530, 618),
         4: (149, 411, 497, 976),
         5: (189, 341, 425, 1058),
@@ -33,12 +33,12 @@ init -2 python:
         17: (150, 324, 493, 569),
         18: (131, 300, 538, 1029),
         19: (119, 301, 556, 634),
-        20: (157, 323, 480, 542),
+        20: (157, 302, 480, 563),
         21: (108, 286, 578, 1047),
         22: (150, 330, 498, 555),
-        23: (137, 301, 524, 1040),
+        23: (137, 299, 524, 1042),
         24: (119, 297, 562, 936),
-        25: (155, 320, 484, 551),
+        25: (155, 300, 484, 571),
         26: (254, 377, 302, 242),
         27: (164, 320, 466, 549),
         28: (153, 317, 491, 552),
@@ -236,7 +236,7 @@ init -2 python:
         # cut the foot out of open toes, pump throats and boot collars. The shoe
         # layer covers the foot; toes do not hang past the sole.
         # Precise masks for shoes whose silhouette is narrower than the underlying foot.
-        if js in (108, 111, 113, 115):
+        if js in (108, 110, 111, 113, 115):
             masks.append(MV3_DIR + "tuck/fit_i%03d.webp" % js)
         for ep in masks:
             if renpy.loadable(ep):
@@ -253,7 +253,15 @@ init -2 python:
         # 2. Long coat back lining, then hose and underwear (under the clothes)
         if jj in MV3_SPLIT_COATS:
             put(mv3_item(jj, "back_lining"))
-        put(mv3_extra(g(7) if g(7) >= 0 else g(6)))
+        hose_path = mv3_extra(g(7) if g(7) >= 0 else g(6))
+        if hose_path and js in (108, 110, 111, 113, 115):
+            hose_fit = MV3_DIR + "tuck/fit_i%03d.webp" % js
+            if renpy.loadable(hose_fit):
+                put(AlphaMask(hose_path, hose_fit))
+            else:
+                put(hose_path)
+        else:
+            put(hose_path)
         if jb < 0 and jd < 0:
             put(u4)
         if jt < 0 and jd < 0:
