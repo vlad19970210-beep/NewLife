@@ -150,7 +150,7 @@ init python:
         if k=="pool":
             high=10+2*min(9,rating(k)//10)
             return "Пройти испытание  ·  1 000 ₽  ·  шанс %.1f%%"%(100*(high-10)/(high+1))
-        return "Пройти испытание   ·   +%d ₽"% (rating(k)*4)
+        return "Пройти испытание   ·   +%d ₽"% (rating(k)*2)
 
     def academy_limit(k,exam):
         if clock>1350: return "Слишком поздно"
@@ -181,7 +181,7 @@ init python:
             if gl_will_count>=20:
                 gl_will_count-=20
                 gl_will_bonus+=1
-            award=score*4
+            award=score*2
             money+=award
             outcome="Результат %d. Награда %d ₽."%(score,award)
         else:
