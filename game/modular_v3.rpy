@@ -110,12 +110,13 @@ init -2 python:
         6: (200, 930, 400, 650),
         7: (200, 930, 400, 720),
         9: (280, 150, 230, 240),
+        10: (195, 15, 395, 695),
         11: (300, 110, 190, 210),
     }
 
     def mv3_thumb(j, w, h):
-        """Catalog card. Clothing uses the canonical layer; lingerie, hose, jewelry
-        and makeup use the fitted extra layer. Hair stays on the legacy card."""
+        """Catalog card. Clothing uses the canonical layer; lingerie, hose, jewelry,
+        hair and makeup use the fitted extra layer."""
         box = MV3_THUMB.get(j)
         if box:
             path = mv3_item(j, "front") if j in MV3_SPLIT_COATS else mv3_item(j)
@@ -129,6 +130,13 @@ init -2 python:
         if not crop or not path:
             return None
         x, y, cw, ch = crop
+        if meta.get("slot") == 10:
+            if j == 127:
+                path = Composite((783, 1728), (0, 0), MV3_DIR + "hair_front.webp", (0, 0), path)
+            else:
+                back = MV3_DIR + "extra/i%03d_back.webp" % j
+                if renpy.loadable(back):
+                    path = Composite((783, 1728), (0, 0), back, (0, 0), path)
         return Transform(Crop((x, y, cw, ch), path), xysize=(int(w), int(h)), fit="contain")
 
 
@@ -194,6 +202,33 @@ init -2 python:
             if renpy.loadable(pp):
                 base.extend([(0, 0), pp])
         body = Composite((783, 1728), *base)
+
+        # Slots 9-11. #127 adds pink strands over the default hair.
+        hair_j = g(10)
+        hair_path = mv3_extra(hair_j) if 126 <= hair_j <= 135 else None
+        replace_hair = hair_path is not None and hair_j != 127
+        hair_back = None
+        if replace_hair:
+            extra = MV3_DIR + "extra/"
+            variant = base_img[len("base_"):-len(".webp")]
+            remove = extra + "hair_remove_mask.webp"
+            restore = extra + "hair_restore_%s.webp" % variant
+            if renpy.loadable(remove) and renpy.loadable(restore):
+                body = Composite((783, 1728), (0, 0), AlphaMask(body, remove), (0, 0), restore)
+                back = extra + "i%03d_back.webp" % hair_j
+                if renpy.loadable(back):
+                    hair_back = back
+            else:
+                replace_hair = False
+                hair_path = None
+
+        # Makeup is applied to the face beneath clothing and hair.
+        makeup_j = g(11)
+        if makeup_j >= 0:
+            makeup = mv3_extra(makeup_j)
+            if makeup:
+                body = Composite((783, 1728), (0, 0), body, (0, 0), makeup)
+
         masks = []
         if tuck_j >= 0:
             masks.append(MV3_DIR + "tuck/erase_%s_i%03d.webp" % (tag, tuck_j))
@@ -207,7 +242,10 @@ init -2 python:
             if renpy.loadable(ep):
                 body = AlphaMask(body, ep)
 
-        stack = [(0, 0), body]
+        stack = []
+        if hair_back:
+            stack.extend([(0, 0), hair_back])
+        stack.extend([(0, 0), body])
         def put(p):
             if p:
                 stack.extend([(0, 0), p])
@@ -238,6 +276,10 @@ init -2 python:
         if jj >= 0:
             put(mv3_item(jj, "front") if jj in MV3_SPLIT_COATS else mv3_item(jj))
         put(mv3_extra(g(9)))
-        put(mv3_extra(g(11)))
-        put(MV3_DIR + "hair_front.webp")
+        if replace_hair:
+            put(hair_path)
+        else:
+            put(MV3_DIR + "hair_front.webp")
+            if hair_j == 127:
+                put(hair_path)
         return Composite((783, 1728), *stack)
