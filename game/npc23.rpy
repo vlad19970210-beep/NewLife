@@ -48,6 +48,7 @@ init python:
 
     def update23(i,k):
         if i<=0: return
+        memory28(i,k)
         if k in topics20:
             affection23[i]=clamp(npcfeel23(i)+(5 if tastes21[i][0]==k else 2))
             return
@@ -110,6 +111,7 @@ init python:
             if m[0]<day: close23(m,"Срок ответа прошёл" if m[2]!="news" else "В архиве")
         network23()
         for i in range(1,len(people11)):
+            if not eligible25(i): continue
             if not met11[i]: continue
             if i not in fights11: hurt23[i]=max(0,hurt23.get(i,0)-2)
             affection23[i]=clamp(npcfeel23(i)-int(day-last11[i]>7)-int(hurt23.get(i,0)>=15))
@@ -175,6 +177,7 @@ init python:
         row=next((x for x in choices23(m) if x[0]==k),None)
         if not row or locked11(i,row): return
         if k=="pass23":
+            if i>0 and m[2] in ("pair","date"): memory28(i,k)
             close23(m,"Прочитано" if m[2]=="news" else "Без ответа")
             if m[2] in ("pair","date"): pause23[i]=day+4
 

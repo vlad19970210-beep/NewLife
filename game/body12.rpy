@@ -28,7 +28,7 @@ default coffee12 = 0
 default cigs12 = 0
 default assist12 = -1
 default bodymsg = "В сводке видны сегодняшние нагрузки. После сна можно сравнить изменения по дням."
-define bioTabs = ("Самочувствие","Цикл","Семья","Привычки","По дням")
+define bioTabs = ("Самочувствие","Цикл","Семья","Привычки","По дням","Питание","Сон","Быт","Здоровье","18+")
 define habit12 = ("Соцсети","Алкоголь","Никотин","Кофеин")
 define hkeys12 = ("feed10","drink10","smoke12","coffee12")
 define htitle12 = ("Полистать соцсети","Бокал вина в баре","Перекур","Выпить кофе")
@@ -81,21 +81,19 @@ init python:
         del story12[30:]
 
     def pregnancy12():
-        global plan12,expecting12,co12
-        if not plan12 or today11!=partner11 or partner11<1 or bioPhase()>=4: return
+        global plan12,pending25
+        if not plan12 or today11!=partner11 or not planok25() or day in tries12: return
         plan12=False
-        if day in tries12: return
         tries12.append(day)
-        # Story roll. This is not a fertility predictor.
-        if renpy.random.randrange(6 if abs(cycle12-phases12[1])<=2 else 24)==0:
-            co12=partner11
-            expecting12=1
-            bioevent("Началась сюжетная линия беременности. Второй родитель — "+people11[co12][0]+".")
-        else: bioevent("На этот раз беременность не наступила. Решение о следующей попытке остаётся за нами.")
+        pending25=(day,partner11,renpy.random.randrange(6 if abs(cycle12-phases12[1])<=2 else 24)==0)
+        bioevent("Результат пока неизвестен. С дня %d доступен игровой тест."%(day+7))
 
     def transition12():
         global expecting12,co12,birth12,cycle12,phases12,plan12
         plan12=False
+        if pending25 and day-pending25[0]>=14:
+            reveal25()
+            if expecting12: return
         if expecting12:
             expecting12+=1
             if expecting12>=267:
@@ -111,6 +109,10 @@ init python:
             cycle12=1
             bioevent("Период восстановления завершён. Начался новый цикл.")
         elif day-birth12>42:
+            if pending25 and cycle12>=phases12[0]:
+                if not any(t=="Задержка цикла. Проверь результат в разделе «18+»." and d>=pending25[0] for d,t in story12):
+                    bioevent("Задержка цикла. Проверь результат в разделе «18+».")
+                return
             cycle12+=1
             if cycle12>phases12[0]:
                 length=renpy.random.randint(26,32)
@@ -158,14 +160,12 @@ init python:
         if mins<=0: return
         coffee12=max(0,coffee12-mins)
         for i in range(4): paused12[i]=max(0,paused12[i]-mins)
-        if fullness<25: foodlow12+=mins
-        if water<25: thirst12+=mins
-        if k in ("eat","lunch"): intake12+=1
-        phys=k in ("practice10","exam10") and (gl_group in ("Спорт","Единоборства","Танцы") or gl_pick in ("stren","stren_plus","agil","butt_tr","vital"))
-        if k in ("run","dance","party","cheer12") or phys:
+        welltick25(k,mins)
+        needs221(k,mins)
+        if physical221(k):
             bodyload+=mins
-            if phys and gl_pick in ("stren","stren_plus","butt_tr","wrstlng"): strength12+=mins
-            fatigue12=clamp(fatigue12+mins//5)
+            if k in ("practice10","exam10") and gl_pick in ("stren","stren_plus","butt_tr","wrstlng"): strength12+=mins
+            fatigue12=clamp(fatigue12+mins//5+soreness221*mins//600)
         elif k in ("walk","work","gig"):
             bodyload+=mins//3
             fatigue12=clamp(fatigue12+mins//15)
@@ -189,28 +189,31 @@ init python:
             stop12[i]=False
             paused12[i]=0
         strain=clamp(strain+withdrawal)
-        penalty=deficit+min(25,bodyload//18)+strain//10+8*used10.get("drink10",0)+cigs12*2+int(coffee12>0)*8+phaseCost()+withdrawal
+        penalty=nightcost221(deficit,withdrawal)
         recovery12=max(30,100-penalty)
         fatigue12=clamp(fatigue12-recovery12//2)
         gl_sleep=recovery12
         gl_last=stam_limit()*max(20,recovery12-fatigue12//3)//100
         gl_will=max(0,gl_will-penalty//5)
-        if not expecting12 and day-birth12>42:
-            shift=max(-3,min(3,intake12-1-bodyload//120-int(foodlow12>120)))
-            mass12=max(-3.0,min(5.0,mass12+shift*.025))
-            if strength12 and recovery12>=65: muscle12=min(5.0,muscle12+min(2,strength12//60)*.025)
         trend12.insert(0,(day-1,bodyload,intake12,recovery12,withdrawal,weight12(),tuple(used10.get(k,0) for k in hkeys12)))
         del trend12[30:]
         bodymsg="За ночь восстановление составило %d из 100."%recovery12+(" Тяга усилила напряжение на %d."%withdrawal if withdrawal else "")
         bodyload=strength12=intake12=foodlow12=thirst12=coffee12=cigs12=0
         assist12=-1
+        wellnight25()
         transition12()
 
     def bodyact(k):
         global bodymsg,clock,money,water,fullness,gl_will,strain,mindpage,plan12,assist12,gl_sleep,bodyload,gl_last
+        if k.startswith("w25"):
+            care25(k)
+            return
+        if k in ("snack221","protein221","nap221","comfort221"):
+            care221(k)
+            return
         i=choice12
         if k=="plan":
-            if not plan12 and (partner11<1 or bioPhase()>=4 or partner11 in fights11 or used10.get("yes10") or used10.get("no10")): return
+            if not plan12 and (not planok25() or partner11 in fights11 or used10.get("yes10") or used10.get("no10")): return
             plan12=not plan12
             bodymsg="Решение принято на одну встречу до конца дня." if plan12 else "Планирование выключено."
             return
@@ -252,8 +255,6 @@ init python:
             bodymsg="Полчаса отдыха помогли снизить физическую усталость."
         else: return
         clock+=mins
-        water=clamp(water-mins*4//30)
-        fullness=clamp(fullness-mins*3//30)
         actionkey="sit" if k=="rest" else "call10" if k=="friend" else hkeys12[i] if k=="use" else "break12"
         gl_tick(actionkey,mins,before12)
         if k in ("use","pause","friend"): diary10[0]=(day,clock,psylabels[actionkey],diary10[0][3],bodymsg)
@@ -278,7 +279,7 @@ screen body12():
             hbox:
                 spacing 10
                 for j,word in enumerate(bioTabs):
-                    textbutton word action [SetVariable("bodytab",j),SetScreenVariable("pg12",0)] selected (j==bodytab)
+                    textbutton word action [SetVariable("bodytab",j),SetScreenVariable("pg12",0)] selected (j==bodytab) text_size 16 padding (9,6)
             if bodytab==0:
                 hbox:
                     spacing 60
@@ -301,6 +302,12 @@ screen body12():
                         text ("Приёмов пищи   ·   %d"%intake12) size 18
                         text ("Опьянение   ·   "+("активно" if alcohol10 else "нет")+"     Кофеин   ·   "+("активен" if coffee12 else "нет")) size 18
                         text "Высокая усталость увеличивает расход сил. Вечерний кофе, алкоголь, курение и длительная нехватка еды или воды мешают восстановлению в игре." size 17 color "#b1c6d6"
+            elif bodytab>=7:
+                use wellness25
+            elif bodytab==5:
+                use nutrition221
+            elif bodytab==6:
+                use recovery221(pg12)
             elif bodytab==1:
                 text phaseNames[bioPhase()] size 25 bold True color "#91e3cc"
                 if bioPhase()<4:
@@ -318,18 +325,22 @@ screen body12():
                 for label12,v12 in zip(("Эстроген","Прогестерон"),hormones12()):
                     text ("%s    ·    игровой индекс %d"%(label12,v12)) size 18
                     bar value v12 range 100 xsize 780 ysize 6 left_bar Solid("#91e3cc") right_bar Solid("#354959")
-                text ("Поправка к ночному восстановлению   −%d"%phaseCost()) size 18
+                text ("Поправка к ночному восстановлению   −%d"%max(0,phaseCost()-comfort221)) size 18
+                if phaseCost():
+                    textbutton ("Отдых уже учтён" if comfort221 else "Тихий отдых дома · 20 минут") action Return("comfort221") sensitive (not reason221("comfort221")) text_size 16
                 text "Это условный календарь персонажа. Он не подходит для прогнозов реального цикла или планирования беременности." size 16 color "#f7cf9f"
             elif bodytab==2:
                 text ("Партнёр   ·   "+(people11[partner11][0] if partner11>=0 else "сначала обсудите отношения в разделе «Люди»")) color "#91e3cc" size 22 bold True
                 if expecting12:
                     text ("Беременность   ·   день %d из 266   ·   второй родитель — %s"%(expecting12,people11[co12][0])) size 19
                     bar value expecting12 range 266 xsize 900 ysize 7 left_bar Solid("#91e3cc") right_bar Solid("#354959")
+                elif pending25:
+                    text ("Результат ожидается. С дня %d доступен тест в разделе «18+»."%(pending25[0]+7)) size 18
                 elif bioPhase()==5:
                     text ("Восстановление после рождения   ·   день %d из 42"%(day-birth12+1))
                 else:
-                    text "По умолчанию беременность выключена. Пара может договориться об одной попытке до конца дня. Её можно отменить до взаимного решения о близости." size 18 xmaximum 1070
-                    textbutton ("Отменить планирование" if plan12 else "Мы оба хотим попробовать завести ребёнка") action Return("plan") sensitive (plan12 or (partner11>0 and partner11 not in fights11 and not used10.get("yes10") and not used10.get("no10")))
+                    text "По умолчанию беременность выключена. При планировании одна встреча проходит без защиты, с риском ИППП. В день приёма таблетки попытка недоступна. Её можно отменить до взаимного решения о близости." size 18 xmaximum 1070
+                    textbutton ("Отменить планирование" if plan12 else "Мы оба хотим попробовать завести ребёнка") action Return("plan") sensitive (plan12 or (planok25() and partner11 not in fights11 and not used10.get("yes10") and not used10.get("no10")))
                     textbutton "Перейти к свиданию" action Return("dating") sensitive (partner11>0)
                 text ("Детей   ·   %d"%len(kids12)) size 18
                 if kids12:
@@ -371,5 +382,5 @@ screen body12():
                         for value,x12 in zip((str(dy),"%d мин"%load,str(meals),"%d%%"%rec,"+%d"%stress,"%.1f"%w,"  /  ".join(str(x) for x in reps)),(0,82,209,279,461,606,701)):
                             text value xpos x12 size 18
                 text "Тяга утром показывает, сколько напряжения добавила пауза в закрепившихся привычках. Нагрузка измеряется в условных минутах." size 16 xmaximum 1080
-            if bodytab not in (1,2) or (bodytab==2 and plan12):
+            if bodytab not in (1,2,6) or (bodytab==2 and plan12):
                 text bodymsg color "#b1c6d6" size 17 xmaximum 1080

@@ -26,18 +26,22 @@ if ($phase -eq 'package') {
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
 7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
 $game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
-Copy-Item "qa/relationships.rpy" "$game/game/testcases.rpy"
-Push-Location $game
-$p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
-if (!$p.WaitForExit(90000)) {
-    Get-Content log.txt -Tail 30 -ErrorAction SilentlyContinue
-    Get-Content traceback.txt -ErrorAction SilentlyContinue
-    throw 'Game timeout'
+foreach ($suite in @('relationships','districts','creator22','physiology221','wellness25')) {
+    $target = Join-Path $game "game/testcases.rpy"
+    Remove-Item "${target}c" -ErrorAction SilentlyContinue
+    Copy-Item "qa/$suite.rpy" $target -Force
+    Push-Location $game
+    $p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
+    if (!$p.WaitForExit(90000)) {
+        Get-Content log.txt -Tail 30 -ErrorAction SilentlyContinue
+        throw "Timeout for $suite"
+    }
+    $marker = if ($suite -eq 'relationships') { 'complete' } elseif ($suite -eq 'districts') { 'district_complete' } elseif ($suite -eq 'creator22') { 'creator_complete' } elseif ($suite -eq 'physiology221') { 'physiology_complete' } else { 'wellness_complete' }
+    if ($p.ExitCode -or !(Test-Path "tests/screenshots/$marker.png")) {
+        Get-Content log.txt -Tail 35 -ErrorAction SilentlyContinue
+        Get-Content traceback.txt -ErrorAction SilentlyContinue
+        throw "$suite failed, exit $($p.ExitCode)"
+    }
+    Write-Output "Passed $suite"
+    Pop-Location
 }
-if ($p.ExitCode -or !(Test-Path tests/screenshots/shared.png) -or !(Test-Path tests/screenshots/complete.png)) {
-    Get-Content log.txt -Tail 35 -ErrorAction SilentlyContinue
-    Get-ChildItem tests/screenshots -ErrorAction SilentlyContinue
-    if (Test-Path traceback.txt) { Get-Content traceback.txt }
-    throw "Windows gameplay failed, exit $($p.ExitCode)"
-}
-Pop-Location

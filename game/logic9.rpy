@@ -413,6 +413,7 @@ init python:
         note=title+"."
         if key=='grave':
             grave9=True
+            gl_tick("grave",mins)
             return
         if key=='dance':
             gl_last-=5

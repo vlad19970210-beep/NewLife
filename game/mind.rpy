@@ -28,7 +28,7 @@ define routines = (("study","Любовь к чтению"),("run","Любовь
 define psylabels = dict(smoke12="Перекур",coffee12="Кофе",break12="Пауза до утра",work="Смена",desk="Заказы",gig="Подработка",walk="Прогулка",rest="Отдых",sit="Передышка",speech="Выступление",study="Чтение",run="Пробежка",talk="Беседа",party="Вечеринка",wait="Ожидание",think="Упражнение",flirt="Флирт",practice10="Тренировка",exam10="Испытание",pause10="Перерыв",call10="Звонок",feed10="Соцсети",drink10="Бар",skip10="Без телефона",soft10="Без алкоголя",date10="Свидание",yes10="Близость",no10="Границы",pray10="Молитва",reflect10="Размышления",church10="Служба",sleep10="Сон",eat="Еда",lunch="Обед")
 init python:
     def baseline10():
-        return max(20,min(85,city_profiles[persona]["mood"]+effect9("disposition")+background18()))
+        return max(20,min(85,(base_mood22 if neutral22 else city_profiles[persona]["mood"])+effect9("disposition")+background18()))
 
     def stressors10():
         return [(n,v) for n,v in (("голод",fullness<25),("жажда",water<25),("усталость",gl_sleep<35 or gl_last<15),("боль",gl_pain>=30),("долг за жильё",due()>0)) if v]
@@ -43,7 +43,7 @@ init python:
         return effort12(i)
 
     def desire10():
-        return clamp(18+drive21()+18*nature[3]+(hormones12()[0]-50)//12+(mood-50)//3-strain//3-max(0,55-gl_sleep)//2+min(25,arousal9//6))
+        return clamp(18+(drive25-50)//2-discomfort25()-8*bool(illness25)+drive21()+18*nature[3]+(hormones12()[0]-50)//12+(mood-50)//3-strain//3-max(0,55-gl_sleep)//2+min(25,arousal9//6))
 
     def snap10():
         return (strain,mood,gl_will)
@@ -130,7 +130,7 @@ init python:
         if mindpage==2:
             if open_date20():
                 unavailable="После алкоголя отложим" if alcohol10 else "Сначала помириться" if today11 in fights11 else "Изменились отношения" if partner11 not in (-1,today11) else ""
-                return rows20()+[("yes10","Мы оба хотим близости",60,0,unavailable),("no10","Закончить встречу без близости",15,0,"")]
+                return rows20()+[("yes10","Мы оба хотим близости",60,0,unavailable or safe25()),("no10","Закончить встречу без близости",15,0,"")]
             if used10.get("date10"): return []
             return rows20()+[("date10","Свидание · "+people11[target11()][0],60,0,dateblock11(target11()))]
         if mindpage==3:
@@ -157,8 +157,6 @@ init python:
         before=snap10()
         money-=price
         clock+=mins
-        water=clamp(water-mins*4//30)
-        fullness=clamp(fullness-mins*3//30)
         msg={"pause10":"Отключила уведомления. Наконец-то тихо.","call10":"Рассказала, как прошёл день. Меня выслушали.","reflect10":"Записала, что мне важно и на что я хочу потратить завтра время.","pray10":"Остановилась на несколько минут для молитвы."}.get(k,"")
         if k in topics20: msg=experience20(k)
         if k=="reflect19": msg=rethink18()
@@ -193,10 +191,12 @@ init python:
         elif k=="yes10":
             was_planned=plan12
             pregnancy12()
+            feeling=after25(was_planned)
             close10+=1
             lastclose=day
             arousal9=0
             msg=bodymsg if was_planned else "Мы оба согласились на близость. Остальное останется между нами."
+            msg+=" "+feeling
         elif k=="no10":
             plan12=False
             msg="Я сказала, что хочу закончить встречу."
@@ -322,7 +322,7 @@ screen mind10():
 
 init python:
     def focus10():
-        return max(50,min(100,100+attention18()-min(35,max(0,strain-45)//2+max(0,20-gl_will)//2+fatigue12//10+(10 if alcohol10 else 0))))
+        return max(50,min(100,100+attention18()-min(35,max(0,strain-45)//2+max(0,20-gl_will)//2+fatigue12//10+missed221//60+(10 if alcohol10 else 0))))
 
     def service10(key):
         global faith10

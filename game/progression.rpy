@@ -22,6 +22,11 @@ init python:
     def gl_start():
         global gl_level,gl_last,gl_will
         global mood,profile_traits,past9
+        if neutral22:
+            profile_traits={}
+            gl_level={}
+            apply22(plan22,True)
+            return
         past9=[tuple(inclinations)]*7
         profile_traits=dict(source_traits[persona])
         gl_level={k:city_profiles[persona][k] for k in gl_names}
@@ -57,7 +62,7 @@ init python:
     def stam_limit():
         bonus = 20 if active9()==6 and archetype_tier(6)>=3 else 0
         return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13 + bonus
-    def will_limit(): return min(150,max(50,city_profiles[persona]["willpowermax"])+gl_will_bonus)
+    def will_limit(): return min(150,(base_will22 if neutral22 else max(50,city_profiles[persona]["willpowermax"]))+gl_will_bonus)
     def cafe_tips():
         t=sum(renpy.random.randint(1,125) for _ in range(4))+appearance()-100+rating("servng")
         t=int(round(t * archetype_pay_mult("tips") * location_dresscode_check("cafe")["pay_mult"]))
@@ -69,7 +74,7 @@ init python:
         if madeup and cosmetic9==6 and active9()==0: makeup+=inclinations[0]//25000
         if madeup and cosmetic9==7: makeup+=rating("makupskl")//10-5
         fbonus = check_full_set_bonus()["appearance_bonus"]
-        return clamp(50+effect9("appearance")+makeup+fbonus+outfit*2+(gl_skin+gl_hair+gl_teeth-225)//12+gl_tan//20-max(0,sweat-35)//5)
+        return clamp(50+effect9("appearance")+makeup+fbonus+outfit*2+(gl_skin+gl_hair+gl_teeth-225)//12+gl_tan//20-max(0,odour25()-35)//5-max(0,55-breath25)//8-max(0,65-dental25)//7)
 
     def dimensions():
         h=int(traits[0][1][look[0]].split()[0])
@@ -119,9 +124,11 @@ init python:
             gl_will=min(will_limit(),gl_will+20)
         if key in ("study","think"): gl_will=max(0,gl_will-5)
         if key=="walk": gl_tan=clamp(gl_tan+4)
-        if key=="wash": gl_hair=gl_teeth=100
+        if key=="wash": gl_hair=100
         if key=="care": gl_skin=clamp(gl_skin+15)
-        if key=="eat": gl_teeth=clamp(gl_teeth-6)
+        if key in dishes221: gl_teeth=clamp(gl_teeth-6)
+        if mins>0:
+            pulse28[key]=pulse28.get(key,0)+mins
         biotick(key,mins)
         advance9(mins)
         mindtick(key,mins,before10)
@@ -153,6 +160,8 @@ init python:
         return "Пройти испытание   ·   +%d ₽"% (rating(k)*2)
 
     def academy_limit(k,exam):
+        if k in ("stren","stren_plus","agil","butt_tr","vital","run","wrstlng") or gl_group in ("Единоборства","Спорт","Танцы"):
+            if blocked25("sport"): return blocked25("sport")
         if clock>1350: return "Слишком поздно"
         if exam and gl_done.get(k)==day: return "Уже пройдено сегодня"
         if not exam and atcap(k): return "Достигнут предел"
@@ -168,12 +177,7 @@ init python:
         before10=snap10()
         score=rating(k)
         start=base(k)
-        physical=gl_group in ("Единоборства","Спорт","Танцы") or k in ("stren","stren_plus","agil","butt_tr","vital")
-        if physical:
-            sweat=clamp(sweat+6)
         clock+=60
-        water-=8
-        fullness-=6
         if exam:
             gl_done[k]=day
             gl_will-=5

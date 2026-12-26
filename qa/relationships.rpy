@@ -11,7 +11,7 @@ testcase household:
     click "Вдвоём"
     screenshot "invite"
     click "Согласиться"
-    $ assert living27() and forecast25()==2250
+    $ assert living27() and forecast25()==0
     click "Посмотреть кино"
     $ assert acted27==day and attachment22(2)==43 and clock==1125
     screenshot "shared"
@@ -47,7 +47,7 @@ init python:
         evening27(2,0)
         assert trust20[2]==25
         for n in range(5): act("sleep")
-        assert due()==0 and paid==2250 and routine27==1,(paid,routine27)
+        assert due()==0 and paid==0 and routine27==1,(paid,routine27)
         clock=1080
         evening27(2,0)
         assert routine27==0 and trust20[2]==27

@@ -14,9 +14,12 @@ init python:
         return int(round(base_pay * archetype_pay_mult("desk") * dcheck["pay_mult"]))
 
     def travel_cost():
-        return 3+(max(0,5-rating("heels")//10) if outfit==2 else 0)
+        return 3+feet25//35+(max(0,5-rating("heels")//10) if shoes25() else 0)
 
     def options_here():
+        return [(k,title,info,blocked25(k) or why) for k,title,info,why in raw_options25()]
+
+    def raw_options25():
         if tab==1:
             cost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
             return [
@@ -53,13 +56,12 @@ init python:
         global use13
         global water,gl_last,sweat,note,madeup,tried,outfit,party,mood,cosmetic9
         if key=="drink":
+            renpy.store.bladder25=clamp(bladder25+(100-water)//3)
             water=100
             note="Попила воды."
         elif key=="run":
             rcost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
             gl_last-=rcost
-            sweat=clamp(sweat+12)
-            water=clamp(water-12)
             event9(6,"small","Пробежка")
             if active9()==6 and archetype_tier(6)>=3:
                 mood=clamp(mood+5)

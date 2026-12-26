@@ -73,7 +73,7 @@ default nearby24 = -1
 init python:
     def extend24():
         for arr,fill in ((rel11,0),(met11,False),(helped11,0),(dates11,0),(last11,0)):
-            arr.extend([fill]*max(0,len(people11)-len(arr)))
+            arr.extend([fill]*max(0,len(people11)-len(family11)-len(arr)))
     config.after_load_callbacks.append(extend24)
 
     def zone24(p):
@@ -112,28 +112,13 @@ init python:
         global nearby24,metday24,note
         nearby24=-1
         if metday24==day or place=="Квартира" or clock>=1440: return
-        pool=[i for i in range(1,len(people11)) if not kin11(i) and people11[i][1]>=18 and together11(i) and clock+15<=people11[i][6]*60]
+        pool=[i for i in range(1,len(people11)) if eligible25(i) and together11(i) and clock+15<=hours28(i)[1]*60]
         if not pool or renpy.random.randint(1,100)>45: return
         i=renpy.random.choice(pool)
         nearby24=i
         metday24=day
         note="Неожиданная встреча · "+people11[i][0]+". "+people11[i][11]
         log24(place+" · случайная встреча — "+people11[i][0]+".")
-
-    def rumour24():
-        c=crowd21()
-        if c<0 or outings24.get("rumour")==day: return
-        witnesses=[i for i in range(1,len(people11)) if not kin11(i) and people11[i][1]>=18 and met11[i] and together11(i)]
-        for i in witnesses:
-            for a,b in connections23:
-                if i not in (a,b): continue
-                j=a+b-i
-                if not met11[j] or j==partner11 or j==0: continue
-                outings24["rumour"]=day
-                d=tastes21[j][2]*2
-                affection23[j]=clamp(npcfeel23(j)+d)
-                log24("Слух о флирте · "+people11[i][0]+" → "+people11[j][0]+". Симпатия %+d."%d)
-                return
 
     def cityday24():
         global day24,nearby24
@@ -184,6 +169,7 @@ screen map24():
     default dest = places.index(place)
     key "game_menu" action Return(None)
     add Solid("#0d1722")
+    textbutton ("Репутация •" if event28 else "Репутация") pos (879,23) action Show("districts28",start28=zone) text_color "#91e3cc"
     text "Москва" pos (38,24) size 35 bold True
     text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) pos (247,36) size 20 color "#adc6d0"
     textbutton "К игре" pos (1110,23) action Return(None)
@@ -209,6 +195,7 @@ screen map24():
         vbox:
             spacing 8
             text zones24[zone][0] size 24 bold True color "#91e3cc"
+            textbutton ("18+   %+d   ·   "%standing28(zone)+title28(zone)) action Show("districts28",start28=zone) text_size 15 padding (7,3)
             for id24 in zone_places25(zone):
                 textbutton ( ("Дом родителей" if id24==0 else places[id24]) +(" · дом" if places[id24]==home25() else "")) action SetScreenVariable("dest",id24) selected (dest==id24) xsize 367 text_size 17 padding (10,6)
             $ travel24=trip24(places[dest])
@@ -232,11 +219,12 @@ screen map24():
                 text "Кого можно встретить" size 18 bold True
             for j24,p24 in enumerate(people11):
                 if p24[3]==places[dest]:
-                    $ available24=p24[5]*60<=arrival_time24 and arrival_time24+15<=p24[6]*60
+                    $ a28,b28=hours28(j24)
+                    $ available24=a28*60<=arrival_time24 and arrival_time24+15<=b28*60
                     if not travel24 and available24:
-                        textbutton (p24[0]+"  ·  %02d–%02d  ·  Открыть контакт"%(p24[5],p24[6])) text_size 16 padding (8,4) action Return(("profile24",j24))
+                        textbutton (p24[0]+"  ·  %02d–%02d  ·  Открыть контакт"%(a28,b28)) text_size 16 padding (8,4) action Return(("profile24",j24))
                     else:
-                        text ("%s  ·  %02d–%02d  ·  %s"%(p24[0],p24[5],p24[6],"на месте" if available24 else "не застать")) size 16 color ("#91e3cc" if available24 else "#adc6d0")
+                        text ("%s  ·  %02d–%02d  ·  %s"%(p24[0],a28,b28,"на месте" if available24 else "не застать")) size 16 color ("#91e3cc" if available24 else "#adc6d0")
             textbutton ("Вы здесь" if not travel24 else "Поздно для поездки" if arrival_time24>=1440 else "Отправиться"):
                 action Return(places[dest])
                 sensitive (travel24>0 and arrival_time24<1440)

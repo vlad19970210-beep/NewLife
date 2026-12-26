@@ -303,15 +303,13 @@ init python:
     def randomize_creator16(apply_now=False):
         global start_lingerie, start_stockings
         global look, hair_id, hair_style, eye_color, lip_shape, body_build, body_shape, skin_tone, height_id, start_outfit, start_makeup
-        look = [renpy.random.randrange(len(v)) for title, v in traits]
+        lock22()
         set_hair16(renpy.random.choice(creator_hairs)[0])
         set_hairstyle16(renpy.random.choice(creator_hairstyles)[0])
         set_eye16(renpy.random.choice(creator_eyes)[0])
         set_lip16(renpy.random.choice(creator_lips)[0])
-        set_build16(renpy.random.choice(creator_builds)[0])
-        set_shape16("wide_hips")
         set_skin16(renpy.random.choice(creator_skins)[0])
-        set_height16(renpy.random.choice(creator_heights)[0])
+
         start_outfit = renpy.random.choice(creator_outfits)[0]
         start_lingerie = renpy.random.choice(creator_lingeries)[0]
         start_stockings = renpy.random.choice(creator_stockings)[0]
@@ -353,6 +351,12 @@ style creator_tab_text is edit_button_text:
 screen creator_ui(in_game=False):
     style_prefix "edit"
     add Solid("#0d1722")
+    if not in_game:
+        hbox:
+            pos (405,23)
+            spacing 12
+            textbutton "Свободная настройка" action [Function(begin22),Show("workshop22")] text_size 16 text_color "#91e3cc"
+            textbutton "Мои наборы" action SetVariable("creator_tab",3) text_size 16 selected (creator_tab==3)
     # Header
     text "МОСКВА   /   НОВАЯ ЖИЗНЬ" pos (28, 14) color "#91e3cc" size 14 bold True
     text "Редактор персонажа" pos (28, 32) size 28 bold True color "#f6f3ef"
@@ -381,7 +385,7 @@ screen creator_ui(in_game=False):
         fixed:
             xysize (276, 528)
             add Solid("#fffefe") pos (3, 2) xysize (270, 524)
-            for pic, xx, yy in hero_layers16("base" if creator_show_lingerie else start_outfit, hair_id, 258, 518, 9, 4, face_zoom=creator_face_zoom, lingerie=start_lingerie, stockings=start_stockings, wear=creator_outfit_wear(), prefer_creator_hair=True):
+            for pic, xx, yy in hero_layers16("base" if creator_show_lingerie else start_outfit, hair_id, 234, 516, 21, 6, face_zoom=creator_face_zoom, lingerie=start_lingerie, stockings=start_stockings, wear=creator_outfit_wear(), prefer_creator_hair=True):
                 add pic pos (xx, yy)
 
     frame:
@@ -399,8 +403,8 @@ screen creator_ui(in_game=False):
         pos (332, 74)
         spacing 8
         textbutton "1. Лицо и волосы" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 0) action SetVariable("creator_tab", 0)
-        textbutton "2. Фигура и кожа" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
-        textbutton "3. Гардероб и архетип" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
+        textbutton "2. Внешность" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
+        textbutton "3. Гардероб" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
 
     frame:
         pos (332, 116)
@@ -463,15 +467,9 @@ screen creator_ui(in_game=False):
         elif creator_tab == 1:
             vbox:
                 spacing 11
-                hbox:
-                    spacing 14
-                    text ("Рост:  " + height_label16()) size 16 bold True color "#f6f3ef" yalign 0.5
-
-                hbox:
-                    spacing 6
-                    for row in creator_heights:
-                        textbutton row[1] style "creator_chip" text_style "creator_chip_text" xsize 103 selected (height_id == row[0]) action Function(set_height16, row[0])
-
+                text "Одна героиня   /   168 см" size 23 bold True color "#91e3cc"
+                text "Вес и мышцы меняются в ходе игры. Посадка одежды остаётся прежней." size 17
+                null height 20
                 text ("Тон кожи (6):  " + skin_label16()) size 15 bold True color "#f6f3ef"
                 hbox:
                     spacing 7
@@ -502,27 +500,26 @@ screen creator_ui(in_game=False):
                 $ _cfset = check_full_set_bonus(creator_outfit_wear())
                 if _cfset["active"]:
                     text ("★ " + _cfset["label"]) size 13 bold True color "#ffe08a"
-                if not in_game:
+                text "Одежда влияет на развитие в игре. Выбор комплекта не назначает архетип." size 15 color "#a6bbc9"
+        elif creator_tab == 3 and not in_game:
+            vbox:
+                spacing 20
+                text "Мои наборы" size 25 bold True color "#91e3cc"
+                text "Внешность, одежда, параметры и режим игры. Наборы доступны в следующей новой игре." size 16
+                for slot22 in range(1,4):
+                    $ used22 = str(slot22) in (persistent.nl22_slots or {})
                     hbox:
-                        spacing 10
-                        text ("Архетип (8 шаблонов / 10 в игре):  " + types_ru[persona] + "  ·  " + path_hints[persona]) size 13 bold True color types_accent[persona] yalign 0.5
-                        textbutton "Очки (10)" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
-                        textbutton "Характер" action Show("personality10") style "creator_chip" text_style "creator_chip_text"
-                    grid 4 2:
-                        spacing 5
-                        for i, title in enumerate(types_ru):
-                            textbutton title style "creator_chip" text_style "creator_chip_text" xsize 214 selected (persona == i) action Function(select_template, i)
-                    hbox:
-                        spacing 6
-                        text "Город:" size 13 color "#a6bbc9" yalign 0.5
-                        for i, row in enumerate(origins):
-                            textbutton row[0] style "creator_chip" text_style "creator_chip_text" selected (city_id == i) action Function(origin14, i)
+                        spacing 16
+                        text ("Набор %d   ·   "%slot22 + ("сохранён" if used22 else "свободно")) xsize 285 size 19 yalign 0.5
+                        textbutton ("Заменить %d"%slot22 if used22 else "Записать %d"%slot22) action (Confirm("Заменить набор %d?"%slot22,Function(save22,slot22)) if used22 else Function(save22,slot22))
+                        textbutton ("Выбрать %d"%slot22) sensitive used22 action Function(load22,slot22)
+                text "Чтобы начать с нуля, открой настройки, нажми «С нуля» и «Применить»." size 17
 
     # Bottom action bar
     if in_game:
         textbutton "Сохранить изменения" pos (984, 654) action Function(apply_creator_to_game, True) background "#256258" hover_background "#358677" padding (26, 12) text_size 18
     else:
-        text "Бирюлёво Восточное  ·  800 ₽  ·  7 дней до оплаты аренды" pos (332, 666) size 15 color "#a6bbc9"
+        text (("Свои параметры" if custom22 else "С нуля")+"  ·  %d ₽"%plan22.get("money",800)+("  ·  Песочница" if sandbox22 else "")) pos (332, 666) size 15 color "#a6bbc9"
         textbutton "Начать игру в Москве  →" pos (946, 652) action [Function(apply_creator_to_game, False), Return(True)] background "#256258" hover_background "#358677" padding (26, 12) text_size 18
 
 screen creator_modal():

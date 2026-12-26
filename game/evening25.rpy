@@ -70,8 +70,6 @@ init python:
         lease25=i
         moved25=day
         clock+=60
-        water=clamp(water-8)
-        fullness=clamp(fullness-6)
         place=home25()
         tab=0
         if i==0:
@@ -101,7 +99,7 @@ init python:
         if not v or v[1] not in ("bar","club","private") or clock<v[2]*60 or clock+20>=1440: return -1
         if v[1] in ("club","private") and visits25.get(place)!=day: return -1
         # A guest cannot be on shift at the same time.
-        pool=[i for i in range(1,len(people11)) if not kin11(i) and people11[i][1]>=18 and people11[i][6]*60<=clock and i not in fights11 and i!=today11]
+        pool=[i for i in range(1,len(people11)) if eligible25(i) and hours28(i)[1]*60<=clock and i not in fights11 and i!=today11]
         return pool[(day+places.index(place))%len(pool)] if pool else -1
 
     def nearby25(i):
@@ -131,7 +129,7 @@ init python:
         if kind=="hotel" and open_date20(): lock="Сначала заверши встречу"
         if visits25.get(name)==day: lock="Уже сегодня"
         key="shop25" if kind=="shop" else "stay25" if kind=="hotel" else "enjoy25"
-        info=("До 08:00" if kind=="hotel" else "%d мин"%minutes)+" · %d ₽"%cost if cost else "Бельё и чулки"
+        info=("До %02d:00"%alarm221 if kind=="hotel" else "%d мин"%minutes)+" · %d ₽"%cost if cost else "Бельё и чулки"
         rows=[(key,title,info,lock)]
         if kind=="bar": rows.append(("wine25","Бокал вина","45 мин · 350 ₽",reason or habitlock12(1)))
         if kind=="dinner" and partner11>0:
@@ -168,7 +166,6 @@ init python:
             mood=clamp(mood+8)
             note="Посидела у стойки. Настроение +8, вода +45."
         else:
-            fullness=clamp(fullness+80)
             mood=clamp(mood+15)
             note="Ужин в городе. Сытость +80, настроение +15."
         journal18(name+" · "+note)
@@ -186,7 +183,7 @@ init python:
             socialact(partner11,"date")
             if today11==partner11 and open_date20():
                 money-=venue25()[5]*2
-                fullness=clamp(fullness+80)
+                meal221("dinner221")
                 visits25[place]=day
                 note="Ужин вдвоём. Встречу можно завершить в разделе «Психология → Близость»."
                 journal18(place+" · "+note)
@@ -207,7 +204,7 @@ init python:
 
 
     def candidates25():
-        pool=[i for i in range(1,len(people11)) if not kin11(i) and people11[i][1]>=18 and i not in couples24 and i not in fights11 and i not in mutual25 and i!=partner11 and not wounds22.get(i,0)]
+        pool=[i for i in range(1,len(people11)) if eligible25(i) and i not in couples24 and i not in fights11 and i not in mutual25 and i!=partner11 and not wounds22.get(i,0)]
         pool.sort(key=lambda i:((i*13+day*7)%31,i))
         return pool
 
@@ -216,7 +213,7 @@ init python:
         return appearance()//5+int(look[6]==people11[i][10])*5+trust20.get(i,0)//10+((day*3+i*11)%16)>=15
 
     def local_profiles25():
-        return [i for i in candidates25() if zone24(people11[i][3])==zone24(place) and people11[i][5]*60<=clock<people11[i][6]*60]
+        return [i for i in candidates25() if zone24(people11[i][3])==zone24(place) and hours28(i)[0]*60<=clock<hours28(i)[1]*60]
 
     def swipe25(i,like):
         global phone_note25,clock

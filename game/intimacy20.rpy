@@ -35,13 +35,16 @@ init python:
         return out[:3]
 
     def open_date20():
-        return 0<today11<len(people11) and people11[today11][1]>=18 and used10.get("date10") and not (used10.get("yes10") or used10.get("no10"))
+        return eligible25(today11) and used10.get("date10") and not (used10.get("yes10") or used10.get("no10"))
 
     def rows20():
         if used10.get("date10") and not open_date20(): return []
         ondate=open_date20()
         keys=("spark20","secret20","limits20") if ondate else ("body20","fantasy20","pace20")
-        if any(used10.get(k) for k in keys): return []
+        if ondate and used10.get("limits20") and not (used10.get("spark20") or used10.get("secret20")): keys=("spark20","secret20")
+        if any(used10.get(k) for k in keys):
+            if ondate and not used10.get("limits20"): keys=("limits20",)
+            else: return []
         lock="Оставь 15 мин на прощание" if ondate and clock+30>=1440 else ""
         return [(k,topics20[k][0],15,0,lock) for k in keys]
 
@@ -72,6 +75,7 @@ init python:
         global strain
         i=today11
         if not open_date20(): return ""
+        if k=="yes10": personal28(i)
         finish_date22(i,k)
         ease=min(5,trust20.get(i,0)//8)
         ease=min(ease,strain)
@@ -101,12 +105,12 @@ screen date_panel20():
     text ("%s, %d   ·   Доверие %d/100   ·   Желание %d   ·   Возбуждение %d"%(people11[who20][0],people11[who20][1],trust20.get(who20,0),desire10(),arousal9)) size 19 bold True color "#91e3cc"
     text ("Свидания %d   ·   Близость %d   ·   Личные границы %d/100"%(dates10,close10,boundaries18)) size 16
     if plan12:
-        text "Планируем ребёнка. Отменить можно в разделе «Организм»." size 16 color "#efaa86"
+        text "Планируем без защиты. Отмена в разделе «Организм → Семья»." size 16 color "#efaa86"
     if memory20 and memory20[0]!=day:
         text ("Помню нашу встречу · "+memory20[1]) size 15 color "#cfdfec" xmaximum 750
     if diary10 and diary10[0][0]==day and diary10[0][4]==mindnote and (used10.get("date10") or not rows20()):
         text mindnote size 16 xmaximum 750 color "#efd2a8"
     elif open_date20():
-        text "Можно обсудить одну тему. Разговор ни к чему не обязывает." size 16
+        text "Можно обсудить границы и ещё одну тему. Решение остаётся за вами." size 16
     elif not used10.get("date10"):
         text "До свидания есть время разобраться в желаниях. Выбери одну тему или сразу пригласи на встречу." size 16 xmaximum 750

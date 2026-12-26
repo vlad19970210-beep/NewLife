@@ -13,7 +13,7 @@ init python:
         return partner11>0 and resident27==partner11
 
     def ready27(i):
-        if i<=0 or i!=partner11: return "Сначала нужно стать парой."
+        if not eligible25(i) or i!=partner11: return "Сначала нужно стать парой."
         if secret22 or repair22.get(i): return "Сначала поговорите о верности во вкладке «Чувства»."
         if i in fights11 or hurt23.get(i,0)>=15 or jealousy21.get(i,0)>=30:
             return "Сначала разберитесь с обидой или ревностью."
@@ -57,7 +57,7 @@ init python:
 
     def leave27(i,ended=False):
         global resident27,offer27,routine27,message27,since27
-        if i<=0 or i!=partner11: return
+        if not eligible25(i) or i!=partner11: return
         if offer27==i: offer27=-1
         if resident27==i:
             resident27=-1

@@ -36,13 +36,17 @@ init python:
     def kin11(i):
         return 0<=i<len(people11) and str(people11[i][2]).startswith("семья")
 
+    def eligible25(i):
+        return 0<i<len(people11) and not kin11(i) and people11[i][1]>=18 and years>=18
+
     def kin_pad():
+        oldlen=len(rel11)
         for arr,fill in ((rel11,0),(met11,False),(helped11,0),(dates11,0),(last11,0)):
             arr.extend([fill]*max(0,len(people11)-len(arr)))
         for i in range(len(people11)):
             if not kin11(i): continue
             met11[i]=True
-            if rel11[i]<40: rel11[i]=65
+            if i>=oldlen: rel11[i]=65
     config.after_load_callbacks.append(kin_pad)
 
     kin_day = {
@@ -105,15 +109,15 @@ init python:
 
     def together11(i):
         p=people11[i]
-        return place==p[3] and p[5]*60<=clock<p[6]*60
+        return place==p[3] and hours28(i)[0]*60<=clock<hours28(i)[1]*60
 
     def open11(i):
         p=people11[i]
-        return "Нужно прийти — "+p[3] if place!=p[3] else ("С %02d до %02d"%(p[5],p[6]) if not together11(i) else "")
+        return "Нужно прийти — "+p[3] if place!=p[3] else ("С %02d до %02d"%hours28(i) if not together11(i) else "")
 
     def target11():
-        if partner11>=0 and not kin11(partner11): return partner11
-        if selected11>0 and not kin11(selected11) and met11[selected11] and rel11[selected11]>=50: return selected11
+        if eligible25(partner11): return partner11
+        if eligible25(selected11) and met11[selected11] and rel11[selected11]>=50: return selected11
         return 1
 
     def dateblock11(i):
@@ -145,7 +149,7 @@ init python:
         rows=[("chat","Поговорить лично",30,local),("text","Написать сообщение",10,""),("support","Попросить поддержки",20,"Сначала помириться" if i in fights11 else "Нужна дружба" if rel11[i]<50 else "")]
         if i in promises11:
             due11=promises11[i]
-            rows.extend([("help",p[8],45,local or ("Завтра" if day<due11 else "Не хватит времени" if clock+45>p[6]*60 else "")),("cancel","Предупредить об отмене",5,"")])
+            rows.extend([("help",p[8],45,local or ("Завтра" if day<due11 else "Не хватит времени" if clock+45>hours28(i)[1]*60 else "")),("cancel","Предупредить об отмене",5,"")])
         elif i in fights11: rows.append(("sorry","Извиниться за срыв встречи",15,""))
         else: rows.append(("pledge","Пообещать помочь завтра",5,"Уже помогла" if touches11.get((i,"help"))==day else ""))
         if not kin11(i) and rel11[i]>=50: rows.append(("invite","Вместе в компании",60,local or ("Сначала помириться" if i in fights11 else "Нужна репутация 10" if rep11[p[4]]<10 else "")))
@@ -155,7 +159,7 @@ init python:
         key,title,mins,why=row
         if why: return why
         if key=="pledge" and touches11.get((i,"cancel"))==day: return "Планы уже отменены"
-        if key in ("meet","chat","invite") and clock+mins>people11[i][6]*60: return "Не хватит времени"
+        if key in ("meet","chat","invite") and clock+mins>hours28(i)[1]*60: return "Не хватит времени"
         if touches11.get((i,key))==day: return "Сегодня уже было"
         if clock+mins>=1440: return "Слишком поздно"
         return ""
@@ -171,8 +175,6 @@ init python:
         before=snap10()
         old=rel11[i]
         clock+=mins
-        water=clamp(water-mins*4//30)
-        fullness=clamp(fullness-mins*3//30)
         last11[i]=day
         touches11[i,key]=day
         topic="social"
@@ -220,7 +222,7 @@ init python:
             detail="Меня выслушали. Стало легче разобраться, что делать дальше."
         elif key=="pledge":
             promises11[i]=day+1
-            detail="Договорились на завтра. "+p[3]+", с %02d до %02d. Нужно 45 минут."%(p[5],p[6])
+            detail="Договорились на завтра. "+p[3]+", с %02d до %02d. Нужно 45 минут."%hours28(i,day+1)
         elif key=="help":
             promises11.pop(i)
             helped11[i]+=1
@@ -268,6 +270,8 @@ init python:
         if key!="end":
             shared22(i,key)
             update23(i,key)
+        if key in ("meet","chat","help","invite","kiss22","date"): street28()
+        if key=="date": scene28("date",i)
         social_memory18(key,i)
         gl_tick(topic,mins,before)
         report11(i,title,detail,old)
@@ -331,7 +335,10 @@ screen social11():
                 spacing 9
                 for idx,word in enumerate(("Контакты","Отношения","Круги общения","Договорённости","История","Влечение","Чувства")):
                     textbutton word action [SetVariable("selected11",target11() if idx in (5,6) and (kin11(i) or not met11[i]) else i),SetVariable("socialpage",idx),SetScreenVariable("sheet",0)] selected (socialpage==idx)
-            if socialpage<2:
+                textbutton "Досье" action [SetVariable("socialpage",9),SetScreenVariable("sheet",0)] selected (socialpage==9) text_size 16
+            if socialpage==9:
+                use dossier28(sheet)
+            elif socialpage<2:
                 hbox:
                     spacing 30
                     vbox:
@@ -355,7 +362,7 @@ screen social11():
                         spacing 7
                         xsize 800
                         text ("%s, %d   ·   %s"%(p[0],p[1],p[2])) color accent size 23 bold True
-                        text ("%s   ·   %02d:00 – %02d:00   ·   %s"%(p[3],p[5],p[6],circles11[p[4]])) size 18
+                        text ("%s   ·   %02d:00 – %02d:00   ·   %s"%(p[3],hours28(i)[0],hours28(i)[1],circles11[p[4]])) size 18
                         text ("%s   ·   %d / 100    ·    Помощь %d    ·    Свидания %d"%(rank11(i),rel11[i],helped11[i],dates11[i])) size 17
                         bar value rel11[i] range 100 xsize 780 ysize 6 left_bar Solid(accent) right_bar Solid("#354959")
                         fixed:
@@ -373,7 +380,7 @@ screen social11():
                                     xysize (752,24)
                                     text row[1] size 17 yalign 0.5
                                     text (why or "%d мин"%row[2]) size 16 xalign 1.0 yalign 0.5 color "#f7cf9f"
-                        if socialpage==1 and i>0 and met11[i]:
+                        if socialpage==1 and eligible25(i) and met11[i]:
                             text ("Интерес %d   ·   Ревность %d   ·   Подробнее во вкладке «Влечение»"%(interest21(i),jealousy21.get(i,0))) size 16 color "#91e3cc"
                         if socialpage==1 and today11==i and not used10.get("yes10") and not used10.get("no10"):
                             textbutton "Завершить встречу" action Return("mind")
@@ -398,7 +405,7 @@ screen social11():
                     text "Планы свободны. Договориться о встрече можно в карточке знакомого."
                 for j,deadline in sorted(promises11.items(),key=lambda x:x[1]):
                     $ who=people11[j]
-                    textbutton ("День %d   ·   %s   ·   %s   ·   %s   ·   %02d:00 – %02d:00"%(deadline,who[0],who[8],who[3],who[5],who[6])) action [SetVariable("selected11",j),SetVariable("socialpage",0)] text_size 17
+                    textbutton ("День %d   ·   %s   ·   %s   ·   %s   ·   %02d:00 – %02d:00"%(deadline,who[0],who[8],who[3],hours28(j,deadline)[0],hours28(j,deadline)[1])) action [SetVariable("selected11",j),SetVariable("socialpage",0)] text_size 17
                 text "Заложи 45 минут до конца встречи. Если не успеваешь, предупреди человека до конца дня." size 17 color "#f7cf9f"
             else:
                 hbox:

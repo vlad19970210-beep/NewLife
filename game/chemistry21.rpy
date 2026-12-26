@@ -31,7 +31,7 @@ init python:
         affinity=rhythm21()[("spark20","secret20","limits20").index(topic)]
         style=8 if look[6]==people11[i][10] else 0
         return clamp((appearance()*4+rel11[i]*3+trust20.get(i,0)*3)//10+
-            style+2*affinity+public*(visibility21[people11[i][4]]//5)-jealousy21.get(i,0)//2)
+            attitude28(i)+style+2*affinity+public*(visibility21[people11[i][4]]//5)-jealousy21.get(i,0)//2)
 
     def date21(i):
         global mood
@@ -59,7 +59,7 @@ init python:
         if partner11<=0 or crowd21()<0: return False
         if today11==partner11 and open_date20(): return True
         p=people11[partner11]
-        return place==p[3] and t<p[6]*60 and t+30>p[5]*60
+        return place==p[3] and t<hours28(partner11)[1]*60 and t+30>hours28(partner11)[0]*60
 
     def hint21():
         c=crowd21()
@@ -78,7 +78,8 @@ init python:
             journal18(msg)
             note+=" "+msg
         i=partner11
-        rumour24()
+        street28()
+        scene28("flirt")
         if not sees21(clock-30) or touches11.get((i,"saw21"))==day: return
         touches11[i,"saw21"]=day
         gain=max(5,tastes21[i][1]-trust20.get(i,0)//10)

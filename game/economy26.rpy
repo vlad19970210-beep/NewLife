@@ -115,10 +115,7 @@ init python:
         global clock,water,fullness,gl_last,sweat
         before=snap10()
         clock+=minutes
-        water=clamp(water-minutes*4//30)
-        fullness=clamp(fullness-minutes*3//30)
         gl_last=max(0,gl_last-cost)
-        sweat=clamp(sweat+minutes//20)
         gl_tick(key,minutes,before)
 
     def apply_lock26(i):
@@ -151,6 +148,7 @@ init python:
         record26("Принята · %s. До конца дня %d отработай две смены."%(row[7][0],deadline26-1))
 
     def team_lock26(shift):
+        if shift and blocked25("shift"): return blocked25("shift")
         if employer26<0: return "Нет договора"
         p,start,end,boss,mate=jobs26[employer26][:5]
         if place!=p: return "Нужно приехать · "+p
@@ -179,6 +177,8 @@ init python:
         gl_gain(skill,100)
         bank26+=amount
         worked26=day
+        street28()
+        if first28(zone24(place),"job"): add28(zone24(place),"Рабочая смена",2,3)
         attendance26+=1
         service26+=1
         jobs_done26+=1

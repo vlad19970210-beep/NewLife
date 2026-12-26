@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.20-gameplay"
+define config.version = "0.25.0-gameplay"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -95,7 +95,7 @@ init python:
                   ("yard","Выйти во двор","Дальше — карта Москвы","")]
         elif homeroom=="mine":
             rows=[("rest","Отдохнуть на кровати","1 ч   /   +25 сил",""),
-                  ("sleep","Лечь спать","До 08:00. Рядом кровать Алины",""),
+                  ("sleep","Лечь спать","До %02d:00. Рядом кровать Алины"%alarm221,""),
                   ("sew","Вышивать","30 мин   /   рукоделие",home_once("sew")),
                   back]
         elif homeroom=="kitchen":
@@ -152,7 +152,7 @@ init python:
                 ("eat","Поесть","30 мин   /   +50 сытости", "Нет еды" if not food else ""),
                 ("wash","Принять душ","30 мин   /   смывает пот",""),
                 ("rest","Отдохнуть","1 ч   /   +25 сил",""),
-                ("sleep","Лечь спать","До 08:00 следующего дня",""),
+                ("sleep","Лечь спать","До %02d:00 следующего дня"%alarm221,""),
                 ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not money else ""))]
         if place == "Кафе":
             study_block=weekday18() and clock<840
@@ -174,6 +174,7 @@ init python:
 
     def act(key):
         global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note, strain
+        global deadline26
         global gigs, last_job, album, water, madeup, tab, homeroom, home_done, home_late, class_day
         if key in ("wine25","table25"):
             special25(key)
@@ -226,10 +227,7 @@ init python:
             minutes = 0
         before10=snap10()
         clock += minutes
-        water = clamp(water - minutes//30*4)
         extra(key)
-        fullness = clamp(fullness - minutes // 30 * 3)
-        sweat = clamp(sweat + minutes // 30 * 2)
         if key in places:
             gl_last = max(0,gl_last - travel_cost())
         if key == "gig":
@@ -273,7 +271,6 @@ init python:
                 food -= 1
             else:
                 money -= 220
-            fullness = clamp(fullness + (50 if key == "eat" else 65))
             company=[people11[i][0] for i in kin_present("kitchen")] if key=="eat" and homeroom=="kitchen" else []
             if company:
                 mood=clamp(mood+4)
@@ -392,6 +389,10 @@ init python:
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
         public11(key)
         if travel: arrival24()
+        if travel or key in ("work","gig","walk","visit24","enjoy25","desk","party","run"):
+            street28()
+        if key in ("work","gig","desk") and public28() and first28(zone24(place),"job"):
+            add28(zone24(place),"Выполнена работа",2,3)
         if key=="visit24": visit24()
         if key in ("sleep","stay25") or clock >= 1440:
             previous=place
@@ -400,18 +401,24 @@ init python:
             note = "Я проснулась на своей кровати. Рядом вторая — Алины." if lease25==0 and key=="sleep" else "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             if key=="stay25": note="Утро в отеле."
             elif key=="enjoy25": note=evening_note+" Утром я дома."
-            water = clamp(water - 15)
+            bedtime221()
+            water = clamp(water - slept221//32)
             madeup = False
             wear13[11]=-1
             tab = 0
             past9.pop(0)
             past9.append(tuple(inclinations))
-            if lease25==0 and weekday18() and class_day!=day:
+            if illness25 and employer26>=0 and worked26!=day:
+                absences25[1]+=1
+                deadline26+=1
+            if illness25 and lease25==0 and weekday18() and class_day!=day:
+                absences25[0]+=1
+            elif lease25==0 and weekday18() and class_day!=day:
                 week_home["skip"]=week_home.get("skip",0)+1
             if lease25==0 and not (key=="sleep" and previous=="Квартира"):
                 mark_late18()
             day += 1
-            clock = 480
+            clock = alarm221*60
             place = previous if key=="stay25" else home25()
             if lease25==0 and key!="stay25":
                 homeroom="mine"
@@ -432,22 +439,22 @@ init python:
                         if week_score()<2: strain=clamp(strain+3)
                         elif week_score()>=6: mood=clamp(mood+3)
                 week_home["chores"]=week_home["help"]=week_home["late"]=week_home["class"]=week_home["skip"]=0
-            health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
             # Аренда списывается до ночных расчётов, чтобы due() не считал новый счёт долгом.
             settle25(nightly27)
             before_night=snap10()
             gl_reset()
-            fullness = clamp(fullness - 15)
+            fullness = clamp(fullness - slept221//32)
             sweat = clamp(sweat + 10)
             rollover11()
             night10(before_night)
             cityday24()
+            daily28()
             morning23()
             household_day27()
             note+=" "+bodymsg
             if key=="stay25":
                 sweat=0
-                if places.index(place)==35: fullness=clamp(fullness+45)
+                if places.index(place)==35: meal221("hotel221")
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4])
             tick26()
@@ -456,8 +463,10 @@ init python:
                 note += " Соседка оставила мне завтрак."
 
 label start:
+    $ fresh22()
     call screen editor
     $ settle()
+    $ note="Первый день в Москве. Пока живу с родителями. Из своей комнаты могу выйти в коридор или отправиться на пары."
     jump daily
 
 label daily:
