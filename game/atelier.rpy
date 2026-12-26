@@ -27,6 +27,10 @@ init python:
         k,t=raw15[j][1:3]
         return lookup16[k][0],lookup16[k][1+t]
     def cloth16(j,w,h,cut=False):
+        # Same garment the modular mannequin wears, not the old atlas / other body.
+        mv = mv3_thumb(j, w, h)
+        if mv is not None:
+            return mv
         if j<146:
             a,b=reference16(j)
             x,y,cw,ch=coords16[a][b]

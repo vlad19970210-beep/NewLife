@@ -82,8 +82,6 @@ init python:
             wear13[1]=wear13[2]=-1
         elif slot in (1,2) and wear13[3]>=0:
             wear13[3]=-1
-            wear13[1]=sets13[city_id][1]
-            wear13[2]=sets13[city_id][2]
         if slot in (6,7): wear13[13-slot]=-1
         wear13[slot]=j
         activate13("Выбрано — "+pieces13[j][0].lower()+".")

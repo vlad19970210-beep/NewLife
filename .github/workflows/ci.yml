@@ -1,0 +1,93 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - develop
+      - "release/**"
+      - "hotfix/**"
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Пакеты Ren'Py через запятую (win, linux, mac, pc)"
+        default: "win,linux"
+        required: false
+
+concurrency:
+  group: cicd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ren'Py 8.3.7
+        uses: Ayowel/renpy-setup-action@v3
+        with:
+          action: install
+          version: "8.3.7"
+          game: .
+
+      - name: Lint
+        uses: Ayowel/renpy-setup-action@v3
+        with:
+          action: lint
+          game: .
+        env:
+          SDL_AUDIODRIVER: dummy
+          SDL_VIDEODRIVER: dummy
+
+  package:
+    name: package
+    needs: lint
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ren'Py 8.3.7
+        uses: Ayowel/renpy-setup-action@v3
+        with:
+          action: install
+          version: "8.3.7"
+          game: .
+
+      - name: Build packages
+        uses: Ayowel/renpy-setup-action@v3
+        with:
+          action: distribute
+          game: .
+          packages: ${{ github.event.inputs.packages || 'win,linux' }}
+          out_dir: dist
+        env:
+          SDL_AUDIODRIVER: dummy
+          SDL_VIDEODRIVER: dummy
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NewLife-${{ github.ref_name }}
+          path: dist/**
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**
+          generate_release_notes: true
