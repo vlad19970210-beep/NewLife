@@ -29,7 +29,7 @@ init python:
         return affection23.get(i,min(60,rel11[i]//3+dates11[i]*6+trust20.get(i,0)//4))
 
     def status23(i):
-        if not i: return "Семья"
+        if kin11(i): return "Семья"
         if i in fights11 or hurt23.get(i,0)>=15: return "Обида"
         v=npcfeel23(i)
         return "Влюблённость" if v>=55 and dates11[i]>=2 else "Симпатия" if v>=30 else "Дружеский интерес"
@@ -116,6 +116,7 @@ init python:
         if not decide23(partner11):
             candidates=[]
             for i in range(len(people11)):
+                if kin11(i) or people11[i][1]<18 or i>=len(greetings23): continue
                 if not met11[i] or pause23.get(i,0)>day: continue
                 gap=day-sent23.get(i,-5)
                 if i in fights11:

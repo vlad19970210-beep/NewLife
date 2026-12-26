@@ -26,7 +26,7 @@ init python:
         return min(12,2*lead+openness)
 
     def interest21(i):
-        if i<=0 or not met11[i]: return 0
+        if i<=0 or kin11(i) or not met11[i] or i>=len(tastes21) or not tastes21[i]: return 0
         topic,sensitivity,public,quote=tastes21[i]
         affinity=rhythm21()[("spark20","secret20","limits20").index(topic)]
         style=8 if look[6]==people11[i][10] else 0

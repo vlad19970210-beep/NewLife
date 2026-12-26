@@ -34,7 +34,7 @@ init python:
         return (day - 1) // 7 * 3500 + extra_paid25 - paid
 
     def room_title():
-        return {"hall":"Коридор","mine":"Моя комната","kitchen":"Кухня","parents":"Комната родителей","bath":"Ванная"}.get(homeroom,"Коридор")
+        return {"hall":"Коридор","mine":"Моя комната","kitchen":"Кухня","parents":"Комната родителей","boys":"Комната братьев","bath":"Ванная"}.get(homeroom,"Коридор")
 
     def here_title():
         if place=="Квартира":
@@ -52,20 +52,24 @@ init python:
 
     def family_rows():
         back=("room_hall","В коридор","К дверям комнат","")
+        talks=[("kin%d"%i,"Поговорить · "+people11[i][0],people11[i][2].split("·",1)[-1].strip(),"") for i in kin_present(homeroom)]
         if homeroom=="mine":
-            return [("rest","Отдохнуть","1 ч   /   +25 сил",""),
-                    ("sleep","Лечь спать","До 08:00 следующего дня",""),back]
+            return talks+[("rest","Отдохнуть","1 ч   /   +25 сил",""),
+                    ("sleep","Лечь спать","До 08:00 следующего дня. Здесь живёт и Алина",""),back]
         if homeroom=="kitchen":
-            return [("eat","Поесть","30 мин   /   +50 сытости","Нет еды" if not food else ""),back]
+            return talks+[("eat","Поесть","30 мин   /   +50 сытости","Нет еды" if not food else ""),back]
         if homeroom=="bath":
             return [("wash","Принять душ","30 мин   /   смывает пот",""),back]
         if homeroom=="parents":
-            why="" if together11(0) else "Родители уже легли" if clock>=1320 or clock<480 else "Мамы нет дома"
-            return [("mom_talk","Поговорить с мамой","Чай и новости дня",why),back]
-        rows=[("room_mine","Моя комната","Кровать, стол и гитара",""),
-              ("room_kitchen","Кухня","Чайник и семейный стол",""),
-              ("room_parents","Комната родителей","Постучать",""),
+            return talks+[back]
+        if homeroom=="boys":
+            return talks+[back]
+        rows=[("room_mine","Моя комната","Общая с Алиной · "+kin_blurb("mine"),""),
+              ("room_boys","Комната братьев",kin_blurb("boys"),""),
+              ("room_kitchen","Кухня",kin_blurb("kitchen"),""),
+              ("room_parents","Комната родителей",kin_blurb("parents"),""),
               ("room_bath","Ванная","Душ",""),]
+        rows.extend(talks)
         if due():
             rows.append(("pay","Погасить долг","До 3 500 ₽ за платёж","Нет денег" if not money else ""))
         return rows
@@ -124,14 +128,17 @@ init python:
             if not any(k == key and not reason for k,title,info,reason in options_here()):
                 return
             if key.startswith("room_"):
-                homeroom={"room_hall":"hall","room_mine":"mine","room_kitchen":"kitchen","room_parents":"parents","room_bath":"bath"}[key]
-                note={"hall":"Коридор квартиры родителей. Отсюда двери в комнаты и выход на лестницу.",
-                      "mine":"Моя комната. Кровать у стены, на столе учебники, в углу гитара.",
-                      "kitchen":"Кухня. На плите чайник, на столе семейная скатерть.",
-                      "parents":"Комната родителей."+(" Мама здесь." if together11(0) else " Сейчас здесь пусто."),
+                homeroom={"room_hall":"hall","room_mine":"mine","room_kitchen":"kitchen","room_parents":"parents","room_boys":"boys","room_bath":"bath"}[key]
+                note={"hall":"Коридор квартиры родителей. "+kin_blurb("hall")+".",
+                      "mine":"Моя комната. Две кровати: моя и Алины. "+kin_blurb("mine")+".",
+                      "kitchen":"Кухня. На плите чайник, на столе семейная скатерть. "+kin_blurb("kitchen")+".",
+                      "parents":"Комната мамы и отчима. "+kin_blurb("parents")+".",
+                      "boys":"Комната Артёма и Миши. Две кровати, рюкзаки у двери. "+kin_blurb("boys")+".",
                       "bath":"Ванная. На полке мамины баночки и моё полотенце."}[homeroom]
                 return
-        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,mom_talk=15).get(key,30)
+        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0).get(key,30)
+        if key.startswith("kin") and key[3:].isdigit():
+            minutes=15
         if key=="guest25":
             guest=guest25()
             minutes=20
@@ -211,10 +218,13 @@ init python:
             money -= amount
             paid += amount
             note = "Перевела хозяйке %d ₽." % amount
-        elif key == "mom_talk":
-            old=rel11[0]
-            change11(0,1)
-            report11(0,"Разговор дома","Наливает чай и спрашивает, как прошёл день.",old)
+        elif key.startswith("kin") and key[3:].isdigit():
+            who=int(key[3:])
+            if who in kin_present(homeroom):
+                old=rel11[who]
+                change11(who,1)
+                mood=clamp(mood+3)
+                report11(who,"Дома",kin_line(people11[who][0]),old)
         if key=="guest25": nearby25(guest)
         if key=="enjoy25": enjoy25()
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
@@ -225,7 +235,7 @@ init python:
             previous=place
             nightly27=rent26(lease25)
             evening_note=note
-            note = "Я проснулась в своей комнате." if lease25==0 and key=="sleep" else "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
+            note = "Я проснулась на своей кровати. Рядом вторая — Алины." if lease25==0 and key=="sleep" else "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             if key=="stay25": note="Утро в отеле."
             elif key=="enjoy25": note=evening_note+" Утром я дома."
             water = clamp(water - 15)
