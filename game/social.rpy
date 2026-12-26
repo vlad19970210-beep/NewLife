@@ -46,11 +46,11 @@ init python:
     config.after_load_callbacks.append(kin_pad)
 
     kin_day = {
-        "Мама": ((420,540,"kitchen"),(540,1020,"hall"),(1020,1170,"kitchen"),(1170,1350,"parents")),
-        "Сергей": ((440,520,"kitchen"),(1080,1170,"kitchen"),(1170,1380,"parents")),
+        "Мама": ((420,540,"kitchen"),(540,1020,"hall"),(1020,1170,"kitchen"),(1170,1260,"living"),(1260,1350,"parents")),
+        "Сергей": ((440,520,"kitchen"),(1080,1170,"kitchen"),(1170,1260,"living"),(1260,1380,"parents")),
         "Артём": ((900,1110,"boys"),(1110,1170,"kitchen"),(1170,1320,"boys")),
-        "Миша": ((450,510,"kitchen"),(780,840,"kitchen"),(840,1110,"boys"),(1110,1160,"kitchen"),(1160,1260,"boys")),
-        "Алина": ((460,530,"mine"),(960,1140,"mine"),(1140,1200,"kitchen"),(1200,1410,"mine"))}
+        "Миша": ((450,510,"kitchen"),(780,840,"kitchen"),(840,1110,"boys"),(1110,1160,"kitchen"),(1160,1260,"living")),
+        "Алина": ((460,530,"mine"),(960,1140,"mine"),(1140,1200,"kitchen"),(1200,1260,"living"),(1260,1410,"mine"))}
 
     def kin_present(room):
         found=[]
