@@ -100,21 +100,53 @@ init -2 python:
         169: (241, 354, 316, 287),
     }
 
+    # Slot windows for catalog cards of the fitted extra layers (lingerie, hose, jewelry, makeup).
+    MV3_EXTRA_CROP = {
+        4: (190, 650, 420, 330),
+        5: (230, 380, 340, 310),
+        6: (200, 930, 400, 650),
+        7: (200, 930, 400, 720),
+        9: (280, 150, 230, 240),
+        11: (300, 110, 190, 210),
+    }
+
     def mv3_thumb(j, w, h):
-        """Catalog card for a modular garment. None if this id has no canonical layer
-        (lingerie, hosiery, jewelry, hair, makeup stay on the legacy cards)."""
+        """Catalog card. Clothing uses the canonical layer; lingerie, hose, jewelry
+        and makeup use the fitted extra layer. Hair stays on the legacy card."""
         box = MV3_THUMB.get(j)
-        if not box:
+        if box:
+            path = mv3_item(j, "front") if j in MV3_SPLIT_COATS else mv3_item(j)
+            if not path:
+                return None
+            x, y, cw, ch = box
+            return Transform(Crop((x, y, cw, ch), path), xysize=(int(w), int(h)), fit="contain")
+        meta = V18_ITEMS.get(j)
+        crop = MV3_EXTRA_CROP.get(meta.get("slot")) if meta else None
+        path = mv3_extra(j)
+        if not crop or not path:
             return None
-        path = mv3_item(j, "front") if j in MV3_SPLIT_COATS else mv3_item(j)
-        if not path:
-            return None
-        x, y, cw, ch = box
+        x, y, cw, ch = crop
         return Transform(Crop((x, y, cw, ch), path), xysize=(int(w), int(h)), fit="contain")
 
 
     def mv3_item(j, part=None):
         p = MV3_DIR + "items/i%03d%s.webp" % (j, ("_" + part) if part else "")
+        return p if renpy.loadable(p) else None
+
+    def mv3_extra(j):
+        if j is None or j < 0 or j not in V18_ITEMS:
+            return None
+        p = MV3_DIR + "extra/i%03d.webp" % j
+        if renpy.loadable(p):
+            return p
+        meta = V18_ITEMS[j]
+        sub = meta.get("subtype")
+        if sub == "jewelry":
+            p = "art/v18_acc/%s.webp" % meta["code"]
+        elif sub == "makeup":
+            p = "art/v18_makeup/%s.webp" % meta["code"]
+        else:
+            return None
         return p if renpy.loadable(p) else None
 
     def mv3_has(j):
@@ -125,7 +157,7 @@ init -2 python:
         return mv3_item(j) is not None
 
     def mv3_can_render(r, bk=None, underwear_only=False):
-        if not mv3_enabled or underwear_only:
+        if not mv3_enabled:
             return False
         if not r or len(r) < 12:
             return False
@@ -135,10 +167,12 @@ init -2 python:
                 return False
         return True
 
-    def mv3_displayable(r):
+    def mv3_displayable(r, underwear_only=False):
         def g(s):
             return r[s] if r[s] in V18_ITEMS else -1
         jj, jt, jb, jd, js = g(0), g(1), g(2), g(3), g(8)
+        if underwear_only:
+            jj = jt = jb = jd = js = -1
         if jd >= 0:
             jb = -1  # dress replaces bottom (same as legacy priority)
 
@@ -167,9 +201,12 @@ init -2 python:
             if p:
                 stack.extend([(0, 0), p])
 
-        # 2. Long coat back lining
+        # 2. Long coat back lining, then hose and underwear (under the clothes)
         if jj in MV3_SPLIT_COATS:
             put(mv3_item(jj, "back_lining"))
+        put(mv3_extra(g(7) if g(7) >= 0 else g(6)))
+        put(mv3_extra(g(4)))
+        put(mv3_extra(g(5)))
 
         # 3-4. Bottom / dress + shoes
         boots_over = (js in MV3_BOOTS_OVER and jb >= 0 and jb not in MV3_FLOOR_BOTTOMS)
@@ -187,5 +224,7 @@ init -2 python:
             put(mv3_item(jt))
         if jj >= 0:
             put(mv3_item(jj, "front") if jj in MV3_SPLIT_COATS else mv3_item(jj))
+        put(mv3_extra(g(9)))
+        put(mv3_extra(g(11)))
         put(MV3_DIR + "hair_front.webp")
         return Composite((783, 1728), *stack)
