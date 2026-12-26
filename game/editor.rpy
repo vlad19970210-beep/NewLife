@@ -18,7 +18,7 @@ screen dossier():
     zorder 50
     default section = 0
     style_prefix "edit"
-    add Solid("#071322ef")
+    add Solid("#09131ff0")
     key "game_menu" action Hide("dossier")
     frame:
         align (0.5,0.5)
@@ -66,7 +66,7 @@ screen dossier():
                             spacing 18
                             fixed:
                                 xysize (82, 174)
-                                add Solid("#fffefe") xysize (82, 174)
+                                add "art/ui/pedestal_dossier.webp"
                                 for pic, xx, yy in hero_layers16(look16(wear13), hair_id, 78, 172, 2, 1, lingerie=underwear_render171(wear13), stockings=pick_stockings16(wear13), wear=wear13):
                                     add pic pos (xx, yy)
                             vbox:
