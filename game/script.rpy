@@ -53,7 +53,7 @@ init python:
         if place == "Магазин":
             return [("buy","Купить продукты","30 мин   /   300 ₽   /   3 порции","Мало денег" if money < 300 else "")]
         if place == "Коворкинг":
-            return [("desk","Разобрать заказы","1 ч   /   +250 ₽","Нужно 15 сил" if gl_last < 15 else "")]
+            return [("desk","Разобрать заказы","1 ч   /   +250 ₽","На сегодня заказы закончились" if used10.get("desk",0)>=4 else "Нужно 15 сил" if gl_last < 15 else "")]
         if place in ("ВДНХ","Арбат"):
             return [("walk","Прогуляться","1 ч   /   отдых на воздухе","")]
         return [("walk","Пройтись у пруда","1 ч   /   отдых на воздухе",""),
@@ -184,6 +184,8 @@ init python:
             clock = 480
             place = previous if key=="stay25" else home25()
             health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
+            # Аренда списывается до ночных расчётов, чтобы due() не считал новый счёт долгом.
+            settle25(nightly27)
             before_night=snap10()
             gl_reset()
             fullness = clamp(fullness - 15)
@@ -199,7 +201,6 @@ init python:
                 if places.index(place)==35: fullness=clamp(fullness+45)
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4])
-            settle25(nightly27)
             tick26()
             if not food and money < 220 and fullness < 35:
                 food = 1

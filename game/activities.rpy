@@ -44,7 +44,7 @@ init python:
         for k,title,info,why in local_options():
             if k in ("work","gig","desk") and water<20: why="Вода от 20"
             if k=="work": info="4 ч   /   %d ₽ + чаевые"%(1200 if shifts>=3 else 900)
-            if k=="desk": info="1 ч   /   +%d ₽"%desk_pay()
+            if k=="desk": info="1 ч   /   +%d ₽   /   осталось %d"%(desk_pay(),max(0,4-used10.get("desk",0)))
             if k=="gig" and place=="Арбат": info="2 ч   /   +%d ₽"%(gig_pay()+appearance()*2+rating("photoskl"))
             rows.append((k,title,info,why))
         return rows
