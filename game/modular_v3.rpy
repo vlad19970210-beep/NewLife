@@ -7,9 +7,12 @@
 init -2 python:
     MV3_DIR = "art/modular_v3/"
     MV3_SPLIT_COATS = (1, 18, 21, 23, 24)
-    # Boots that sit OVER fitted/straight trousers; floor-length bottoms always drape over shoes.
+    # Boots sit over skirts, skinny jeans and leggings only.
+    # All other trousers, including cropped wide-leg trousers, drape over shoes.
     MV3_BOOTS_OVER = (107, 108, 115)
     MV3_FLOOR_BOTTOMS = (43, 76, 78, 83)
+    MV3_BOOTS_FITTED_BOTTOMS = (6, 7, 36, 37, 38, 39, 40, 41, 42, 44, 45, 81, 148, 151, 153)
+
     mv3_enabled = True
 
     # Per-item tight crop on the 783x1728 modular layer, for catalog cards.
@@ -176,8 +179,8 @@ init -2 python:
         if jd >= 0:
             jb = -1  # dress replaces bottom (same as legacy priority)
 
-        # 1. Base body: low-cut under any top/dress; canonical v15 mannequin (base_underwear)
-        # when modular underwear covers exposed zones; safe fallback to base_mannequin if uncovered.
+        # 1. All bases use canonical v15 skin. Clothed and fallback bases retain opaque
+        # fallback coverage; base_underwear is used when modular underwear covers exposed zones.
         lowb = (jt >= 0 or jd >= 0)
         u4 = mv3_extra(g(4))
         u5 = mv3_extra(g(5))
@@ -197,6 +200,9 @@ init -2 python:
         # Shoe erase masks (tuck/erase_iNNN) are wider than the shoe sprites and
         # cut the foot out of open toes, pump throats and boot collars. The shoe
         # layer covers the foot; toes do not hang past the sole.
+        # Precise masks for shoes whose silhouette is narrower than the underlying foot.
+        if js in (108, 111, 113, 115):
+            masks.append(MV3_DIR + "tuck/fit_i%03d.webp" % js)
         for ep in masks:
             if renpy.loadable(ep):
                 body = AlphaMask(body, ep)
@@ -216,7 +222,7 @@ init -2 python:
             put(u5)
 
         # 3-4. Bottom / dress + shoes
-        boots_over = (js in MV3_BOOTS_OVER and jb >= 0 and jb not in MV3_FLOOR_BOTTOMS)
+        boots_over = (js in MV3_BOOTS_OVER and jb in MV3_BOOTS_FITTED_BOTTOMS)
         if js >= 0 and not boots_over:
             put(mv3_item(js))
         if jd >= 0:
