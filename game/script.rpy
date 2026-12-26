@@ -21,6 +21,8 @@ default place = "Квартира"
 default homeroom = "mine"
 default home_done = {}
 default home_late = 0
+default class_day = 0
+default week_home = {"chores":0,"help":0,"late":0,"class":0,"skip":0}
 default shifts = 0
 default paid = 0
 default note = ""
@@ -51,6 +53,29 @@ init python:
         if i in deeds26:
             return "В собственности · переезд через «Жильё»"
         return "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[i][2])
+
+    def weekday18():
+        return (day-1)%7<5
+
+    def week_score():
+        w=week_home
+        return w.get("chores",0)+w.get("help",0)+w.get("class",0)*2-w.get("late",0)-w.get("skip",0)*2
+
+    def week_pay():
+        score=week_score()
+        return 1800 if score>=6 else 1200 if score>=2 else 600
+
+    def week_line():
+        pay=week_pay()
+        score=week_score()
+        if score>=6: return "Мама оставляет %d ₽. «Неделя спокойная. Так и держи»."%pay
+        if score>=2: return "Мама даёт %d ₽ на неделю. «На дорогу и тетради хватит»."%pay
+        return "Мама даёт только %d ₽. «Пары и дом сами себя не сделают»."%pay
+
+    def mark_late18():
+        if home_done.get("late_mark")==day: return
+        home_done["late_mark"]=day
+        week_home["late"]=week_home.get("late",0)+1
 
     def home_once(key):
         return "Уже сегодня" if home_done.get(key)==day else ""
@@ -91,9 +116,14 @@ init python:
                   back]
         else:
             rows=[back]
+        if homeroom in ("hall","mine"):
+            why=("Выходной" if not weekday18() else "Пары уже были" if class_day==day else "Нужно выйти до 10:30" if clock>630 else "Нужно 15 сил" if gl_last<15 else "")
+            rows.insert(0,("class18","На пары","4 ч   /   будни   /   интеллект",why))
         for i in kin_present(homeroom):
             name=people11[i][0]
             rows.insert(0,("kin%d"%i,"Поговорить · "+name,people11[i][2].split("·",1)[-1].strip(),""))
+            if name=="Мама" and (day-1)%7==6 and home_done.get("week_talk")!=day:
+                rows.insert(0,("week_talk","Итоги недели","Мама подводит воскресенье",""))
             if name=="Мама" and home_late==day and home_done.get("mom_worry")!=day:
                 rows.insert(0,("mom_worry","Выслушать маму","Она волновалась, что меня не было",""))
             if name=="Артём" and homeroom=="boys":
@@ -125,7 +155,10 @@ init python:
                 ("sleep","Лечь спать","До 08:00 следующего дня",""),
                 ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not money else ""))]
         if place == "Кафе":
-            reason = ("Начало с 09:00 до 16:00" if not 540 <= clock <= 960 else
+            study_block=weekday18() and clock<840
+            open_shift=(840 if weekday18() else 540)<=clock<=960
+            reason = ("Подработка после пар, с 14:00" if study_block else
+                      "Начало с 09:00 до 16:00" if not open_shift else
                       "Нужно 35 сил" if gl_last < 35 else "Сытость от 25" if fullness < 25 else
                       "Нужен душ" if sweat > 80 else "Настроение от 15" if mood < 15 else "")
             return [("work","Выйти на смену","4 ч   /   +%d ₽" % (1200 if shifts >= 3 else 900),reason),
@@ -141,7 +174,7 @@ init python:
 
     def act(key):
         global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note, strain
-        global gigs, last_job, album, water, madeup, tab, homeroom, home_done, home_late
+        global gigs, last_job, album, water, madeup, tab, homeroom, home_done, home_late, class_day
         if key in ("wine25","table25"):
             special25(key)
             return
@@ -155,6 +188,7 @@ init python:
                 homeroom="hall"
                 if clock+travel>=1320:
                     home_late=day
+                    mark_late18()
             dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
             mood = clamp(mood + dcheck["mood_mod"])
             note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != home25() else "")
@@ -176,7 +210,7 @@ init python:
                       "bath":"Ванная. На полке мамины баночки и моё полотенце.",
                       "stair":"Лестничная клетка. Пахнет подъездом. Дальше можно выйти во двор."}[homeroom]
                 return
-        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0).get(key,30)
+        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,class18=240,week_talk=20).get(key,30)
         if key.startswith("kin") and key[3:].isdigit():
             minutes=15
         if key=="guest25":
@@ -276,6 +310,10 @@ init python:
             note="Дверь подъезда открыта. Куда идти дальше — на карте Москвы."
         elif key in ("table","dishes","laundry","tv","sofa","sew","readhome","hw","playkid","bag","shelf","advice","mom_worry"):
             home_done[key]=day
+            if key in ("table","dishes","laundry"):
+                week_home["chores"]=week_home.get("chores",0)+1
+            if key in ("hw","bag","playkid","shelf"):
+                week_home["help"]=week_home.get("help",0)+1
             if key=="table":
                 names=[people11[i][0] for i in kin_present("kitchen")]
                 note="Накрыла на стол."+(" Сели: "+", ".join(names)+"." if names else " Пока одна.")
@@ -330,6 +368,25 @@ init python:
                 note="Мама ждала. Просит в следующий раз позвонить, если задерживаюсь."
                 for i in kin_present(homeroom):
                     if people11[i][0]=="Мама": change11(i,1)
+        elif key=="class18":
+            class_day=day
+            week_home["class"]=week_home.get("class",0)+1
+            gl_gain("intel",12)
+            gl_last=max(0,gl_last-15)
+            mood=clamp(mood-4)
+            note="Четыре пары. Конспект толще, чем утром."
+        elif key=="week_talk":
+            home_done["week_talk"]=day
+            if week_score()>=6:
+                mood=clamp(mood+4)
+                note="Мама улыбается. «Вижу, что ты и учишься, и дома не пропадаешь». Деньги будут в понедельник."
+                for i in kin_present(homeroom):
+                    if people11[i][0]=="Мама": change11(i,1)
+            elif week_score()>=2:
+                note="Мама кивает. «Нормальная неделя. Деньги дам утром в понедельник»."
+            else:
+                strain=clamp(strain+3)
+                note="Мама говорит спокойно и строго. «Пары пропущены, по дому тихо. Так дальше не выйдет»."
         if key=="guest25": nearby25(guest)
         if key=="enjoy25": enjoy25()
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
@@ -349,6 +406,10 @@ init python:
             tab = 0
             past9.pop(0)
             past9.append(tuple(inclinations))
+            if lease25==0 and weekday18() and class_day!=day:
+                week_home["skip"]=week_home.get("skip",0)+1
+            if lease25==0 and not (key=="sleep" and previous=="Квартира"):
+                mark_late18()
             day += 1
             clock = 480
             place = previous if key=="stay25" else home25()
@@ -361,6 +422,16 @@ init python:
                     note+=" Мама ждала и волновалась."
                 elif home_late==day-1 and not talked:
                     home_late=day
+            if (day-1)%7==0:
+                if lease25==0:
+                    money+=week_pay()
+                    if home_done.get("week_talk")==day-1:
+                        note+=" Мама оставляет %d ₽, как договаривались в воскресенье."%week_pay()
+                    else:
+                        note+=" "+week_line()
+                        if week_score()<2: strain=clamp(strain+3)
+                        elif week_score()>=6: mood=clamp(mood+3)
+                week_home["chores"]=week_home["help"]=week_home["late"]=week_home["class"]=week_home["skip"]=0
             health=clamp(health+(3+rating("medcn")//20 if water>0 and fullness>0 else -4))
             # Аренда списывается до ночных расчётов, чтобы due() не считал новый счёт долгом.
             settle25(nightly27)
