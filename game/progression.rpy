@@ -73,11 +73,7 @@ init python:
 
     def dimensions():
         h=int(traits[0][1][look[0]].split()[0])
-        w=weight12()
-        hips=round(h*.39+w*.46+base("butt_tr")*.05)
-        waist=round(hips*.68+w*.11)
-        chest=round(waist*.85+h*.22)+2*((size14() or 2)-2)
-        return "Рост %d см   ·   Вес %.1f кг   ·   ИМТ %.1f   ·   Грудь, талия, бёдра   %d / %d / %d см"%(h,w,w*10000/h**2,chest,waist,hips)
+        return "Рост %d см   ·   Привлекательность %d / 100"%(h,appearance())
 
     def threshold(n): return 1+146*n*n//91 if n>=0 else 0
     def costxp(k): return threshold(base(k))-threshold(base(k)-1)

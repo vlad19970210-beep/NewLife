@@ -2,7 +2,8 @@ screen academy():
     style_prefix "edit"
     add Solid("#0d1722")
     key "game_menu" action Return("back")
-    $ k = gl_pick
+    $ vis_list28 = visible_skills28(gl_group)
+    $ k = gl_pick if gl_pick in vis_list28 else (vis_list28[0] if vis_list28 else "stren")
     $ cost = costxp(k)
     $ progress = gl_points.get(k,0)
     $ time_string = "%02d:%02d" % divmod(clock,60)
@@ -22,7 +23,9 @@ screen academy():
             spacing 7
             text "РАЗДЕЛЫ" size 16 color "#91e3cc"
             for group,keys in gl_groups.items():
-                textbutton group selected (gl_group==group) action Function(gl_choose,group,keys[0]) xsize 217 text_size 17 padding (10,7)
+                $ gvis28 = visible_skills28(group)
+                if gvis28:
+                    textbutton group selected (gl_group==group) action Function(gl_choose,group,gvis28[0]) xsize 217 text_size 17 padding (10,7)
             textbutton "Архетипы" action Show("progress_book") xsize 217 text_color "#91e3cc"
             textbutton "Состояние" action Show("condition_panel") xsize 217 text_color "#f9cd9f"
     frame:
@@ -32,7 +35,7 @@ screen academy():
         vbox:
             spacing 12
             text "УРОВЕНЬ   →   ИТОГ" size 16 color "#91e3cc"
-            for code in gl_groups[gl_group]:
+            for code in vis_list28:
                 button:
                     xysize (336,70)
                     selected (gl_pick==code)

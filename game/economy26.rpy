@@ -36,6 +36,7 @@ default last_day26 = 0
 default deeds26 = []
 default ledger26 = []
 default result26 = "Выбери вакансию или открой банковские счета."
+default career_milestones26 = {}
 
 init python:
     def record26(text26):
@@ -59,6 +60,26 @@ init python:
         frombank=min(amount,bank26)
         bank26-=frombank
         money-=amount-frombank
+
+    def can_afford26(amount):
+        return funds26()>=amount
+
+    def spend_any26(amount):
+        global money,bank26
+        if amount<=0: return True
+        if funds26()<amount: return False
+        fromcash=min(money,amount)
+        money-=fromcash
+        rem=amount-fromcash
+        if rem>0:
+            bank26-=rem
+        return True
+
+    def career_bonus26(idx=None):
+        if idx is None: idx=employer26
+        if idx<0: return 0
+        lvl=min(3,career_milestones26.get(idx,0))
+        return (0,250,500,800)[lvl]
 
     def transfer26(op,amount):
         global bank26,money,reserve26
@@ -109,6 +130,7 @@ init python:
         if i not in (1,2,3) or i in deeds26 or funds26()<prices26[i] or due() or overdue26: return
         debit26(prices26[i])
         deeds26.append(i)
+        sync_housing_milestones28()
         record26("Куплено жильё · %s, −%d ₽. Начисленная аренда сохранена."%(rentals25[i][0],prices26[i]))
 
     def effort26(minutes,key,cost=0):
@@ -127,6 +149,9 @@ init python:
         if applied26==day: return "Одна попытка в день"
         if open_date20(): return "Заверши встречу"
         if clock>1170: return "До 19:30"
+        sk_key=jobs26[i][5]
+        if (gigs+shifts)<3 and rating(sk_key)<30:
+            return "Нужно 3 заказа/смены (%d/3) или %s 30+"%(gigs+shifts,gl_names[sk_key])
         return ""
 
     def interview26(i,answer):
@@ -165,7 +190,7 @@ init python:
         return ""
 
     def salary26():
-        return jobs26[employer26][6][grade26]
+        return jobs26[employer26][6][grade26]+career_bonus26(employer26)
 
     def shift26():
         global bank26,worked26,attendance26,service26,grade26,jobs_done26
@@ -191,6 +216,15 @@ init python:
         if grade26<2 and service26>=(3,8)[grade26] and rel11[boss]>=(25,40)[grade26] and boss not in fights11:
             grade26+=1
             msg+=" Повышение! "+row[7][grade26]+", %d ₽ за смену."%salary26()
+        elif grade26==2:
+            ms=career_milestones26.get(employer26,0)
+            ms_specs=((12,"Ведущий специалист",3500,5,3),(16,"Руководитель направления",6000,8,5),(20,"Партнёр и эксперт",10000,10,8))
+            if ms<3 and service26>=ms_specs[ms][0]:
+                _,ms_title,ms_prem,ms_rep,ms_fame=ms_specs[ms]
+                career_milestones26[employer26]=ms+1
+                bank26+=ms_prem
+                circle11(1,ms_rep,ms_fame)
+                msg+=" Крупный проект: «%s»! Премия +%d ₽ на счёт, ставка теперь %d ₽."%(ms_title,ms_prem,salary26())
         record26(msg)
 
     def team26(boss):
@@ -218,9 +252,13 @@ init python:
         warning26=False
 
     def tick26():
-        global next26,overdue26,last_day26,warning26,attendance26,deadline26,note
+        global next26,overdue26,last_day26,warning26,attendance26,deadline26,note,reserve26
         if last_day26>=day: return
         last_day26=day
+        if (day-1)%7==0 and reserve26>=1000:
+            interest26=min(5000,max(10,reserve26//100))
+            reserve26+=interest26
+            record26("Процент по накоплениям +%d ₽ (1%% в неделю)."%interest26)
         if balance26:
             if day>=next26:
                 overdue26=min(balance26,overdue26+payment26)
@@ -280,7 +318,13 @@ screen economy26():
                     if grade26<2:
                         text ("Повышение · %s · смен %d/%d · отношения с руководителем %d/%d"%(job26[7][grade26+1],service26,(3,8)[grade26],rel11[job26[3]],(25,40)[grade26])) size 17
                     else:
-                        text "Высшая должность в этом коллективе." size 17
+                        $ ms_done26 = career_milestones26.get(employer26, 0)
+                        if ms_done26 < 3:
+                            $ ms_req26 = (12, 16, 20)[ms_done26]
+                            $ ms_name26 = ("Ведущий специалист", "Руководитель направления", "Партнёр и эксперт")[ms_done26]
+                            text ("Следующий этап · %s · смен %d/%d · премия и рост ставки" % (ms_name26, service26, ms_req26)) size 17 color "#ffe08a"
+                        else:
+                            text "Высший статус: Партнёр и эксперт (надбавка +800 ₽ за смену)." size 17 color "#ffe08a"
                     for who26 in (3,4):
                         $ member26=job26[who26]
                         hbox:
@@ -314,7 +358,7 @@ screen economy26():
                                 text (apply_lock26(i26) or "%d–%d ₽ за смену    ›"%(j26[6][0],j26[6][2])) size 18 yalign 0.5 color "#efd2a8"
             elif panel26==1:
                 text ("Расчётный счёт · %d ₽       Накопления · %d ₽"%(bank26,reserve26)) size 23 bold True color "#91e3cc"
-                text "Зарплата по договору поступает на счёт. Для повседневных покупок сними деньги в кошелёк. Накопления защищены от автоплатежей." size 18 xmaximum 1080
+                text "Зарплата по договору поступает на счёт. Повседневные покупки автоматически доплачиваются с карты, если в кошельке не хватает наличных. Накопления защищены и приносят +1% каждый понедельник." size 17 xmaximum 1080
                 for op26,label26,available26 in (("in","Кошелёк → Счёт",money),("out","Счёт → Кошелёк",bank26),("save","Счёт → Накопления",bank26),("restore","Накопления → Счёт",reserve26)):
                     hbox:
                         spacing 14

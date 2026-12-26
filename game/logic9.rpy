@@ -245,6 +245,8 @@ init python:
     def record9(delta,reason):
         if any(delta):
             log9.append((day,clock,reason,tuple(delta)))
+            if len(log9) > 200:
+                del log9[:-200]
 
     def change9(delta,reason):
         ensure_inclinations9()

@@ -110,7 +110,7 @@ screen progress_book():
                 textbutton "Все умения" action SetScreenVariable("part",1)
                 textbutton "Эффекты и тиры" action SetScreenVariable("part",2)
                 textbutton "История" action SetScreenVariable("part",3)
-                textbutton "Образ" action Show("clothes9")
+                textbutton "Примерочная" action Show("closet13")
                 textbutton "События" action Show("scenes9")
                 textbutton "Закрыть" action Hide("progress_book")
             if part==0:
@@ -152,7 +152,7 @@ screen progress_book():
                 if fset["active"]:
                     text ("Цельный сет: " + fset["label"]) size 16 color "#ffe08a"
                 text ("Дресс-код (%s): %s — %s"%(dcheck["loc_name"],dcheck["status_ru"],dcheck["reaction"])) size 15 color dcheck["color"] xmaximum 1100
-                $ changed=[k for k in gl_names if mod9(k)]
+                $ changed=[k for k in gl_names if mod9(k) and k not in HIDDEN_SKILLS28]
                 if not changed:
                     text "До порога активации прямых поправок навыков нет." size 16
                 hbox:
@@ -180,11 +180,13 @@ screen progress_book():
                 if not log9:
                     text "Начисления появятся после действий, смены образа и течения времени." size 16
             else:
+                $ grp_list28 = [(g, visible_skills28(g)) for g in gl_groups if visible_skills28(g)]
+                $ sub_idx28 = min(sub, len(grp_list28)-1)
                 hbox:
                     spacing 8
-                    for i,(g,_) in enumerate(gl_groups):
-                        textbutton g action SetScreenVariable("sub",i) sensitive sub!=i
-                $ items=gl_groups[sub][1]
+                    for i,(g,_) in enumerate(grp_list28):
+                        textbutton g action SetScreenVariable("sub",i) sensitive sub_idx28!=i
+                $ items=grp_list28[sub_idx28][1]
                 hbox:
                     spacing 30
                     for column in range(2):
@@ -195,48 +197,3 @@ screen progress_book():
                                 $ d=mod9(k)
                                 text ("%s   —   %d (база %d%s)"%(gl_names[k],rating(k),base(k),", %+d"%d if d else "")) size 16
 
-screen profile_picker():
-    modal True
-    zorder 99
-    style_prefix "edit"
-    key "game_menu" action Hide("profile_picker")
-    add Solid("#071322ef")
-    frame:
-        align (0.5,0.5)
-        xysize (1080,655)
-        $ card=city_profiles[persona]
-        vbox:
-            spacing 14
-            text "Шаблон героини   /   выбор архетипа" size 26 bold True
-            hbox:
-                spacing 24
-                vbox:
-                    spacing 8
-                    xsize 430
-                    for i,title in enumerate(types_ru):
-                        button:
-                            xsize 420
-                            action Function(select_template,i)
-                            hbox:
-                                spacing 12
-                                text title bold (persona==i) size 18 color types_accent[i]
-                                text path_hints[i] size 14 yalign 0.5
-                vbox:
-                    spacing 10
-                    xsize 540
-                    text types_ru[persona] bold True size 26 color types_accent[persona]
-                    text ("Настроение %d    /    Макс. воля %d"%(card["mood"],card["willpowermax"])) size 19
-                    hbox:
-                        spacing 12
-                        textbutton "Изменить очки архетипов" action Show("score_editor")
-                        textbutton "Характер" action Show("personality10")
-                    text "Базовые характеристики и стартовые акценты:" size 18 color "#91e3cc"
-                    hbox:
-                        spacing 28
-                        for group in (("intel","sprt","chrsm","stren"),start_focus[persona]):
-                            vbox:
-                                spacing 6
-                                for k in group:
-                                    text ("%s  %d"%(gl_names[k],card[k])) size 17
-                    text "После старта игры умения растут через практику, а архетипы открывают тиры (T1/T2/T3), бонусы дохода, скидки и реакции NPC." size 15 xmaximum 520 color "#a6bbc9"
-            textbutton "Готово" action Hide("profile_picker")
