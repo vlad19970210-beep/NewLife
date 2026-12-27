@@ -684,6 +684,8 @@ init python:
             return True
         if key == "board_games":
             home_done["board_games"] = day
+            gl_gain("gmbling",6)
+            mood=clamp(mood+rating("gmbling")//25)
             mood = clamp(mood + 9)
             strain = clamp(strain - 5)
             who = kin_present("living")
@@ -694,6 +696,8 @@ init python:
         if key == "repair_sergei":
             home_done["repair_sergei"] = day
             gl_gain("hndiwrk", 8)
+            gl_gain("mchanc",8)
+            strain=clamp(strain-rating("mchanc")//25)
             week_home["help"] = week_home.get("help", 0) + 1
             si = home_kin_idx("Сергей")
             if si >= 0:
@@ -768,6 +772,8 @@ init python:
             home_done["bros_games"] = day
             mood = clamp(mood + 8)
             gl_gain("gaming", 5)
+            gl_gain("compgame",5)
+            mood=clamp(mood+rating("compgame")//25)
             for nm in ("Артём", "Миша"):
                 bi = home_kin_idx(nm)
                 if bi >= 0:

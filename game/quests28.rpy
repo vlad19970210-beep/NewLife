@@ -10,7 +10,7 @@ default npc_events28 = {}
 default active_goal_pin28 = ""
 default story_result28 = ""
 
-define HIDDEN_SKILLS28 = frozenset(("gaming", "ftbll", "bkbll", "icesktng", "shoot", "comphckng", "cheer"))
+define HIDDEN_SKILLS28 = frozenset()
 define ALBUM2_SPOTS28 = ("Смотровая", "Парящий мост", "Набережная")
 define ALBUM2_CAPTIONS28 = (
     "Панорама Москвы со Смотровой",

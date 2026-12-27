@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.20-gameplay"
+define config.version = "0.26.0-skills"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -399,6 +399,8 @@ init python:
                 for i in kin_present("boys"):
                     if people11[i][0]=="Артём": change11(i,1)
             elif key=="playkid":
+                gl_gain("thiefskls",5)
+                strain=clamp(strain-rating("thiefskls")//25)
                 mood=clamp(mood+6)
                 note="Миша строил из конструктора дом и оставил мне башню."
                 for i in kin_present(homeroom):
