@@ -26,7 +26,7 @@ if ($phase -eq 'package') {
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
 7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
 $game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
-$suite = if ($phase -eq "skills") { "skills26" } else { "relationships" }
+$suite = if ($phase -eq "university") { "university27" } elseif ($phase -eq "skills") { "skills26" } else { "relationships" }
 Copy-Item "qa/$suite.rpy" "$game/game/testcases.rpy"
 Push-Location $game
 $p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
@@ -35,7 +35,9 @@ if (!$p.WaitForExit(90000)) {
     Get-Content traceback.txt -ErrorAction SilentlyContinue
     throw 'Game timeout'
 }
-$passed = if ($phase -eq "skills") {
+$passed = if ($phase -eq "university") {
+    Test-Path tests/screenshots/university_complete.png
+} elseif ($phase -eq "skills") {
     Test-Path tests/screenshots/skills_complete.png
 } else {
     (Test-Path tests/screenshots/shared.png) -and (Test-Path tests/screenshots/complete.png)

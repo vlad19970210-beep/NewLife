@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.26.0-skills"
+define config.version = "0.27.0-university"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -123,8 +123,7 @@ init python:
         else:
             rows=[back]
         if homeroom in ("hall","mine"):
-            why=("Выходной" if not weekday18() else "Пары уже были" if class_day==day else "Нужно выйти до 10:30" if clock>630 else "Нужно 15 сил" if gl_last<15 else "")
-            rows.insert(0,("class18","На пары","4 ч   /   будни   /   интеллект",why))
+            rows.insert(0,("university27","Университет","Расписание и поступление",""))
         for i in kin_present(homeroom):
             name=people11[i][0]
             rows.insert(0,("kin%d"%i,"Поговорить · "+name,people11[i][2].split("·",1)[-1].strip(),""))
@@ -162,8 +161,8 @@ init python:
                 ("sleep","Лечь спать","До 08:00 следующего дня",""),
                 ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not funds26() else ""))]
         if place == "Кафе":
-            study_block=weekday18() and clock<840
-            open_shift=(840 if weekday18() else 540)<=clock<=960
+            study_block=u_required() and clock<840
+            open_shift=(840 if u_required() else 540)<=clock<=960
             reason = ("Подработка после пар, с 14:00" if study_block else
                       "Начало с 09:00 до 16:00" if not open_shift else
                       "Нужно 35 сил" if gl_last < 35 else "Сытость от 25" if fullness < 25 else
@@ -227,7 +226,7 @@ init python:
         if key in ("home_sub_close","home_sub_kitchen","home_sub_desk","home_sub_living_extra"):
             home_handle_action(key)
             return
-        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,class18=240,week_talk=20,snap2=30,exhibit28=120).get(key,30)
+        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,week_talk=20,snap2=30,exhibit28=120).get(key,30)
         _hm = home_action_minutes(key)
         if _hm is not None:
             minutes = _hm
@@ -427,14 +426,6 @@ init python:
                     note="Мама ждала. Просит в следующий раз написать или позвонить, если задерживаюсь."
                 for i in kin_present(homeroom):
                     if people11[i][0]=="Мама": change11(i,1)
-        elif key=="class18":
-            class_day=day
-            week_home["class"]=week_home.get("class",0)+1
-            gl_gain("intel",12)
-            gl_last=max(0,gl_last-15)
-            mood=clamp(mood-4)
-            uni_extra=record_uni_class28(from_campus=(place=="Кампус"))
-            note="Четыре пары. Конспект толще, чем утром."+uni_extra
         elif key=="week_talk":
             home_done["week_talk"]=day
             if week_score()>=6:
@@ -470,11 +461,12 @@ init python:
             tab = 0
             past9.pop(0)
             past9.append(tuple(inclinations))
-            if lease25==0 and weekday18() and class_day!=day:
+            if lease25==0 and u_required() and class_day!=day:
                 week_home["skip"]=week_home.get("skip",0)+1
             if lease25==0 and not (key=="sleep" and previous=="Квартира"):
                 mark_late18()
             day += 1
+            u_advance()
             clock = home_alarm_next(day) if (lease25==0 and key=="sleep") else 480
             home_sub = ""
             home_bath_lock = home_bath_always_lock
@@ -535,6 +527,8 @@ label start:
 label daily:
     $ renpy.retain_after_load()
     call screen city
+    if _return=="university27":
+        jump university27
     if _return=="economy26":
         call screen economy26
         if _return in places:

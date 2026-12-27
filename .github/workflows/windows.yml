@@ -1,7 +1,7 @@
-name: NewLife 0.26 Windows
+name: NewLife 0.27 Windows
 on:
   push:
-    branches: [skills-0.26]
+    branches: [university-0.27]
 permissions:
   contents: read
 jobs:
@@ -19,11 +19,11 @@ jobs:
         run: ./qa/windows.ps1 sdk
       - name: Lint and package
         run: ./qa/windows.ps1 package
-      - name: Run skills test in NewLife.exe
-        run: ./qa/windows.ps1 skills
+      - name: Run university test in NewLife.exe
+        run: ./qa/windows.ps1 university
       - uses: actions/upload-artifact@v4
         with:
-          name: NewLife-0.26-Windows
+          name: NewLife-0.27-Windows
           path: ${{ runner.temp }}/dist/*-win.zip
           if-no-files-found: error
           compression-level: 0

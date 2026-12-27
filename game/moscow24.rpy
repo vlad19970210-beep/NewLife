@@ -94,8 +94,7 @@ init python:
         reason="Уже сегодня" if outings24.get(place)==day else "Открыто %02d–%02d"%(start,end) if clock<60*start or clock+60>end*60 else "Мало денег" if not can_afford26(cost) else "Нужно 10 сил" if gl_last<10 else ""
         rows=[("visit24",title,"1 ч · "+(str(cost)+" ₽" if cost else "бесплатно"),reason),("sit","Передохнуть рядом","30 мин · +10 сил","")]
         if p=="Кампус":
-            c_why=("Выходной" if not weekday18() else "Пары уже были" if class_day==day else "Нужно успеть до 10:30" if clock>630 else "Нужно 15 сил" if gl_last<15 else "")
-            rows.insert(0,("class18","Сходить на пары в кампусе","4 ч · будни · интеллект + бонус",c_why))
+            rows.insert(0,("university27","Университет","Пары, библиотека и экзамены",""))
         return rows
 
     def visit24():
