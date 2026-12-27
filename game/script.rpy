@@ -81,22 +81,28 @@ init python:
         return "Уже сегодня" if home_done.get(key)==day else ""
 
     def family_rows():
+        if home_sub:
+            return home_sub_rows()
         back=("room_hall","В коридор","К дверям комнат","")
         if homeroom=="hall":
+            bath_busy = home_bath_busy_who()
+            bath_why = ("Занято · " + bath_busy) if bath_busy else ""
+            p_row = ("knock_parents","Постучать · Комната родителей","5 мин  /  "+kin_blurb("parents"),"") if home_room_needs_knock("parents") else ("room_parents","Комната родителей",kin_blurb("parents"),"")
+            b_row = ("knock_boys","Постучать · Комната братьев","5 мин  /  "+kin_blurb("boys"),"") if home_room_needs_knock("boys") else ("room_boys","Комната братьев",kin_blurb("boys"),"")
             rows=[("room_mine","Моя комната","Общая с Алиной · "+kin_blurb("mine"),""),
-                  ("room_boys","Комната братьев",kin_blurb("boys"),""),
+                  b_row,
                   ("room_kitchen","Кухня",kin_blurb("kitchen"),""),
                   ("room_living","Гостиная",kin_blurb("living"),""),
-                  ("room_parents","Комната родителей",kin_blurb("parents"),""),
-                  ("room_bath","Ванная","Душ и стирка",""),
+                  p_row,
+                  ("room_bath","Ванная","Душ, ванна и стирка",bath_why),
                   ("room_stair","На лестничную клетку","Выход из квартиры","")]
         elif homeroom=="stair":
             rows=[("room_hall","Вернуться в квартиру","",""),
                   ("yard","Выйти во двор","Дальше — карта Москвы","")]
         elif homeroom=="mine":
-            rows=[("rest","Отдохнуть на кровати","1 ч   /   +25 сил",""),
-                  ("sleep","Лечь спать","До 08:00. Рядом кровать Алины",""),
-                  ("sew","Вышивать","30 мин   /   рукоделие",home_once("sew")),
+            rows=[("rest","Отдохнуть на кровати","1 ч   /   +%d сил"%(25+home_decor_bonus()),""),
+                  ("sleep","Лечь спать","До %s. Рядом кровать Алины"%home_time_str(home_alarm_next()),""),
+                  ("sew","Вышивать","30 мин   /   проект %d/4"%home_sew_progress,home_once("sew")),
                   back]
         elif homeroom=="kitchen":
             rows=[("eat","Поесть","30 мин   /   +50 сытости","Нет еды" if not food else ""),
@@ -136,6 +142,7 @@ init python:
                 rows.append(("shelf","Разобрать общую полку","20 мин",home_once("shelf")))
             if name=="Сергей":
                 rows.append(("advice","Попросить совета у Сергея","20 мин",home_once("advice")))
+        rows.extend(home_extra_rows())
         if homeroom=="hall" and due():
             rows.append(("pay","Погасить долг","До 3 500 ₽ за платёж","Нет денег" if not funds26() else ""))
         return rows
@@ -173,8 +180,8 @@ init python:
                 ("sit","Посидеть на скамейке","30 мин   /   +10 сил","")]
 
     def act(key):
-        global day, clock, money, food, gl_last, fullness, mood, sweat, health, place, shifts, paid, note, strain
-        global gigs, last_job, album, album2_28, exhibition28, water, madeup, tab, homeroom, home_done, home_late, class_day
+        global day, clock, money, food, gl_last, gl_sleep, fullness, mood, sweat, health, place, shifts, paid, note, strain
+        global gigs, last_job, album, album2_28, exhibition28, water, madeup, tab, homeroom, home_done, home_late, class_day, home_sub, home_bath_lock, home_clothes_mode, home_sew_progress, home_sew_done, home_sew_gifts
         if key in ("wine25","table25"):
             special25(key)
             return
@@ -184,11 +191,13 @@ init python:
                 return
             tab = 0
             place = key
+            home_sub = ""
             if key=="Квартира":
                 homeroom="hall"
-                if clock+travel>=1320:
+                if clock+travel>=home_curfew_limit():
                     home_late=day
-                    mark_late18()
+                    if home_texted_mom_day!=day:
+                        mark_late18()
             dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
             mood = clamp(mood + dcheck["mood_mod"])
             note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != home25() else "")
@@ -197,10 +206,15 @@ init python:
         elif key == "wait":
             note = "Посидела полчаса, собираясь с мыслями."
         else:
-            if not any(k == key and not reason for k,title,info,reason in options_here()):
+            if key not in HOME_MODAL_ACTIONS and not any(k == key and not reason for k,title,info,reason in options_here()):
                 return
             if key.startswith("room_"):
+                home_sub = ""
                 homeroom={"room_hall":"hall","room_mine":"mine","room_kitchen":"kitchen","room_living":"living","room_parents":"parents","room_boys":"boys","room_bath":"bath","room_stair":"stair"}[key]
+                if homeroom=="bath" and home_bath_always_lock:
+                    home_bath_lock = True
+                elif homeroom!="bath" and not home_bath_always_lock:
+                    home_bath_lock = False
                 note={"hall":"Коридор квартиры родителей. "+kin_blurb("hall")+".",
                       "mine":"Моя комната. Две кровати: моя и Алины. "+kin_blurb("mine")+".",
                       "kitchen":"Кухня. На плите чайник, на столе семейная скатерть. "+kin_blurb("kitchen")+".",
@@ -210,7 +224,13 @@ init python:
                       "bath":"Ванная. На полке мамины баночки и моё полотенце.",
                       "stair":"Лестничная клетка. Пахнет подъездом. Дальше можно выйти во двор."}[homeroom]
                 return
+        if key in ("home_sub_close","home_sub_kitchen","home_sub_desk","home_sub_living_extra"):
+            home_handle_action(key)
+            return
         minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,class18=240,week_talk=20,snap2=30,exhibit28=120).get(key,30)
+        _hm = home_action_minutes(key)
+        if _hm is not None:
+            minutes = _hm
         if key.startswith("kin") and key[3:].isdigit():
             minutes=15
         if key=="guest25":
@@ -292,6 +312,7 @@ init python:
         elif key in ("eat","lunch"):
             if key == "eat":
                 food -= 1
+                home_mark_routine("bfast" if clock < 720 else "dinner")
             else:
                 spend_any26(220)
             fullness = clamp(fullness + (50 if key == "eat" else 65))
@@ -307,10 +328,12 @@ init python:
             madeup = False
             wear13[11]=-1
             sweat = 0
+            home_mark_routine("wash")
             note = "Смыла с себя городскую пыль."
         elif key in ("rest","sit"):
-            gl_last = min(stam_limit(),gl_last + (25+rating("cleaning")//10 if key == "rest" else 10+rating("bushcraft")//10))
-            note = "Удалось немного передохнуть."
+            _dbonus = home_decor_bonus() if (key == "rest" and place == "Квартира" and homeroom == "mine") else 0
+            gl_last = min(stam_limit(),gl_last + (25+_dbonus+rating("cleaning")//10 if key == "rest" else 10+rating("bushcraft")//10))
+            note = "Удалось немного передохнуть." + (" В комнате уютно и спокойно." if _dbonus else "")
         elif key == "walk":
             mood = clamp(mood + 30//(1+used10.get("walk",0)))
             gl_last = max(0,gl_last - 5)
@@ -333,6 +356,7 @@ init python:
             home_done[key]=day
             if key in ("table","dishes","laundry"):
                 week_home["chores"]=week_home.get("chores",0)+1
+                home_mark_routine("chore")
             if key in ("hw","bag","playkid","shelf"):
                 week_home["help"]=week_home.get("help",0)+1
             if key=="table":
@@ -355,7 +379,15 @@ init python:
                 note="Подремала на диване."
             elif key=="sew":
                 gl_gain("sewng",6)
-                note="Продвинулась в вышивке. На пяльцах уже виден узор."
+                home_sew_progress += 1
+                if home_sew_progress >= 4:
+                    home_sew_progress = 0
+                    home_sew_done += 1
+                    home_sew_gifts += 1
+                    mood = clamp(mood + 8)
+                    note = "Вышивка полностью готова! Получилась аккуратная работа — можно подарить кому-то из семьи."
+                else:
+                    note = "Продвинулась в вышивке (%d/4). На пяльцах всё чётче виден узор." % home_sew_progress
                 for i in kin_present("mine"):
                     if people11[i][0]=="Алина": change11(i,1)
             elif key=="readhome":
@@ -385,8 +417,12 @@ init python:
                 for i in kin_present(homeroom):
                     if people11[i][0]=="Сергей": change11(i,1)
             elif key=="mom_worry":
-                strain=clamp(strain+4)
-                note="Мама ждала. Просит в следующий раз позвонить, если задерживаюсь."
+                if home_texted_mom_day == day - 1:
+                    strain=clamp(strain+1)
+                    note="Мама кивает: «Хорошо, что вчера написала, я меньше волновалась. Но всё равно старайся приходить пораньше»."
+                else:
+                    strain=clamp(strain+4)
+                    note="Мама ждала. Просит в следующий раз написать или позвонить, если задерживаюсь."
                 for i in kin_present(homeroom):
                     if people11[i][0]=="Мама": change11(i,1)
         elif key=="class18":
@@ -409,6 +445,8 @@ init python:
             else:
                 strain=clamp(strain+3)
                 note="Мама говорит спокойно и строго. «Пары пропущены, по дому тихо. Так дальше не выйдет»."
+        else:
+            home_handle_action(key)
         if key=="guest25": nearby25(guest)
         if key=="enjoy25": enjoy25()
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
@@ -435,7 +473,10 @@ init python:
             if lease25==0 and not (key=="sleep" and previous=="Квартира"):
                 mark_late18()
             day += 1
-            clock = 480
+            clock = home_alarm_next(day) if (lease25==0 and key=="sleep") else 480
+            home_sub = ""
+            home_bath_lock = home_bath_always_lock
+            home_clothes_mode = False
             place = previous if key=="stay25" else home25()
             if lease25==0 and key!="stay25":
                 homeroom="mine"
@@ -473,7 +514,12 @@ init python:
                 sweat=0
                 if places.index(place)==35: fullness=clamp(fullness+45)
             elif key=="sleep":
-                mood=clamp(mood+rentals25[lease25][4])
+                mood=clamp(mood+rentals25[lease25][4]+(len(home_decor)+(2 if home_alina_quiet else 0) if lease25==0 else 0))
+                if lease25==0:
+                    if clock < 450:
+                        gl_sleep = clamp(gl_sleep - 5)
+                    elif clock >= 540:
+                        gl_sleep = clamp(gl_sleep + 3)
             tick26()
             if not food and money < 220 and fullness < 35:
                 food = 1
@@ -543,6 +589,39 @@ label daily:
         jump mind_loop
     if _return == "academy":
         jump academy_loop
+    if _return == "open_diary":
+        $ mindpage = 0
+        jump mind_loop
+    if _return == "home_mirror":
+        call screen home_mirror
+        if _return and _return != "back":
+            $ act(_return)
+        jump daily
+    if _return == "home_laptop":
+        call screen home_laptop
+        if _return == "economy26":
+            call screen economy26
+            if _return in places:
+                $ act(_return)
+            if _return == "rent":
+                call screen housing25
+                if _return != "back25":
+                    $ move25(_return)
+        elif _return == "housing25":
+            call screen housing25
+            if _return != "back25":
+                $ move25(_return)
+        elif _return == "mind":
+            jump mind_loop
+        elif _return and _return != "back":
+            $ act(_return)
+        jump daily
+    if _return == "home_alarm":
+        call screen home_alarm
+        jump daily
+    if _return == "home_routine":
+        call screen home_routine
+        jump daily
     $ act(_return)
     jump daily
 

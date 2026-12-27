@@ -46,6 +46,10 @@ init python:
             rows.append(("snap2","Снять кадр для выставки","30 мин   /   Альбом (глава 2)",""))
         if len(album2_28)>=3 and not exhibition28 and place=="Арбат":
             rows.append(("exhibit28","Открыть фотовыставку с Ильёй","2 ч   /   +2 500 ₽ и известность","С 12:00 до 21:00" if not 720<=clock<=1260 else ""))
+        if place!="Квартира" and home_lunch_bag>0:
+            rows.append(("eat_bag","Перекусить из сумки","10 мин   /   +35 сытости и воды",""))
+        if place!="Квартира" and lease25==0 and clock>=1200 and home_texted_mom_day!=day:
+            rows.append(("text_mom_late","Написать маме о задержке","5 мин   /   смягчит опоздание",""))
         return rows
 
     def extra(key):
