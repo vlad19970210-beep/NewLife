@@ -30,6 +30,17 @@ default home_clothes_mode = False
 default home_sub = ""
 default home_mirror_dest = "university"
 
+define PARENTS_HOME_BGS = {
+    "hall": "art/parents_home/bg_hall.webp",
+    "mine": "art/parents_home/bg_mine.webp",
+    "boys": "art/parents_home/bg_boys.webp",
+    "kitchen": "art/parents_home/bg_kitchen.webp",
+    "living": "art/parents_home/bg_living.webp",
+    "parents": "art/parents_home/bg_parents.webp",
+    "bath": "art/parents_home/bg_bath.webp",
+    "stair": "art/parents_home/bg_stair.webp",
+}
+
 define HOME_MODAL_ACTIONS = ("mirror_hair","mirror_mk_2","mirror_mk_3","mirror_mk_6","mirror_mk_7","mirror_mk_off","mirror_home_toggle","pack_lunch","laptop_course","laptop_freelance","text_mom_late","mom_curfew_deal")
 
 define HOME_DECOR_CATALOG = (
@@ -52,6 +63,15 @@ define HOME_HOLIDAYS = {
 }
 
 init python:
+    def parents_home_bg(room=None):
+        if lease25 != 0 or place != "Квартира":
+            return None
+        key = room if room is not None else homeroom
+        path = PARENTS_HOME_BGS.get(key)
+        if path and renpy.loadable(path):
+            return path
+        return None
+
     def home_now_abs():
         return day * 1440 + clock
 
@@ -845,7 +865,7 @@ screen home_mirror():
     modal True
     zorder 60
     style_prefix "dossier"
-    add "art/ui/studio_bg_1280.webp"
+    add (parents_home_bg() or "art/ui/studio_bg_1280.webp")
     add Solid("#09131fa8")
     key "game_menu" action Return("back")
     $ _m_ai = active_archetype_info()
@@ -933,7 +953,7 @@ screen home_laptop():
     modal True
     zorder 60
     style_prefix "dossier"
-    add "art/ui/studio_bg_1280.webp"
+    add (parents_home_bg() or "art/ui/studio_bg_1280.webp")
     add Solid("#09131fa8")
     key "game_menu" action Return("back")
     $ _fl_cnt = home_freelance_count if home_freelance_day == day else 0
@@ -989,7 +1009,7 @@ screen home_alarm():
     modal True
     zorder 60
     style_prefix "dossier"
-    add "art/ui/studio_bg_1280.webp"
+    add (parents_home_bg() or "art/ui/studio_bg_1280.webp")
     add Solid("#09131fa8")
     key "game_menu" action Return("back")
     frame:
@@ -1066,7 +1086,7 @@ screen home_routine():
     modal True
     zorder 60
     style_prefix "dossier"
-    add "art/ui/studio_bg_1280.webp"
+    add (parents_home_bg() or "art/ui/studio_bg_1280.webp")
     add Solid("#09131fa8")
     key "game_menu" action Return("back")
     frame:
