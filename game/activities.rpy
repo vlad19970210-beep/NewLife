@@ -19,7 +19,7 @@ init python:
     def options_here():
         cur_tab = min(tab, 3)
         if cur_tab==1:
-            cost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
+            cost=max(8, 25-rating("run")//10)
             return [
                 ("run","Пробежка","1 ч   /   −%d сил"%cost,"Нужен отдых" if gl_last<cost else "Мало воды" if water<20 else "Нужно поесть" if fullness<15 else ""),
                 ("study","Почитать книгу","1 ч   /   опыт интеллекта",""),
@@ -55,13 +55,10 @@ init python:
             water=100
             note="Попила воды."
         elif key=="run":
-            rcost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
+            rcost=max(8, 25-rating("run")//10)
             gl_last-=rcost
             sweat=clamp(sweat+12)
             water=clamp(water-12)
-            event9(6,"small","Пробежка")
-            if active9()==6 and archetype_tier(6)>=3:
-                mood=clamp(mood+5)
             dcheck=location_dresscode_check("Парк")
             mood=clamp(mood+dcheck["mood_mod"]+check_full_set_bonus()["mood_bonus"])
             note="Пробежала круг в парке. "+dcheck["reaction"]
@@ -101,9 +98,9 @@ init python:
             gl_last-=10
             note="Выучила новую связку движений."
         elif key=="study":
-            extra_xp = 10 if active9() in (2,7) and archetype_tier()>=2 else 0
+            extra_xp = 10 if active9() in (1,2) and archetype_tier()>=2 else 0
             gl_gain("intel",rating("chess")//3 + extra_xp)
-            if active9()==7: event9(7,"tiny","Самообучение")
+            if active9()==1: event9(1,"tiny","Самообучение")
             dcheck=location_dresscode_check("university")
             note="Закончила главу и выписала самое интересное. "+dcheck["reaction"]
         elif key=="think":

@@ -25,12 +25,12 @@ init python:
         archetypes=tendencies18()
         if active9()>=0 and active9() not in archetypes:
             archetypes.insert(0,active9())
-        priority=24+fear18[3:].index(max(fear18[3:]))
-        pick=25 if desire10()>=45 else 26 if strain>=45 else 24
+        priority=20+fear18[3:].index(max(fear18[3:]))
+        pick=21 if desire10()>=45 else 22 if strain>=45 else 20
         favored=preference22()
-        if favored>=0: pick=(24,25,26)[favored]
+        if favored>=0: pick=(20,21,22)[favored]
         out=[]
-        for idx in [14+i for i in archetypes]+([pick,priority] if favored>=0 else [priority,pick])+[26,25,24]:
+        for idx in [12+i for i in archetypes]+([pick,priority] if favored>=0 else [priority,pick])+[22,21,20]:
             if idx not in out and idx!=recent18: out.append(idx)
         return out[:3]
 

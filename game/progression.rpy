@@ -55,8 +55,7 @@ init python:
 
     def hp_limit(): return 10*rating("vital")+5*rating("stren")
     def stam_limit():
-        bonus = 20 if active9()==6 and archetype_tier(6)>=3 else 0
-        return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13 + bonus
+        return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13
     def will_limit(): return min(150,max(50,city_profiles[persona]["willpowermax"])+gl_will_bonus)
     def cafe_tips():
         t=sum(renpy.random.randint(1,125) for _ in range(4))+appearance()-100+rating("servng")

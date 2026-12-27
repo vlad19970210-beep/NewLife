@@ -1,4 +1,4 @@
-# Stable IDs match arch_keys 0..9. The final four are independent of archetype.
+# Stable IDs match arch_keys 0..7. The final four (8..11) are independent of archetype; 12..19 are intimate archetype wishes, 20..22 intimate personal.
 define paths18 = (
     ("Хочу выйти в свет", "makeup", "party", 0),
     ("Хочу уверенно представить свою идею", "study", "speech", 1),
@@ -6,8 +6,6 @@ define paths18 = (
     ("Хочу выступить по-своему", "dance", "speech", 1),
     ("Хочу поделиться личной историей", "reflect10", "speech", 0),
     ("Хочу сама выбрать компанию на вечер", "talk", "party", 0),
-    ("Хочу выдержать две тренировки", "run", "run", 2),
-    ("Хочу применить знания в работе", "study", "desk", 2),
     ("Хочу вести разговор, не теряя самообладания", "think", "speech", 1),
     ("Хочу найти компанию для танцев", "dance", "talk", 0),
     ("Хочу снова почувствовать связь с близкими", "call10", "talk", 0),
@@ -20,8 +18,6 @@ define paths18 = (
     ("Хочу сама задать тон свиданию", "pace20", "spark20", 5),
     ("Хочу доверить кому-то тайную фантазию", "fantasy20", "secret20", 4),
     ("Хочу говорить о сексе без стыда", "body20", "secret20", 3),
-    ("Хочу перестать оценивать своё тело", "run", "body20", 3),
-    ("Хочу оставить работу за дверью спальни", "pause10", "pace20", 5),
     ("Хочу флиртовать на своих условиях", "fantasy20", "limits20", 5),
     ("Хочу открыться без страха осуждения", "pace20", "secret20", 4),
     ("Хочу нравиться себе в зеркале", "care", "body20", 3),
@@ -83,10 +79,10 @@ init python:
         pool=tendencies18()
         if active9()>=0 and active9() not in pool:
             pool.insert(0,active9())
-        need=11 if burnout18>=40 or strain>=65 else 10 if lonely18>=40 else 12 if fear18[1]>=40 else 13
-        pref=(13,13,10,11)[preference18.index(max(preference18))]
+        need=9 if burnout18>=40 or strain>=65 else 8 if lonely18>=40 else 10 if fear18[1]>=40 else 11
+        pref=(11,11,8,9)[preference18.index(max(preference18))]
         result=[]
-        for k in pool+[need,pref,10,11,12,13]:
+        for k in pool+[need,pref,8,9,10,11]:
             if k not in result and k!=recent18:
                 result.append(k)
         return result[:3]
@@ -219,7 +215,7 @@ screen motives_panel18():
                             hbox:
                                 spacing 20
                                 text title19 size 18 bold True xmaximum 540
-                                text (arch_names[offer19%14] if offer19%14<10 else "Личное") size 16 color (arch_colors[offer19%14] if offer19%14<10 else "#91e3cc")
+                                text (arch_names[offer19%12] if offer19%12<8 else "Личное") size 16 color (arch_colors[offer19%12] if offer19%12<8 else "#91e3cc")
                             text (routes18[first19]+"   /   "+routes18[last19]) size 15 color "#cfdfec" xmaximum 725
             for i19 in range(len(worries18)):
                 if relief_until18[i19]>=day:
