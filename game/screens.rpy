@@ -58,7 +58,13 @@ screen slots(writing=False):
 
 screen city():
     style_prefix "life"
-    add Solid("#0d1722")
+    $ _room_bg = parents_home_bg()
+    if _room_bg:
+        add _room_bg
+        add Solid("#09131f52")
+        add Solid("#09131fb8") pos (0, 0) xysize (1280, 88)
+    else:
+        add Solid("#0d1722")
     key "game_menu" action Show("slots",writing=True)
     $ now = "%02d:%02d" % divmod(clock,60)
     $ wd = weekdays[(day-1)%7]
@@ -80,6 +86,7 @@ screen city():
     frame:
         pos (36,105)
         xysize (340,580)
+        background ("#13202ecc" if _room_bg else "#172532")
         vbox:
             spacing 9
             $ _hud_ai = active_archetype_info()
@@ -118,6 +125,7 @@ screen city():
     frame:
         pos (397,105)
         xysize (847,580)
+        background ("#13202ecc" if _room_bg else "#172532")
         vbox:
             spacing 9
             hbox:
