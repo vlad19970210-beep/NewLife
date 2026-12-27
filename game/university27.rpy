@@ -151,7 +151,7 @@ init python:
         if p=="exam" and day-u_start in u_exam_days and 420<=clock<540:
             j=u_exam_days.index(day-u_start)
             if not u_exams[j]: rows.append(("exam","Сдать экзамен · 09:00–12:00"))
-        if p in ("lesson","exam") and 480<=clock<1380:
+        if p in ("lesson","exam") and cp_open("library",clock) and clock+30<1440:
             for j in range(3):
                 if (p=="lesson" and u_library[j]<120) or (p=="exam" and not u_exams[j] and (day-u_start,clock)<(u_exam_days[j],540)):
                     rows.append(("lib%d"%j,"Библиотека · предмет %d · 30 мин"%(j+1)))
@@ -267,8 +267,10 @@ init python:
                         points+=u_points(rating("chrsm" if i==0 or u_major=="med" else "intel"))
                         gl_gain("chrsm",renpy.random.randint(1,2))
                 u_work[i]+=points
-                u_msg=u_title(course)+" · +%d за неделю."%points
+                u_msg=cp_staff[u_major][i]+" · "+u_title(course)+" · +%d за неделю."%points
             effort26(u_times[j]+90-clock,"lecture")
+            if renpy.random.randint(1,20)==1 and renpy.random.randint(1,7)==2:
+                u_msg+=" Весь коридор заполнили воздушными шарами."
         else:
             index=int(key[1:])
             name,wd,_=u_extra[index]
@@ -280,6 +282,11 @@ label university27:
     if _return == "exit":
         $ u_signup=False
         jump daily
+    if _return=="campus28":
+        $ u_signup=False
+        $ cp_room="square"
+        $ cp_message=""
+        jump campus28
     $ u_act(_return)
     jump university27
 
@@ -292,6 +299,8 @@ screen uni_panel27():
         spacing 26
         text "Университет" size 30 bold True
         text ("%s   %s   %02d:%02d     ·     %s     ·     %d ₽"%(weekdays[u_weekday()],u_date().strftime("%d.%m"),clock//60,clock%60,place,funds26())) size 20 yalign 0.5
+    if place=="Кампус":
+        textbutton "Кампус" action Return("campus28") pos (916,24)
     textbutton "К игре" action Return("exit") pos (1095,24)
     frame:
         pos (36,86)
