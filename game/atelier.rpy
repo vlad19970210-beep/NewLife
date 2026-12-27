@@ -359,8 +359,8 @@ screen zoom16():
     modal True
     zorder 190
     key "game_menu" action Hide("zoom16")
-    add Solid("#111a28fa")
-    add Solid("#fffefe") pos (476,0) xysize (328,720)
+    add "art/ui/studio_bg_1280.webp"
+    add "art/ui/pedestal_zoom.webp" pos (476,0)
     for pic,xx,yy in studio16():
         add Transform(pic,zoom=1.26) pos (int(640+(xx-157)*1.26),int((yy-68)*1.26))
     vbox:
@@ -386,14 +386,3 @@ screen zoom16():
                 text raw15[j][0] size 18 color "#efebe8"
         textbutton "К примерке" action Hide("zoom16") style "studio_button" text_style "studio_button_text"
 
-screen lineup16():
-    modal True
-    zorder 200
-    key "game_menu" action Hide("lineup16")
-    add Solid("#111a28")
-    if renpy.loadable("atelier/8.png"):
-        add Transform("atelier/8.png",xysize=(1080,720)) pos (100,0)
-    else:
-        add Transform(hero_displayable16(cur_o16(),wear=wearing15()),xysize=(316,698)) pos (482,11)
-        text "Предпросмотр образа" pos (40,28) size 24 color "#aaf1dc"
-    textbutton "×" pos (1200,12) action Hide("lineup16")

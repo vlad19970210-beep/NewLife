@@ -4,11 +4,11 @@
 init -1 python:
     # Complete 170-item registry: maps every raw15[j] index (0..169) -> independent RGBA layer metadata.
     # Assets live in:
-    #   game/art/v18_items/<body_key>_<code>.webp   (783x1728 RGBA, 42 audited templates x 14 bodies = 588 files)
-    #   game/art/new_stockings/stock_<bk>_<code>.webp (4 stocking styles x 14 bodies = 56 files)
+    #   game/art/v18_items/wide_hips_<code>.webp    (retained canonical fallback layers)
+    #   game/art/new_stockings/stock_<bk>_<code>.webp (retained canonical and thumbnail fallbacks)
     #   game/art/v18_acc/acc_j<id>.webp             (10 canonical jewelry overlays)
     #   game/art/v18_makeup/mk_j<id>.webp           (10 canonical makeup overlays)
-    #   game/art/v18_aux/<bk>_*.webp                (hands, chest, thigh, j110_skin, occlusion masks)
+    #   game/art/v18_aux/<bk>_*.webp                (retained canonical hands, chest, thigh and occlusion masks)
     V18_ITEMS = {
         # =====================================================================
         # CAT 0: Куртки и пальто (slot 0 — 15 items)
@@ -231,6 +231,28 @@ init -1 python:
         143: {"code": "mk_j143", "slot": 11, "subtype": "makeup"},  # Вишня
         144: {"code": "mk_j144", "slot": 11, "subtype": "makeup"},  # Персик
         145: {"code": "mk_j145", "slot": 11, "subtype": "makeup"},  # Вино
+
+        # =====================================================================
+        # WAVE 1: Новая одежда архетипов Slut / Domina / Alt (170..187)
+        # =====================================================================
+        170: {"code": "i170", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": False},  # Атласный халтер (рубин) (Slut)
+        171: {"code": "i171", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Кроп-корсет с люрексом (Slut)
+        172: {"code": "i172", "slot": 2, "subtype": "skirt"},  # Лаковая мини-юбка (бордо) (Slut)
+        173: {"code": "i173", "slot": 2, "subtype": "skirt"},  # Мини со шнуровкой (чёрн.) (Slut)
+        174: {"code": "i174", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True, "high_hem": True},  # Мини в пайетках (серебро) (Slut)
+        175: {"code": "i175", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False},  # Миди с вырезом (алое) (Slut)
+        176: {"code": "i176", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Асимметр. кожаный топ (Domina)
+        177: {"code": "i177", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Бархатный корсет (винный) (Domina)
+        178: {"code": "i178", "slot": 2, "subtype": "skirt"},  # Лаковая юбка-карандаш (Domina)
+        179: {"code": "i179", "slot": 2, "subtype": "pants"},  # Кожаные брюки (чёрные) (Domina)
+        180: {"code": "i180", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True, "high_hem": False},  # Бюстье в пол с разрезом (Domina)
+        181: {"code": "i181", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False},  # Атласное миди (бордо) (Domina)
+        182: {"code": "i182", "slot": 1, "subtype": "top", "sleeves": True, "tuck": False, "low_cut": False},  # Тишка + полосатый лонг (Alt)
+        183: {"code": "i183", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Кроп-топ с ремешками (Alt)
+        184: {"code": "i184", "slot": 2, "subtype": "skirt"},  # Юбка в складку с ремнём (Alt)
+        185: {"code": "i185", "slot": 2, "subtype": "pants"},  # Карго-парашюты (хаки) (Alt)
+        186: {"code": "i186", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": True},  # Сарафан + белая футболка (Alt)
+        187: {"code": "i187", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": True},  # Туника с сеткой (сирень) (Alt)
     }
 
     def visual18_physiology_state():
@@ -308,15 +330,20 @@ init -1 python:
         if not meta:
             return None
         sub = meta["subtype"]
-        if sub == "stockings":
-            return "art/new_stockings/stock_%s_%s.webp" % (bk, meta["code"])
         if sub == "jewelry":
             return "art/v18_acc/%s.webp" % meta["code"]
         if sub == "makeup":
             return "art/v18_makeup/%s.webp" % meta["code"]
         if sub == "hair":
             return None
-        return "art/v18_items/%s_%s.webp" % (bk, meta["code"])
+        # Legacy multi-body layers were retired; only the canonical fallback remains.
+        if bk != "wide_hips":
+            return None
+        if sub == "stockings":
+            path = "art/new_stockings/stock_wide_hips_%s.webp" % meta["code"]
+        else:
+            path = "art/v18_items/wide_hips_%s.webp" % meta["code"]
+        return path if renpy.loadable(path) else None
 
     def _v18_styled(path, j):
         """Wrap an item layer path with per-item Ren'Py color/material/alpha Transform when defined."""
@@ -376,16 +403,11 @@ init -1 python:
         if mv3_can_render(r, active_bk, underwear_only):
             return mv3_displayable(r, underwear_only)
 
-        # Base anatomical body & skin mask
-        if build != "medium" and shape == "hourglass":
-            bpath, mpath = build_row[3], build_row[4]
-            is_precrop = False
-            bxzoom, byzoom = 1.0 * phys["xzoom"], 1.0 * phys["yzoom"]
-        else:
-            bpath, mpath = shape_row[2], shape_row[3]
-            is_precrop = True
-            bxzoom = (1.0 if build == "medium" else (0.94 if build == "slim" else (1.01 if build == "athletic" else 1.08))) * phys["xzoom"]
-            byzoom = 1.0 * phys["yzoom"]
+        # Canonical fallback body & skin mask (this renderer always uses wide_hips).
+        bpath, mpath = shape_row[2], shape_row[3]
+        is_precrop = True
+        bxzoom = phys["xzoom"]
+        byzoom = 1.0 * phys["yzoom"]
 
         # Unpack wear13 slots safely
         j_jacket  = -1 if underwear_only else (r[0] if r[0] in V18_ITEMS else -1)
@@ -627,3 +649,62 @@ init -1 python:
             args.extend([(hrow[4] - x0, hrow[5]), hdisp])
 
         return Composite((783, 1728), *args)
+
+# atelier.rpy and creator.rpy initialize their legacy tables at priority 0.
+# Clear retired paths afterwards, retaining tuple positions and all live fallback entries.
+init 1 python:
+    def _v18_clear_retired_paths():
+        global creator_builds, creator_shapes
+
+        canonical_body = "art/new_bodies/shape_wide_hips.png"
+        canonical_mask = "art/new_masks/mask_shape_wide_hips.png"
+
+        def clear_rows(rows, indices):
+            result = []
+            for row in rows:
+                row = list(row)
+                for i in indices:
+                    if isinstance(row[i], str) and not renpy.loadable(row[i]):
+                        row[i] = None
+                result.append(tuple(row))
+            return tuple(result)
+
+        creator_builds = clear_rows(creator_builds, (3, 4))
+        creator_shapes = clear_rows(creator_shapes, (2, 3))
+
+        for key, row in list(looks16.items()):
+            if any(not renpy.loadable(p) for p in row[:2]):
+                looks16[key] = (canonical_body, canonical_mask, 0)
+
+        # Thumbnail fallbacks use the first image; some paired masks were retired.
+        for table in (fitted_outfits16, fitted_lingerie16):
+            for key, row in list(table.items()):
+                if not renpy.loadable(row[0]):
+                    del table[key]
+                elif not renpy.loadable(row[1]):
+                    table[key] = (row[0], None)
+        for key, path in list(fitted_stockings16.items()):
+            if not renpy.loadable(path):
+                del fitted_stockings16[key]
+
+    _v18_clear_retired_paths()
+
+    def hero_displayable16(kind, hair=None, hstyle=None, eye=None, lip=None, build=None, shape=None, skin=None, lingerie=None, stockings=None, wear=None, prefer_creator_hair=False):
+        """Compatibility entry point: all character rendering uses the canonical renderer."""
+        kind = kind or "skirt"
+        if wear is None or not visual18_can_render(wear, underwear_only=(kind == "base")):
+            if kind == "base":
+                wear = [-1] * 12
+                selected = start_lingerie if lingerie is None else lingerie
+                bottom, top = selected if isinstance(selected, tuple) else (selected, selected)
+                parts = {"black_lace": 154, "red_satin": 156, "white_delicate": 158, "strappy_provocative": 160}
+                wear[4] = parts.get(bottom, 13)
+                wear[5] = parts[top] + 1 if top in parts else 15
+            else:
+                presets = {row[0]: row[2] for row in creator_outfits}
+                wear = list(presets.get(kind, presets["skirt"]))
+            selected_stockings = start_stockings if stockings is None else stockings
+            stocking_ids = {"sheer_black": 162, "fishnet": 163, "lace_garters": 164, "white_thigh": 165}
+            if kind == "base" or stockings is not None:
+                wear[6] = stocking_ids.get(selected_stockings, -1)
+        return visual18_displayable(wear, hair=hair, hstyle=hstyle, eye=eye, lip=lip, build=build, shape=shape, skin=skin, underwear_only=(kind == "base"), prefer_creator_hair=prefer_creator_hair)

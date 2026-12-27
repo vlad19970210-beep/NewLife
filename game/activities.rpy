@@ -4,7 +4,7 @@ default outfit = 0
 default madeup = False
 default tried = 0
 default party = 0
-define pages = ("Место","Занятия","Уход","Гардероб","Общение")
+define pages = ("Место","Занятия","Уход","Общение")
 define clothing = (("Базовый образ",0),("Платье с разрезом",35),("Мини и каблуки",55),("Клубный образ",75))
 
 init python:
@@ -17,26 +17,21 @@ init python:
         return 3+(max(0,5-rating("heels")//10) if outfit==2 else 0)
 
     def options_here():
-        if tab==1:
-            cost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
+        cur_tab = min(tab, 3)
+        if cur_tab==1:
+            cost=max(8, 25-rating("run")//10)
             return [
                 ("run","Пробежка","1 ч   /   −%d сил"%cost,"Нужен отдых" if gl_last<cost else "Мало воды" if water<20 else "Нужно поесть" if fullness<15 else ""),
                 ("study","Почитать книгу","1 ч   /   опыт интеллекта",""),
                 ("think","Тренировать волю","30 мин   /   опыт воли",""),
-                ("dance","Репетиция танца","30 мин   /   современные танцы","Нужно 10 сил" if gl_last<10 else "")]
-        if tab==2:
+                ("dance","Репетиция танца","30 мин   /   современные танцы","Нужно 10 сил" if gl_last<10 else ""),
+                ("party","Вечеринка 18+","2 ч   /   настроение и выдержка","С 18:00 до 21:30" if not 1080<=clock<=1290 else "Уже была сегодня" if party==day else "")]
+        if cur_tab==2:
             return [
                 ("heels","Походка на каблуках","30 мин   /   −5 сил","Нужно 5 сил" if gl_last<5 else ""),
                 ("makeup","Сделать макияж","30 мин   /   привлекательность",""),
                 ("care","Уход за кожей","30 мин   /   кожа +15","Сегодня уже был уход" if tried==day else "")]
-        if tab==3:
-            rows=[]
-            for i,(name,limit) in enumerate(clothing):
-                req=max(0,limit-gl_fit)
-                rows.append(("set%d"%i,name,"Выдержка от %d"%req if req else "Без ограничений","На мне" if not use13 and wardrobe9[0]<0 and outfit==i else "Нужна выдержка %d"%req if rating("inhib")<req else ""))
-            rows.append(("party","Вечеринка 18+","2 ч   /   настроение и выдержка","С 18:00 до 21:30" if not 1080<=clock<=1290 else "Уже была сегодня" if party==day else ""))
-            return rows
-        if tab==4:
+        if cur_tab==3:
             return [("talk","Завести разговор","30 мин   /   общение",""),
                     ("speech","Выступить перед группой","30 мин   /   выступление на публике",""),
                     ("flirt","Начать флирт",hint21(),"Нужна выдержка 45" if rating("inhib")<45 else "")]
@@ -47,6 +42,14 @@ init python:
             if k=="desk": info="1 ч   /   +%d ₽   /   осталось %d"%(desk_pay(),max(0,4-used10.get("desk",0)))
             if k=="gig" and place=="Арбат": info="2 ч   /   +%d ₽"%(gig_pay()+appearance()*2+rating("photoskl"))
             rows.append((k,title,info,why))
+        if len(album)>=3 and place in ALBUM2_SPOTS28 and place not in album2_28:
+            rows.append(("snap2","Снять кадр для выставки","30 мин   /   Альбом (глава 2)",""))
+        if len(album2_28)>=3 and not exhibition28 and place=="Арбат":
+            rows.append(("exhibit28","Открыть фотовыставку с Ильёй","2 ч   /   +2 500 ₽ и известность","С 12:00 до 21:00" if not 720<=clock<=1260 else ""))
+        if place!="Квартира" and home_lunch_bag>0:
+            rows.append(("eat_bag","Перекусить из сумки","10 мин   /   +35 сытости и воды",""))
+        if place!="Квартира" and lease25==0 and clock>=1200 and home_texted_mom_day!=day:
+            rows.append(("text_mom_late","Написать маме о задержке","5 мин   /   смягчит опоздание",""))
         return rows
 
     def extra(key):
@@ -56,13 +59,10 @@ init python:
             water=100
             note="Попила воды."
         elif key=="run":
-            rcost=max(8, int(round((25-rating("run")//10) * (0.7 if active9()==6 and archetype_tier(6)>=2 else 1.0))))
+            rcost=max(8, 25-rating("run")//10)
             gl_last-=rcost
             sweat=clamp(sweat+12)
             water=clamp(water-12)
-            event9(6,"small","Пробежка")
-            if active9()==6 and archetype_tier(6)>=3:
-                mood=clamp(mood+5)
             dcheck=location_dresscode_check("Парк")
             mood=clamp(mood+dcheck["mood_mod"]+check_full_set_bonus()["mood_bonus"])
             note="Пробежала круг в парке. "+dcheck["reaction"]
@@ -102,9 +102,9 @@ init python:
             gl_last-=10
             note="Выучила новую связку движений."
         elif key=="study":
-            extra_xp = 10 if active9() in (2,7) and archetype_tier()>=2 else 0
+            extra_xp = 10 if active9() in (1,2) and archetype_tier()>=2 else 0
             gl_gain("intel",rating("chess")//3 + extra_xp)
-            if active9()==7: event9(7,"tiny","Самообучение")
+            if active9()==1: event9(1,"tiny","Самообучение")
             dcheck=location_dresscode_check("university")
             note="Закончила главу и выписала самое интересное. "+dcheck["reaction"]
         elif key=="think":

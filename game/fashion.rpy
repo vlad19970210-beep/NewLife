@@ -8,7 +8,7 @@ default hidden13 = False
 define slots13 = ("Верхняя одежда","Верх","Низ","Платье","Трусы","Бюстгальтер","Чулки","Колготки","Обувь","Украшения","Причёска","Макияж")
 define titles13 = ("Утренний поезд","У набережной","После концерта","Розовый глянец")
 define notes13 = ("Блонд, коса и вязаный джемпер. Размер груди — 4.","Рыжее каре, светлый тренч и книга под рукой.","Розовые пряди, косуха и клетчатая юбка. Размер груди — 3.","Бимбо • Платиновый блонд и яркий макияж. Размер груди — 4.")
-define tags13 = {"Bimbo":"Бимбо","Goth":"Готка","Punk":"Панк","Prep":"Выпендрёжница","Prude":"Скромница","Slut":"Шлюха","Sport":"Спортсменка","Career":"Карьеристка","Domina":"Роковая","Alt":"Альт"}
+define tags13 = {"Bimbo":"Бимбо","Goth":"Готка","Punk":"Панк","Prep":"Выпендрёжница","Prude":"Скромница","Slut":"Шлюха","Domina":"Роковая","Alt":"Альт"}
 init python:
     def start13():
         global madeup,cosmetic9,wear13,owned15,initial_wear171
@@ -41,11 +41,11 @@ init python:
         elif kind == "goth_lace":
             v["PCloGoth"]=1; v["PCloAlt"]=1
         elif kind == "office_pencil":
-            v["PCloCareer"]=1; v["PCloPrep"]=1; v["PCloOffice"]=1
+            v["PCloPrep"]=1; v["PCloOffice"]=1
         elif kind == "trench":
-            v["PCloCareer"]=1; v["PCloOffice"]=1
+            v["PCloPrep"]=1; v["PCloOffice"]=1
         elif kind == "sport_crop":
-            v["PCloSport"]=1
+            v["PCloAlt"]=1
         elif kind == "dress":
             v["PCloDomina"]=1
         elif kind == "plaid":
@@ -58,10 +58,8 @@ init python:
             v["PLingProvocative"]=1; v["PLingDomina"]=1
         elif ling == "red_satin":
             v["PLingProvocative"]=1
-        elif ling == "pink_basic":
-            v["PLingSport"]=1
         if stock == "sheer_black":
-            v["PStockingCareer"]=1; v["PStockingProvocative"]=1
+            v["PStockingPrep"]=1; v["PStockingProvocative"]=1
         elif stock == "lace_garters":
             v["PStockingDomina"]=1; v["PStockingProvocative"]=1
         elif stock == "fishnet":

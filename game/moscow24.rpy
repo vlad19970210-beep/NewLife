@@ -91,14 +91,18 @@ init python:
     def local24():
         row=venues24[places.index(place)-7]
         p,desc,title,skill,cost,start,end=row
-        reason="Уже сегодня" if outings24.get(place)==day else "Открыто %02d–%02d"%(start,end) if clock<60*start or clock+60>end*60 else "Мало денег" if money<cost else "Нужно 10 сил" if gl_last<10 else ""
-        return [("visit24",title,"1 ч · "+(str(cost)+" ₽" if cost else "бесплатно"),reason),("sit","Передохнуть рядом","30 мин · +10 сил","")]
+        reason="Уже сегодня" if outings24.get(place)==day else "Открыто %02d–%02d"%(start,end) if clock<60*start or clock+60>end*60 else "Мало денег" if not can_afford26(cost) else "Нужно 10 сил" if gl_last<10 else ""
+        rows=[("visit24",title,"1 ч · "+(str(cost)+" ₽" if cost else "бесплатно"),reason),("sit","Передохнуть рядом","30 мин · +10 сил","")]
+        if p=="Кампус":
+            c_why=("Выходной" if not weekday18() else "Пары уже были" if class_day==day else "Нужно успеть до 10:30" if clock>630 else "Нужно 15 сил" if gl_last<15 else "")
+            rows.insert(0,("class18","Сходить на пары в кампусе","4 ч · будни · интеллект + бонус",c_why))
+        return rows
 
     def visit24():
         global money,gl_last,note,mood
         p,desc,title,skill,cost,start,end=venues24[places.index(place)-7]
         outings24[p]=day
-        money-=cost
+        spend_any26(cost)
         gl_last-=10
         gl_gain(skill,60)
         mood=clamp(mood+6)

@@ -52,28 +52,90 @@ init python:
         "Миша": ((450,510,"kitchen"),(780,840,"kitchen"),(840,1110,"boys"),(1110,1160,"kitchen"),(1160,1260,"living")),
         "Алина": ((460,530,"mine"),(960,1140,"mine"),(1140,1200,"kitchen"),(1200,1260,"living"),(1260,1410,"mine"))}
 
+    kin_day_weekend = {
+        "Мама": ((480,630,"kitchen"),(630,900,"living"),(900,1170,"kitchen"),(1170,1290,"living"),(1290,1380,"parents")),
+        "Сергей": ((510,630,"kitchen"),(630,960,"living"),(960,1140,"hall"),(1140,1290,"living"),(1290,1380,"parents")),
+        "Артём": ((540,720,"boys"),(720,960,"living"),(960,1140,"boys"),(1140,1230,"kitchen"),(1230,1350,"boys")),
+        "Миша": ((510,630,"kitchen"),(630,900,"living"),(900,1110,"boys"),(1110,1200,"kitchen"),(1200,1290,"living")),
+        "Алина": ((540,690,"mine"),(690,900,"kitchen"),(900,1140,"living"),(1140,1260,"living"),(1260,1410,"mine"))}
+
     def kin_present(room):
+        sched = kin_day if weekday18() else kin_day_weekend
         found=[]
         for i,person in enumerate(people11):
             if not kin11(i): continue
-            for start,end,where in kin_day.get(person[0],()):
+            nm = person[0]
+            if nm == "Алина" and home_now_abs() < home_alina_private_until:
+                if room == "living":
+                    found.append(i)
+                continue
+            for start,end,where in sched.get(nm,()):
                 if where==room and start<=clock<end:
                     found.append(i)
                     break
         return found
 
+    def kin_activity(name, room):
+        return {
+            ("Мама","kitchen"): "готовит у плиты",
+            ("Мама","hall"): "разбирает домашние дела",
+            ("Мама","living"): "отдыхает с книгой",
+            ("Мама","parents"): "отдыхает",
+            ("Сергей","kitchen"): "пьёт чай",
+            ("Сергей","living"): "смотрит новости",
+            ("Сергей","hall"): "возится с инструментами",
+            ("Сергей","parents"): "отдыхает после смены",
+            ("Артём","boys"): "сидит за уроками и играми",
+            ("Артём","living"): "залипает в телевизор",
+            ("Артём","kitchen"): "перекусывает",
+            ("Миша","boys"): "рисует и собирает конструктор",
+            ("Миша","living"): "играет на ковре",
+            ("Миша","kitchen"): "пьёт какао",
+            ("Алина","mine"): "разбирает конспекты",
+            ("Алина","living"): "слушает музыку",
+            ("Алина","kitchen"): "пьёт кофе",
+        }.get((name, room), "")
+
     def kin_blurb(room):
-        names=[people11[i][0] for i in kin_present(room)]
-        return "Сейчас здесь: "+", ".join(names) if names else "Сейчас никого"
+        who = kin_present(room)
+        if not who:
+            return "Сейчас никого"
+        parts = []
+        for i in who:
+            nm = people11[i][0]
+            act_s = kin_activity(nm, room)
+            parts.append("%s (%s)" % (nm, act_s) if act_s and len(who) == 1 else nm)
+        return "Сейчас здесь: " + ", ".join(parts)
 
     def kin_line(name):
-        return {
-            "Мама":"Мама наливает чай и спрашивает, поела ли я.",
-            "Сергей":"Отчим спрашивает, как прошёл день, и предлагает помочь, если что-то сломалось.",
-            "Артём":"Артём ворчит про контрольную и всё-таки показывает смешное видео.",
-            "Миша":"Миша показывает рисунок школы и просит найти синий карандаш.",
-            "Алина":"Алина двигает мои учебники со своей половины стола и сразу возвращает их на место."
-        }[name]
+        idx = home_kin_idx(name)
+        r = rel11[idx] if idx >= 0 else 65
+        if r >= 80:
+            base_line = {
+                "Мама": "Мама тепло улыбается, наливает мне чай и расспрашивает, как дела на парах.",
+                "Сергей": "Сергей кивает с уважением: «Видно, что стараешься. Если что-то нужно по дому — говори».",
+                "Артём": "Артём с порога делится мемами и спрашивает совета по школьному проекту.",
+                "Миша": "Миша радостно бежит навстречу и протягивает рисунок, который нарисовал специально для меня.",
+                "Алина": "Алина делится новостями с факультета и предлагает вечером спокойно поболтать.",
+            }[name]
+        elif r >= 55:
+            base_line = {
+                "Мама": "Мама наливает чай и спрашивает, поела ли я.",
+                "Сергей": "Отчим спрашивает, как прошёл день, и предлагает помочь, если что-то сломалось.",
+                "Артём": "Артём ворчит про контрольную и всё-таки показывает смешное видео.",
+                "Миша": "Миша показывает рисунок школы и просит найти синий карандаш.",
+                "Алина": "Алина двигает мои учебники со своей половины стола и сразу возвращает их на место.",
+            }[name]
+        else:
+            base_line = {
+                "Мама": "Мама говорит сдержанно и напоминает не забывать про учёбу и дом.",
+                "Сергей": "Сергей отвечает коротко и просит соблюдать порядок и время возвращения домой.",
+                "Артём": "Артём бурчит что-то себе под нос и снова уткнулся в телефон.",
+                "Миша": "Миша тихо рисует в углу и только кивает в ответ.",
+                "Алина": "Алина просит не шуметь — ей нужно закончить конспект.",
+            }[name]
+        react = home_family_style_reaction(name)
+        return (base_line + " " + react).strip()
 
     def rank11(i):
         if not met11[i]: return "Не знакомы"
@@ -202,10 +264,10 @@ init python:
             if rating(p[9])>=40:
                 change11(i,1)
                 detail+=" Есть чему научиться друг у друга."
-            if active9()==8 and archetype_tier(8)>=3:
+            if active9()==6 and archetype_tier(6)>=3:
                 change11(i,1)
                 detail+=" Твоя уверенность производит сильное впечатление."
-            if active9() in (3,9) and archetype_tier()>=3:
+            if active9() in (3,7) and archetype_tier()>=3:
                 circle11(c,1,2)
             dcheck=location_dresscode_check(place)
             detail += dress_rep171(c, dcheck)
@@ -311,6 +373,7 @@ screen social11():
     key "game_menu" action Return("back")
     default sheet = 0
     default book24 = selected11//7
+    default only_here28 = False
     add Solid("#0d1722")
     $ i=selected11
     $ p=people11[i]
@@ -337,12 +400,18 @@ screen social11():
                     vbox:
                         spacing 6
                         xsize 330
+                        $ _vis_people28 = [idx for idx in range(len(people11)) if (not only_here28 or people11[idx][3]==place)]
+                        $ _max_pg28 = max(0, (len(_vis_people28)-1)//7)
+                        $ _cur_pg28 = min(book24, _max_pg28)
                         hbox:
-                            spacing 12
-                            textbutton "Назад" action SetScreenVariable("book24",book24-1) sensitive book24>0 text_size 15
-                            text ("%d / %d"%(book24+1,(len(people11)+6)//7)) yalign 0.5 size 17
-                            textbutton "Далее" action SetScreenVariable("book24",book24+1) sensitive (book24+1)*7<len(people11) text_size 15
-                        for j in range(book24*7,min(len(people11),book24*7+7)):
+                            spacing 8
+                            textbutton "Назад" action SetScreenVariable("book24",_cur_pg28-1) sensitive _cur_pg28>0 text_size 14
+                            text ("%d/%d"%(_cur_pg28+1,_max_pg28+1)) yalign 0.5 size 15
+                            textbutton "Далее" action SetScreenVariable("book24",_cur_pg28+1) sensitive _cur_pg28<_max_pg28 text_size 14
+                            textbutton ("Рядом" if only_here28 else "Все") action [ToggleScreenVariable("only_here28"), SetScreenVariable("book24", 0)] selected only_here28 text_size 14
+                        if not _vis_people28:
+                            text "В этой локации контактов нет." size 15 color "#b5cad6"
+                        for j in _vis_people28[_cur_pg28*7:_cur_pg28*7+7]:
                             $ person=people11[j]
                             button:
                                 xysize (318,55)
@@ -355,7 +424,12 @@ screen social11():
                         spacing 7
                         xsize 800
                         text ("%s, %d   ·   %s"%(p[0],p[1],p[2])) color accent size 23 bold True
-                        text ("%s   ·   %02d:00 – %02d:00   ·   %s"%(p[3],p[5],p[6],circles11[p[4]])) size 18
+                        hbox:
+                            spacing 14
+                            text ("%s   ·   %02d:00 – %02d:00   ·   %s"%(p[3],p[5],p[6],circles11[p[4]])) size 17 yalign 0.5
+                            if p[3]!=place:
+                                $ _npc_trip = trip24(p[3])
+                                textbutton ("Поехать сюда · %d мин"%_npc_trip) action Return(("goto_npc",p[3])) sensitive (clock+_npc_trip<1440 and not open_date20()) text_size 15 padding (10,4) text_color "#91e3cc"
                         text ("%s   ·   %d / 100    ·    Помощь %d    ·    Свидания %d"%(rank11(i),rel11[i],helped11[i],dates11[i])) size 17
                         bar value rel11[i] range 100 xsize 780 ysize 6 left_bar Solid(accent) right_bar Solid("#354959")
                         fixed:
@@ -363,6 +437,18 @@ screen social11():
                             text (socialnote if journal11 and journal11[0][2].startswith(p[0]+" ") else (p[11] if met11[i] else "Для знакомства нужно встретиться лично. Место и время указаны выше.")) size 17 yalign 0.5 xmaximum 780
                         if socialpage==1 and relation24(i):
                             text relation24(i) size 16 color "#efd2a8"
+                        $ _ev_thresh28 = next_npc_story28(i)
+                        if _ev_thresh28 is not None:
+                            $ _ev_title28 = NPC_STORIES28[(i, _ev_thresh28)][0]
+                            $ _ev_why28 = ("Сначала заверши свидание" if open_date20() else "" if together11(i) else "Встреться: %s (%02d–%02d)"%(p[3],p[5],p[6]))
+                            button:
+                                xysize (785,42)
+                                action Show("npc_story28", npc_i=i, thresh=_ev_thresh28)
+                                sensitive (not _ev_why28)
+                                fixed:
+                                    xysize (752,24)
+                                    text ("★  Личное событие · " + _ev_title28) size 17 yalign 0.5 color "#ffe08a" bold True
+                                    text (_ev_why28 or "30 мин") size 15 xalign 1.0 yalign 0.5 color "#ffe08a"
                         for row in socialrows(i):
                             $ why=locked11(i,row)
                             button:

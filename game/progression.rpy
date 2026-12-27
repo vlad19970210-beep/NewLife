@@ -55,8 +55,7 @@ init python:
 
     def hp_limit(): return 10*rating("vital")+5*rating("stren")
     def stam_limit():
-        bonus = 20 if active9()==6 and archetype_tier(6)>=3 else 0
-        return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13 + bonus
+        return (30*(2*rating("vital")+rating("agil")+rating("stren"))+1000)//13
     def will_limit(): return min(150,max(50,city_profiles[persona]["willpowermax"])+gl_will_bonus)
     def cafe_tips():
         t=sum(renpy.random.randint(1,125) for _ in range(4))+appearance()-100+rating("servng")
@@ -73,11 +72,7 @@ init python:
 
     def dimensions():
         h=int(traits[0][1][look[0]].split()[0])
-        w=weight12()
-        hips=round(h*.39+w*.46+base("butt_tr")*.05)
-        waist=round(hips*.68+w*.11)
-        chest=round(waist*.85+h*.22)+2*((size14() or 2)-2)
-        return "Рост %d см   ·   Вес %.1f кг   ·   ИМТ %.1f   ·   Грудь, талия, бёдра   %d / %d / %d см"%(h,w,w*10000/h**2,chest,waist,hips)
+        return "Рост %d см   ·   Привлекательность %d / 100"%(h,appearance())
 
     def threshold(n): return 1+146*n*n//91 if n>=0 else 0
     def costxp(k): return threshold(base(k))-threshold(base(k)-1)

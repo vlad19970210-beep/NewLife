@@ -7,59 +7,65 @@ default difficulty9 = 0
 default arousal9 = 0
 default external9 = {}
 define opposed9 = (
-    (2,3,7),   # 0 Bimbo
-    (3,4,9),   # 1 Prep
-    (4,0,5,8), # 2 Prude
-    (0,1,7),   # 3 Punk
-    (1,2,6),   # 4 Goth
-    (2,1,7),   # 5 Slut
-    (4,0),     # 6 Sport
-    (3,5,0),   # 7 Career
-    (2,6),     # 8 Domina
-    (1,7),     # 9 Alt
+    (2,3),     # 0 Bimbo
+    (3,4,7),   # 1 Prep
+    (4,0,5,6), # 2 Prude
+    (0,1),     # 3 Punk
+    (1,2),     # 4 Goth
+    (2,1),     # 5 Slut
+    (2,),      # 6 Domina
+    (1,),      # 7 Alt
 )
 define reasons9 = dict(clothing="Одежда",shoes="Обувь",makeup="Макияж",hair="Волосы",body_mods="Пирсинг и татуировки",body="Тело",social="Окружение",drugs="Вещества",decay="Убывание",opposition="Противодействие")
 define styles9 = {0:"Размазанный",1:"Без макияжа",2:"Лёгкий",3:"Яркий",4:"Густой",6:"Бимбо",7:"Готический"}
 define tier_names9 = ("Неактивен","Тир 1 · Начинающий","Тир 2 · Выраженный","Тир 3 · Эталонный")
 define arch_perks9 = (
     ("Бимбо-шарм: +2 к привлекательности в ярком макияже", "Чаевые в кафе и съёмки +25%, скидка 15% на Бимбо-вещи", "Чаевые и съёмки +50%, скидка 30%, +10 к настроению на вечеринках"),
-    ("Преппи-лоск: +1 к репутации при знакомстве", "Доход с заказов +20%, скидка 15% на вещи Преппи", "Доход с заказов +35%, скидка 30%, +2 к настроению в кафе и коворкинге"),
+    ("Преппи-лоск: +1 к репутации при знакомстве", "Доход с заказов +20%, скидка 15% на вещи Преппи, доступ к VIP-блейзеру", "Доход с заказов +35%, +200 ₽ к сменам, скидка 30%"),
     ("Скромность: +2 к воле и спокойствию на учёбе", "Учёба и заказы +20%, скидка 15% на скромные вещи", "Доход с заказов +35%, скидка 30%, +5 к настроению на службах и учёбе"),
     ("Бунтарский дух: +2 к выдержке на улице", "Съёмки и концерты +20%, скидка 15% на Панк-вещи", "Съёмки +35%, скидка 30%, +2 к популярности в творческих кругах"),
     ("Тёмная эстетика: готический макияж усиливает харизму", "Творческие подработки +20%, скидка 15% на Гот-вещи", "Творческие подработки +35%, скидка 30%, иммунитет к хандре вечером"),
     ("Соблазн: флирт и клубные образы быстрее растят выдержку", "Чаевые и ночные смены +25%, скидка 15% на откровенные вещи", "Чаевые и съёмки +50%, скидка 30%, +10 настроения на вечеринках"),
-    ("Атлетизм: тренировки меньше утомляют", "Расход сил на бег и танцы −30%, скидка 15% на спорт-вещи, доступ к VIP-топу", "Макс. выносливость +20, спорт даёт +5 настроения, скидка 30%"),
-    ("Деловая хватка: заказы в коворкинге приносят больше опыта", "Доход в коворкинге +25%, скидка 15% на деловой стиль, доступ к VIP-блейзеру", "Доход в коворкинге +50%, +200 ₽ к сменам, скидка 30%"),
     ("Аура контроля: уверенность и убеждение в диалогах", "Доход со съёмок и флирт +25%, скидка 15% на стиль Роковой, доступ к VIP-корсету", "Доход +40%, +1 к росту отношений с NPC, скидка 30%"),
-    ("Стримерский вайб: быстрый рост популярности и харизмы", "Съёмки на Арбате +20%, скидка 15% на Альт-вещи, доступ к стримерскому топу", "Съёмки +35%, +2 к популярности при общении, скидка 30%"),
+    ("Стримерский вайб: быстрый рост популярности и харизмы", "Съёмки на Арбате +20%, скидка 15% на Альт-вещи, доступ к VIP-топам Альт", "Съёмки +35%, +2 к популярности при общении, скидка 30%"),
 )
 
-# Full-set triad compatibility: (outfits, lingeries, stockings) per archetype index 0..9
+# Full-set triad compatibility: (outfits, lingeries, stockings) per archetype index 0..7
 define full_set_rules9 = (
     (("bimbo_glam","skirt","club_mini"), ("pink_basic","red_satin"), ("white_thigh","lace_garters")),
-    (("office_pencil","trench","skirt","floral"), ("white_delicate","pink_basic"), ("sheer_black","white_thigh")),
+    (("office_pencil","trench","skirt","floral"), ("white_delicate","pink_basic","black_lace"), ("sheer_black","white_thigh")),
     (("floral","puffer","hoodie","jeans"), ("white_delicate","pink_basic"), ("none","white_thigh")),
     (("skirt","corset_mini","plaid","jeans","sport_crop"), ("black_lace","strappy_provocative"), ("fishnet",)),
     (("goth_lace","plaid","dress"), ("black_lace","strappy_provocative"), ("fishnet","sheer_black")),
     (("club_mini","corset_mini"), ("red_satin","strappy_provocative"), ("fishnet","lace_garters")),
-    (("sport_crop","hoodie","jeans"), ("pink_basic","white_delicate"), ("none","white_thigh")),
-    (("office_pencil","trench"), ("black_lace","white_delicate"), ("sheer_black",)),
     (("corset_mini","dress","skirt"), ("strappy_provocative","black_lace"), ("lace_garters","sheer_black")),
-    (("goth_lace","plaid","hoodie"), ("black_lace","pink_basic"), ("fishnet","white_thigh")),
+    (("goth_lace","plaid","hoodie","sport_crop"), ("black_lace","pink_basic"), ("fishnet","white_thigh","none")),
 )
 
 init python:
     def ensure_inclinations9():
         n=len(arch_names)
+        if len(inclinations)==10 and n==8:
+            inclinations[:] = inclinations[:6] + inclinations[8:10]
         while len(inclinations)<n:
             inclinations.append(0)
+        if len(inclinations)>n:
+            del inclinations[n:]
+
+    def effective_inclination9(i):
+        ensure_inclinations9()
+        if i < 0 or i >= len(arch_names):
+            return 0
+        return inclinations[i] + outfit_arch_bonus_for171(i) * 2500
 
     def threshold9():
         return (12500,25000,37500,75000,150000)[difficulty9+2]
 
     def active9():
         ensure_inclinations9()
-        return inclinations.index(max(inclinations)) if max(inclinations)>=threshold9() else -1
+        eff = [effective_inclination9(i) for i in range(len(arch_names))]
+        m = max(eff) if eff else 0
+        return eff.index(m) if m >= threshold9() else -1
 
     def title9():
         i=active9()
@@ -81,7 +87,7 @@ init python:
     def archetype_score(key=None):
         i = archetype_index(key)
         if i < 0: return 0
-        return inclinations[i] // 2500
+        return effective_inclination9(i) // 2500
 
     def archetype_tier(key=None):
         s = archetype_score(key)
@@ -180,7 +186,7 @@ init python:
             return {"location": code, "loc_name": loc_name, "status": "ok", "status_ru": "Уместно", "color": "#a9d8ff", "reaction": "В клубе на тебя поглядывают с интересом.", "mood_mod": 2, "pay_mult": 1.0, "rep_mod": 0}
 
         if code == "office":
-            if kind in ("office_pencil","trench") or (act in (7,1) and kind in ("skirt","dress")):
+            if kind in ("office_pencil","trench") or (act == 1 and kind in ("skirt","dress")):
                 return {"location": code, "loc_name": loc_name, "status": "ideal", "status_ru": "Деловой эталон", "color": "#7dd3fc", "reaction": "Администратор коворкинга одобрительно кивает: «Сразу видно профессионала».", "mood_mod": 4, "pay_mult": 1.2, "rep_mod": 2}
             if kind in ("club_mini","corset_mini","base"):
                 return {"location": code, "loc_name": loc_name, "status": "warn", "status_ru": "Нарушение дресс-кода", "color": "#ffb998", "reaction": "Менеджер неловко отводит взгляд: «Для деловой встречи это слишком откровенно».", "mood_mod": -5, "pay_mult": 0.8, "rep_mod": -2}
@@ -212,20 +218,20 @@ init python:
         idx, t = info["index"], info["tier"]
         if t < 2: return 1.0
         if job_kind == "desk":
-            if idx == 7: return 1.5 if t >= 3 else 1.25
             if idx in (1, 2): return 1.35 if t >= 3 else 1.2
         elif job_kind == "tips":
             if idx in (0, 5): return 1.5 if t >= 3 else 1.25
-            if idx == 8: return 1.35 if t >= 3 else 1.2
+            if idx == 6: return 1.35 if t >= 3 else 1.2
         elif job_kind == "gig":
             if idx in (0, 5): return 1.5 if t >= 3 else 1.25
-            if idx == 8: return 1.4 if t >= 3 else 1.25
-            if idx in (3, 4, 9): return 1.35 if t >= 3 else 1.2
+            if idx == 6: return 1.4 if t >= 3 else 1.25
+            if idx in (3, 4, 7): return 1.35 if t >= 3 else 1.2
         return 1.0
 
     def gap9():
         ensure_inclinations9()
-        return max(0,min(max(inclinations)-threshold9(),9*threshold9()))
+        eff_max = max(effective_inclination9(i) for i in range(len(arch_names)))
+        return max(0,min(eff_max-threshold9(),9*threshold9()))
 
     def effect9(name):
         i=active9()
@@ -245,6 +251,8 @@ init python:
     def record9(delta,reason):
         if any(delta):
             log9.append((day,clock,reason,tuple(delta)))
+            if len(log9) > 200:
+                del log9[:-200]
 
     def change9(delta,reason):
         ensure_inclinations9()
@@ -282,7 +290,18 @@ init python:
 
     def rates9():
         v=inputs9()
-        return state9(v)
+        rows=state9(v)
+        cvec=outfit_arch_vector171()
+        if any(cvec):
+            merged=False
+            for idx,(cause,vec) in enumerate(rows):
+                if cause=="clothing":
+                    rows[idx]=(cause,[vec[j]+cvec[j] for j in range(len(arch_names))])
+                    merged=True
+                    break
+            if not merged:
+                rows.insert(0,("clothing",list(cvec)))
+        return rows
 
     def roll9(num,den):
         return num//den+int(renpy.random.randint(1,den)<=num%den)
@@ -321,10 +340,10 @@ init python:
             if i in (0,5) and arousal9<target: arousal9=min(target,arousal9+amount)
             if i==2 and arousal9>target: arousal9=max(target,arousal9-amount)
             if i==5 and mood<85: mood=clamp(mood+roll9(num,1800))
-        if i in (1,6,9):
+        if i in (1,7):
             if i==1 and gl_will>20: gl_will=max(0,gl_will-roll9(minutes,denom))
             if mood<82: mood=clamp(mood+roll9(num,1500))
-        if i in (3,4,7,8) and gl_will<will_limit():
+        if i in (3,4,6) and gl_will<will_limit():
             gl_will=min(will_limit(),gl_will+roll9(minutes,denom))
         if i==4 and archetype_tier(4)<3:
             mood=clamp(mood-roll9(num,1500 if mood>20 else 6000))
@@ -353,7 +372,7 @@ screen clothes9():
         xysize (1190,670)
         vbox:
             spacing 10
-            text "Гардероб и макияж   /   Архетипы (10)" size 24 bold True
+            text "Гардероб и макияж   /   Архетипы (8)" size 24 bold True
             hbox:
                 spacing 18
                 for c,group in enumerate(("Одежда","Обувь")):
@@ -433,8 +452,7 @@ init python:
             hidden13=False
             mins=5
         elif key=='practice':
-            event9(1,'tiny',title)
-            event9(6,'small',title)
+            event9(1,'small',title)
         elif key in ('grave','crypt'):
             gl_tick("cheer12" if key=="practice" else "",mins)
             event9(4,'tiny' if key=='grave' else 'small',title,1)
@@ -448,7 +466,7 @@ init python:
         elif key.startswith("pcs_"):
             external9[key]=1
             event9(3,'small' if key.endswith("nose") else 'tiny',title)
-            event9(9,'small',title)
+            event9(7,'small',title)
             if not key.endswith("navel"): event9(4,'tiny',title)
         gl_tick("cheer12" if key=="practice" else "",mins)
 
