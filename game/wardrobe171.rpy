@@ -3,6 +3,93 @@ default initial_wear171 = None
 default dress_days171 = {}
 
 init python:
+    ARCH_SHORT171 = {
+        "Bimbo": "Бимбо",
+        "Prep": "Преппи",
+        "Prude": "Скромн.",
+        "Punk": "Панк",
+        "Goth": "Готка",
+        "Slut": "Шлюха",
+        "Domina": "Роковая",
+        "Alt": "Альт",
+    }
+
+    def item_arch_bonus171(j):
+        if j is None or j < 0 or j >= len(raw15):
+            return ("", 0)
+        tag = raw15[j][3]
+        if not tag or tag not in arch_keys:
+            return ("", 0)
+        slot = pieces13[j][1]
+        if slot in (0, 3):
+            pts = 3
+        elif slot in (1, 2):
+            pts = 2
+        else:
+            pts = 1
+        return (tag, pts)
+
+    def item_arch_badge171(j):
+        tag, pts = item_arch_bonus171(j)
+        if not tag or pts <= 0:
+            return ("", "")
+        idx = arch_keys.index(tag)
+        return ("+%d %s" % (pts, ARCH_SHORT171.get(tag, tag)), arch_colors[idx])
+
+    def outfit_arch_bonuses171(r=None):
+        if r is None:
+            if not use13 or hidden13:
+                return {}
+            cur = wear13
+        else:
+            cur = r
+        totals = {}
+        seen = set()
+        for j in cur:
+            if j is None or j < 0 or j in seen:
+                continue
+            seen.add(j)
+            tag, pts = item_arch_bonus171(j)
+            if tag and pts > 0:
+                totals[tag] = totals.get(tag, 0) + pts
+        return totals
+
+    def outfit_arch_vector171(r=None):
+        totals = outfit_arch_bonuses171(r)
+        return [totals.get(k, 0) for k in arch_keys]
+
+    def outfit_arch_bonus_for171(key, r=None):
+        if isinstance(key, int):
+            if 0 <= key < len(arch_keys):
+                k = arch_keys[key]
+            else:
+                return 0
+        else:
+            k = str(key)
+        return outfit_arch_bonuses171(r).get(k, 0)
+
+    def outfit_arch_bonus_text171(r=None):
+        totals = outfit_arch_bonuses171(r)
+        if not totals:
+            return ""
+        ordered = sorted(
+            totals.items(),
+            key=lambda kv: (-kv[1], arch_keys.index(kv[0]) if kv[0] in arch_keys else 99),
+        )
+        return " · ".join("%s +%d" % (ARCH_SHORT171.get(k, k), v) for k, v in ordered)
+
+    def compact_arch_vec171(row):
+        n = len(arch_names)
+        seq = list(row)
+        if len(seq) == 10 and n == 8:
+            # Drop legacy Sport (6) and Career (7); shift Domina (8->6) and Alt (9->7).
+            seq = seq[:6] + seq[8:10]
+        elif len(seq) < n:
+            seq = seq + [0] * (n - len(seq))
+        elif len(seq) > n:
+            seq = seq[:n]
+        return tuple(seq)
+
     def quote_set171(items):
         missing = []
         for j in items:
@@ -65,16 +152,51 @@ screen checkout171(items, title, editor, amount):
                 textbutton "Отмена" action Hide("checkout171") style "life_button" text_style "life_button_text"
 
 init python:
+    def _remap_legacy_wish18(idx):
+        if idx < 0:
+            return -1
+        # Legacy 27-item paths18 -> 23-item paths18 (drop 6,7 and 20,21)
+        if idx in (6, 7, 20, 21):
+            return -1
+        if idx < 6:
+            return idx
+        if idx < 20:
+            return idx - 2
+        if idx < 27:
+            return idx - 4
+        return -1
+
     def migrate171():
-        global initial_wear171, past9, log9, preview15
+        global initial_wear171, past9, log9, preview15, filter15, persona, wish18, recent18
+        was_legacy_10 = (len(inclinations) == 10)
         ensure_inclinations9()
-        n = len(arch_names)
-        def padded(row):
-            return tuple(row) + (0,)*max(0,n-len(row))
+        past9 = [compact_arch_vec171(row) for row in past9] or [tuple(inclinations)]*7
+        log9 = [(d,t,why,compact_arch_vec171(row)) for d,t,why,row in log9]
+        if len(log9) > 200:
+            del log9[:-200]
+        # Remap legacy wardrobe9 indices if Sport(6)/Career(7)/Domina(8)/Alt(9) were worn
+        for c in range(min(2, len(wardrobe9))):
+            ix = wardrobe9[c]
+            if ix in (6, 7):
+                wardrobe9[c] = -1
+            elif ix in (8, 9):
+                wardrobe9[c] = ix - 2
+            elif ix >= len(items9[c]):
+                wardrobe9[c] = -1
+        if filter15 >= len(marks15):
+            filter15 = -1
+        if persona < 0 or persona >= len(types_ru):
+            persona = 3
+        if was_legacy_10:
+            wish18 = _remap_legacy_wish18(wish18)
+            recent18 = _remap_legacy_wish18(recent18)
+        else:
+            if wish18 >= len(paths18):
+                wish18 = -1
+            if recent18 >= len(paths18):
+                recent18 = -1
         if initial_wear171 is None:
             initial_wear171 = tuple(creator_outfit_wear())
-            past9 = [padded(row) for row in past9] or [tuple(inclinations)]*7
-            log9 = [(d,t,why,padded(row)) for d,t,why,row in log9]
             preview15 = -1
             for j in range(len(raw15)):
                 if not raw15[j][4] and j not in owned15:

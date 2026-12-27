@@ -5,8 +5,8 @@ default category15 = 0
 default filter15 = -1
 default underwear15 = False
 default store15 = 0
-define labels15 = ("Все","Бимбо","Преппи","Скромн.","Панк","Готка","Шлюха","Спорт","Карьера","Роковая","Альт")
-define marks15 = ("Bimbo","Prep","Prude","Punk","Goth","Slut","Sport","Career","Domina","Alt")
+define labels15 = ("Все","Бимбо","Преппи","Скромн.","Панк","Готка","Шлюха","Роковая","Альт")
+define marks15 = ("Bimbo","Prep","Prude","Punk","Goth","Slut","Domina","Alt")
 init python:
     def browse15(k):
         global category15,preview15,underwear15
@@ -190,11 +190,11 @@ screen closet13():
             spacing 4
             hbox:
                 spacing 5
-                for i in range(6):
+                for i in range(5):
                     textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
             hbox:
                 spacing 5
-                for i in range(6, len(labels15)):
+                for i in range(5, len(labels15)):
                     textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
         $ available=cards15()
         if not available:
@@ -206,6 +206,7 @@ screen closet13():
         for i,j in enumerate(available[current171*15:current171*15+15]):
             $ p_j = item_price15(j)
             $ lock_j = item_lock15(j)
+            $ b_txt, b_col = item_arch_badge171(j)
             button:
                 pos (492+i%5*153,134+i//5*118)
                 xysize (146,112)
@@ -215,16 +216,25 @@ screen closet13():
                 action Function(fit15,j)
                 fixed:
                     add cloth16(j,128,68,True) xpos 9 ypos 2
+                    if b_txt:
+                        frame:
+                            xpos 143
+                            xanchor 1.0
+                            ypos 3
+                            padding (5,1)
+                            background Solid("#101b29dc")
+                            text b_txt size 10 bold True color b_col
                     text raw15[j][0] xalign 0.5 ycenter 79 xmaximum 142 text_align 0.5 size (10 if len(raw15[j][0])>16 else 12) color "#172839" bold True
                     text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else ("VIP · Тир 2" if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size (10 if lock_j else 12) color ("#a3412a" if lock_j else "#396059")
         $ cur=order15[category15]
         $ price=item_price15(preview15) if preview15>=0 else 0
         $ p_lock=item_lock15(preview15) if preview15>=0 else ""
+        $ pb_txt, pb_col = item_arch_badge171(preview15) if preview15>=0 else ("", "")
         hbox:
-            pos (492,494)
+            pos (492,490)
             spacing 8
             if preview15>=0:
-                text (raw15[preview15][0]+(" · "+tags13.get(raw15[preview15][3],raw15[preview15][3]) if raw15[preview15][3] else "")) size 14 color "#91e3cc" yalign 0.5
+                text (raw15[preview15][0]+(" · "+pb_txt if pb_txt else "")) size 14 color (pb_col or "#91e3cc") yalign 0.5
                 textbutton ("Купить и надеть · %d ₽"%price if price else "Надеть") sensitive (not p_lock and can_afford26(price)) action Function(commit15)
                 textbutton "Отменить" action SetVariable("preview15",-1)
                 if p_lock:
@@ -236,24 +246,24 @@ screen closet13():
                 if cur in (0,6,7,8,9,11) and wear13[cur]>=0:
                     textbutton "Снять" action Function(off15)
                 text (memo13 or ("Бельё показано отдельно." if underwear15 else "Выбери карточку для примерки.")) size 14 yalign 0.5 color "#efd2a8" xmaximum 420
-    # Full-set bonus + Live Location Dress-Code reactions strip
+    # Active outfit archetype stat bonuses + Full-set bonus + Live Location Dress-Code reactions strip
+    $ ob_txt = outfit_arch_bonus_text171(w_now)
+    text ("Бонус образа: " + ob_txt if ob_txt else "Бонус образа: нет бонусов архетипа") pos (492,523) size 14 bold bool(ob_txt) color ("#a6f1d4" if ob_txt else "#9fb3c3") xmaximum 760
     if fset["active"]:
-        text ("★ " + fset["label"]) pos (492,528) size 13 bold True color "#ffe08a"
+        text ("★ " + fset["label"]) pos (492,544) size 13 bold True color "#ffe08a"
     else:
-        text "Совет: подбери одежду, бельё и чулки в одном стиле архетипа для бонуса цельного сета." pos (492,528) size 13 color "#bdcad5"
+        text "Совет: подбери одежду, бельё и чулки в одном стиле архетипа для бонуса цельного сета." pos (492,544) size 13 color "#bdcad5"
     hbox:
-        pos (492,550)
+        pos (492,564)
         spacing 12
         for loc_k, loc_short in (("club","Клуб"),("office","Офис"),("university","Универ"),("cafe","Кафе")):
             $ dc = location_dresscode_check(loc_k, w_now)
             text ("%s: %s"%(loc_short, dc["status_ru"])) size 13 color dc["color"]
-    text "Готовые образы (10 архетипов):" pos (492,576) size 14 color "#a4bfce"
+    text "Готовые образы (8 архетипов):" pos (492,585) size 13 color "#a4bfce"
     hbox:
-        pos (492,598)
+        pos (492,605)
         spacing 5
-        for i in range(5):
-            textbutton styles15[i] action Function(change15,i) text_size 13
-        for i in range(5, len(styles15)):
+        for i in range(len(styles15)):
             textbutton styles15[i] action Function(change15,i) text_size 13
     hbox:
         pos (492,646)

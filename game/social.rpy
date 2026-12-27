@@ -202,10 +202,10 @@ init python:
             if rating(p[9])>=40:
                 change11(i,1)
                 detail+=" Есть чему научиться друг у друга."
-            if active9()==8 and archetype_tier(8)>=3:
+            if active9()==6 and archetype_tier(6)>=3:
                 change11(i,1)
                 detail+=" Твоя уверенность производит сильное впечатление."
-            if active9() in (3,9) and archetype_tier()>=3:
+            if active9() in (3,7) and archetype_tier()>=3:
                 circle11(c,1,2)
             dcheck=location_dresscode_check(place)
             detail += dress_rep171(c, dcheck)

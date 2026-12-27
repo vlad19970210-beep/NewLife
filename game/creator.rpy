@@ -790,8 +790,8 @@ screen creator_ui(in_game=False):
                     if not in_game:
                         hbox:
                             spacing 10
-                            text ("Архетип (8 шаблонов / 10 в игре):  " + types_ru[persona] + "  ·  " + path_hints[persona]) size 13 bold True color types_accent[persona] yalign 0.5
-                            textbutton "Очки (10)" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
+                            text ("Архетип (8 в игре):  " + types_ru[persona] + "  ·  " + path_hints[persona]) size 13 bold True color types_accent[persona] yalign 0.5
+                            textbutton "Очки (8)" action Show("score_editor") style "creator_chip" text_style "creator_chip_text"
                             textbutton "Характер" action Show("personality10") style "creator_chip" text_style "creator_chip_text"
                         grid 4 2:
                             spacing 5

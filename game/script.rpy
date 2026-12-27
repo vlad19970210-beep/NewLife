@@ -276,7 +276,7 @@ init python:
         elif key == "work":
             tips = cafe_tips()
             dcheck = location_dresscode_check("cafe")
-            career_bonus = 200 if active9()==7 and archetype_tier(7)>=3 else 0
+            career_bonus = 200 if active9()==1 and archetype_tier(1)>=3 else 0
             wage = (1200 if shifts >= 3 else 900) + tips + career_bonus
             shifts += 1
             money += wage
