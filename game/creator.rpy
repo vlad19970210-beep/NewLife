@@ -316,6 +316,9 @@ init python:
         start_lingerie = renpy.random.choice(creator_lingeries)[0]
         start_stockings = renpy.random.choice(creator_stockings)[0]
         start_makeup = renpy.random.randrange(len(creator_makeups))
+        global mv3_face_piercing, mv3_navel_piercing
+        mv3_face_piercing = renpy.random.choice(["", "", "", ""] + [k for k, _, _ in MV3_FACE_PIERCINGS])
+        mv3_navel_piercing = renpy.random.choice(["", "", ""] + [k for k, _, _ in MV3_NAVEL_PIERCINGS])
 
     def apply_creator_to_game(in_game=False):
         global hero, wear13, madeup, cosmetic9, owned15
@@ -589,7 +592,7 @@ screen creator_ui(in_game=False):
         pos (332, 74)
         spacing 8
         textbutton "1. Лицо и волосы" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 0) action SetVariable("creator_tab", 0)
-        textbutton "2. Рост и кожа" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
+        textbutton "2. Рост, кожа и пирсинг" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 1) action SetVariable("creator_tab", 1)
         textbutton "3. Гардероб и архетип" style "creator_tab" text_style "creator_tab_text" selected (creator_tab == 2) action SetVariable("creator_tab", 2)
 
     frame:
@@ -733,6 +736,20 @@ screen creator_ui(in_game=False):
                                         add AlphaMask(Transform(Solid(creator_ui_skin_swatches[row[0]]), xysize=(20, 20)), "art/ui/swatch_mask.webp")
                                         add "art/ui/swatch_ring.webp"
                                     text row[1] style "creator_chip_text" yalign 0.5
+
+                    text ("Пирсинг лица (8):  " + mv3_face_piercing_label()) size 15 bold True color "#f6f3ef"
+                    grid 3 3:
+                        spacing 6
+                        textbutton "Нет" style "creator_chip" text_style "creator_chip_text" xsize 282 ysize 36 selected (mv3_face_piercing == "") action SetVariable("mv3_face_piercing", "")
+                        for pk, plbl, _pp in MV3_FACE_PIERCINGS:
+                            textbutton plbl style "creator_chip" text_style "creator_chip_text" xsize 282 ysize 36 selected (mv3_face_piercing == pk) action SetVariable("mv3_face_piercing", pk)
+
+                    text ("Пирсинг пупка (4):  " + mv3_navel_piercing_label()) size 15 bold True color "#f6f3ef"
+                    hbox:
+                        spacing 6
+                        textbutton "Нет" style "creator_chip" text_style "creator_chip_text" xsize 120 ysize 36 selected (mv3_navel_piercing == "") action SetVariable("mv3_navel_piercing", "")
+                        for pk, plbl, _pp in MV3_NAVEL_PIERCINGS:
+                            textbutton plbl style "creator_chip" text_style "creator_chip_text" xsize 184 ysize 36 selected (mv3_navel_piercing == pk) action SetVariable("mv3_navel_piercing", pk)
 
         elif creator_tab == 2:
             viewport:

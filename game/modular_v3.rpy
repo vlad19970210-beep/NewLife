@@ -4,8 +4,50 @@
 # Pure Ren'Py: Composite + AlphaMask over pre-baked lossless WebP layers (no runtime PIL).
 # Does NOT touch raw15 indices, wardrobe171, slot order, gameplay or saves.
 
+default mv3_face_piercing = ""
+default mv3_navel_piercing = ""
+
 init -2 python:
     MV3_DIR = "art/modular_v3/"
+    MV3_FACE_PIERCINGS = (
+        ("nose_stud", "Гвоздик в нос", MV3_DIR + "piercings/face_nose_stud.webp"),
+        ("nose_ring", "Кольцо в нос", MV3_DIR + "piercings/face_nose_ring.webp"),
+        ("septum", "Септум-кликер", MV3_DIR + "piercings/face_septum.webp"),
+        ("bridge", "Бридж", MV3_DIR + "piercings/face_bridge.webp"),
+        ("eyebrow", "Пирсинг брови", MV3_DIR + "piercings/face_eyebrow.webp"),
+        ("monroe", "Монро", MV3_DIR + "piercings/face_monroe.webp"),
+        ("lip_ring", "Кольцо в губе", MV3_DIR + "piercings/face_lip_ring.webp"),
+        ("snakebites", "Снейкбайтс", MV3_DIR + "piercings/face_snakebites.webp"),
+    )
+    MV3_NAVEL_PIERCINGS = (
+        ("crystal", "Банан с кристаллом", MV3_DIR + "piercings/navel_crystal.webp"),
+        ("gold_heart", "Золото с сердечком", MV3_DIR + "piercings/navel_gold_heart.webp"),
+        ("chain", "Серебро с цепочкой", MV3_DIR + "piercings/navel_chain.webp"),
+        ("onyx", "Тёмное серебро (оникс)", MV3_DIR + "piercings/navel_onyx.webp"),
+    )
+    MV3_FACE_PIERCING_MAP = {k: (lbl, p) for k, lbl, p in MV3_FACE_PIERCINGS}
+    MV3_NAVEL_PIERCING_MAP = {k: (lbl, p) for k, lbl, p in MV3_NAVEL_PIERCINGS}
+
+    def mv3_face_piercing_path(key=None):
+        k = mv3_face_piercing if key is None else key
+        info = MV3_FACE_PIERCING_MAP.get(k)
+        return info[1] if (info and renpy.loadable(info[1])) else None
+
+    def mv3_navel_piercing_path(key=None):
+        k = mv3_navel_piercing if key is None else key
+        info = MV3_NAVEL_PIERCING_MAP.get(k)
+        return info[1] if (info and renpy.loadable(info[1])) else None
+
+    def mv3_face_piercing_label(key=None):
+        k = mv3_face_piercing if key is None else key
+        info = MV3_FACE_PIERCING_MAP.get(k)
+        return info[0] if info else "Нет"
+
+    def mv3_navel_piercing_label(key=None):
+        k = mv3_navel_piercing if key is None else key
+        info = MV3_NAVEL_PIERCING_MAP.get(k)
+        return info[0] if info else "Нет"
+
     MV3_SPLIT_COATS = (1, 18, 21, 23, 24)
     # Boots sit over skirts, skinny jeans and leggings only.
     # All other trousers, including cropped wide-leg trousers, drape over shoes.
@@ -289,6 +331,11 @@ init -2 python:
             if makeup:
                 body = Composite((783, 1728), (0, 0), body, (0, 0), makeup)
 
+        # Face piercing sits right above skin & makeup (visible in full-body, portrait & dossier).
+        fp_path = mv3_face_piercing_path()
+        if fp_path:
+            body = Composite((783, 1728), (0, 0), body, (0, 0), fp_path)
+
         masks = []
         if tuck_j >= 0:
             masks.append(MV3_DIR + "tuck/erase_%s_i%03d.webp" % (tag, tuck_j))
@@ -326,6 +373,9 @@ init -2 python:
             put(u4)
         if jt < 0 and jd < 0:
             put(u5)
+
+        # Navel piercing sits above base skin/underwear and BELOW bottoms, dresses, tops & outerwear.
+        put(mv3_navel_piercing_path())
 
         # 3-4. Bottom / dress + shoes
         boots_over = (js in MV3_BOOTS_OVER and jb in MV3_BOOTS_FITTED_BOTTOMS)
