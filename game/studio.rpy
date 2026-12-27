@@ -114,7 +114,9 @@ screen closet13():
     zorder 130
     modal True
     style_prefix "studio"
-    on "show" action [Function(browse15,0),Function(filter_by15,-1),SetVariable("store15",0)]
+    default piercing_mode13 = False
+    default catpage171 = 0
+    on "show" action [SetScreenVariable("piercing_mode13", False), Function(browse15,0),Function(filter_by15,-1),SetVariable("store15",0)]
     on "hide" action [SetVariable("hidecoat15",False),Function(exit15)]
     key "game_menu" action Hide("closet13")
     add "art/ui/studio_bg_1280.webp"
@@ -149,63 +151,91 @@ screen closet13():
         action Show("zoom16")
     vbox:
         pos (300,68)
-        spacing 4
+        spacing 3
         for k,n in enumerate(cats15):
-            textbutton n xsize 179 ysize 35 selected (category15==k) action [SetScreenVariable("catpage171",0),Function(browse15,k)]
-        textbutton ("Весь образ" if underwear15 else "Показать бельё") xsize 179 action ToggleVariable("underwear15")
-        textbutton "Стартовый образ" action Function(change15,-1) xsize 179
-    vbox:
-        pos (492,66)
-        spacing 4
+            textbutton n xsize 179 ysize 33 selected ((not piercing_mode13) and category15==k) action [SetScreenVariable("piercing_mode13", False), SetScreenVariable("catpage171",0), Function(browse15,k)]
+        textbutton "Пирсинг" xsize 179 ysize 33 selected piercing_mode13 action [SetScreenVariable("piercing_mode13", True), SetVariable("preview15",-1)]
+        textbutton ("Весь образ" if underwear15 else "Показать бельё") xsize 179 ysize 33 action ToggleVariable("underwear15")
+        textbutton "Стартовый образ" action Function(change15,-1) xsize 179 ysize 33
+    if piercing_mode13:
+        frame:
+            pos (492, 66)
+            xysize (760, 446)
+            padding (18, 16)
+            background Frame("art/ui/panel_dark.webp", 22, 22)
+            vbox:
+                spacing 14
+                hbox:
+                    spacing 12
+                    text "Пирсинг (бесплатная смена)" size 20 bold True color "#f6f3ef" yalign 0.5
+                    textbutton "Увеличить образ" action Show("zoom16") text_size 14
+                    textbutton ("Показать бельё" if not underwear15 else "Весь образ") action ToggleVariable("underwear15") text_size 14
+                text ("Пирсинг лица (8):  " + mv3_face_piercing_label()) size 15 bold True color "#91e3cc"
+                grid 3 3:
+                    spacing 8
+                    textbutton "Нет" xsize 232 ysize 40 selected (mv3_face_piercing == "") action SetVariable("mv3_face_piercing", "")
+                    for pk, plbl, _pp in MV3_FACE_PIERCINGS:
+                        textbutton plbl xsize 232 ysize 40 selected (mv3_face_piercing == pk) action SetVariable("mv3_face_piercing", pk)
+                text ("Пирсинг пупка (4):  " + mv3_navel_piercing_label()) size 15 bold True color "#91e3cc"
+                grid 3 2:
+                    spacing 8
+                    textbutton "Нет" xsize 232 ysize 40 selected (mv3_navel_piercing == "") action SetVariable("mv3_navel_piercing", "")
+                    for pk, plbl, _pp in MV3_NAVEL_PIERCINGS:
+                        textbutton plbl xsize 232 ysize 40 selected (mv3_navel_piercing == pk) action SetVariable("mv3_navel_piercing", pk)
+                    null
+                text "Подсказка: пирсинг пупка надет под верхнюю одежду — его видно в белье и кроп-топах." size 13 color "#efd2a8"
+    else:
+        vbox:
+            pos (492,66)
+            spacing 4
+            hbox:
+                spacing 5
+                for i in range(6):
+                    textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
+            hbox:
+                spacing 5
+                for i in range(6, len(labels15)):
+                    textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
+        $ available=cards15()
+        if not available:
+            text "Здесь нет вещей с такими фильтрами." pos (504,185) color "#e8dbc9" size 18
+            textbutton "Показать все" pos (504,229) action [SetVariable("store15",0),Function(filter_by15,-1)]
+        $ current171 = min(catpage171, max(0,(len(available)-1)//15))
+        if len(available)>15:
+            textbutton ("Ещё →" if current171==0 else "← Назад") pos (1110,100) text_size 13 action SetScreenVariable("catpage171",1-current171)
+        for i,j in enumerate(available[current171*15:current171*15+15]):
+            $ p_j = item_price15(j)
+            $ lock_j = item_lock15(j)
+            button:
+                pos (492+i%5*153,134+i//5*118)
+                xysize (146,112)
+                padding (0,0)
+                background ("art/ui/card_preview.webp" if preview15==j else "art/ui/card_idle.webp" if j not in wear13 else "art/ui/card_worn.webp")
+                hover_background "art/ui/card_hover.webp"
+                action Function(fit15,j)
+                fixed:
+                    add cloth16(j,128,68,True) xpos 9 ypos 2
+                    text raw15[j][0] xalign 0.5 ycenter 79 xmaximum 142 text_align 0.5 size (10 if len(raw15[j][0])>16 else 12) color "#172839" bold True
+                    text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else ("VIP · Тир 2" if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size (10 if lock_j else 12) color ("#a3412a" if lock_j else "#396059")
+        $ cur=order15[category15]
+        $ price=item_price15(preview15) if preview15>=0 else 0
+        $ p_lock=item_lock15(preview15) if preview15>=0 else ""
         hbox:
-            spacing 5
-            for i in range(6):
-                textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
-        hbox:
-            spacing 5
-            for i in range(6, len(labels15)):
-                textbutton labels15[i] selected (filter15==i-1) action [SetScreenVariable("catpage171",0),Function(filter_by15,i-1)]
-    $ available=cards15()
-    if not available:
-        text "Здесь нет вещей с такими фильтрами." pos (504,185) color "#e8dbc9" size 18
-        textbutton "Показать все" pos (504,229) action [SetVariable("store15",0),Function(filter_by15,-1)]
-    default catpage171 = 0
-    $ current171 = min(catpage171, max(0,(len(available)-1)//15))
-    if len(available)>15:
-        textbutton ("Ещё →" if current171==0 else "← Назад") pos (1110,100) text_size 13 action SetScreenVariable("catpage171",1-current171)
-    for i,j in enumerate(available[current171*15:current171*15+15]):
-        $ p_j = item_price15(j)
-        $ lock_j = item_lock15(j)
-        button:
-            pos (492+i%5*153,134+i//5*118)
-            xysize (146,112)
-            padding (0,0)
-            background ("art/ui/card_preview.webp" if preview15==j else "art/ui/card_idle.webp" if j not in wear13 else "art/ui/card_worn.webp")
-            hover_background "art/ui/card_hover.webp"
-            action Function(fit15,j)
-            fixed:
-                add cloth16(j,128,68,True) xpos 9 ypos 2
-                text raw15[j][0] xalign 0.5 ycenter 79 xmaximum 142 text_align 0.5 size (10 if len(raw15[j][0])>16 else 12) color "#172839" bold True
-                text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else ("VIP · Тир 2" if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size (10 if lock_j else 12) color ("#a3412a" if lock_j else "#396059")
-    $ cur=order15[category15]
-    $ price=item_price15(preview15) if preview15>=0 else 0
-    $ p_lock=item_lock15(preview15) if preview15>=0 else ""
-    hbox:
-        pos (492,494)
-        spacing 8
-        if preview15>=0:
-            text (raw15[preview15][0]+(" · "+tags13.get(raw15[preview15][3],raw15[preview15][3]) if raw15[preview15][3] else "")) size 14 color "#91e3cc" yalign 0.5
-            textbutton ("Купить и надеть · %d ₽"%price if price else "Надеть") sensitive (not p_lock and can_afford26(price)) action Function(commit15)
-            textbutton "Отменить" action SetVariable("preview15",-1)
-            if p_lock:
-                text p_lock size 14 color "#ffb998" yalign 0.5
-            elif not can_afford26(price):
-                text "Мало ₽" size 14 color "#ffb998" yalign 0.5
-        else:
-            text (raw15[wear13[cur]][0] if wear13[cur]>=0 else "Не надето") size 15 color "#91e3cc" yalign 0.5
-            if cur in (0,6,7,8,9,11) and wear13[cur]>=0:
-                textbutton "Снять" action Function(off15)
-            text (memo13 or ("Бельё показано отдельно." if underwear15 else "Выбери карточку для примерки.")) size 14 yalign 0.5 color "#efd2a8" xmaximum 420
+            pos (492,494)
+            spacing 8
+            if preview15>=0:
+                text (raw15[preview15][0]+(" · "+tags13.get(raw15[preview15][3],raw15[preview15][3]) if raw15[preview15][3] else "")) size 14 color "#91e3cc" yalign 0.5
+                textbutton ("Купить и надеть · %d ₽"%price if price else "Надеть") sensitive (not p_lock and can_afford26(price)) action Function(commit15)
+                textbutton "Отменить" action SetVariable("preview15",-1)
+                if p_lock:
+                    text p_lock size 14 color "#ffb998" yalign 0.5
+                elif not can_afford26(price):
+                    text "Мало ₽" size 14 color "#ffb998" yalign 0.5
+            else:
+                text (raw15[wear13[cur]][0] if wear13[cur]>=0 else "Не надето") size 15 color "#91e3cc" yalign 0.5
+                if cur in (0,6,7,8,9,11) and wear13[cur]>=0:
+                    textbutton "Снять" action Function(off15)
+                text (memo13 or ("Бельё показано отдельно." if underwear15 else "Выбери карточку для примерки.")) size 14 yalign 0.5 color "#efd2a8" xmaximum 420
     # Full-set bonus + Live Location Dress-Code reactions strip
     if fset["active"]:
         text ("★ " + fset["label"]) pos (492,528) size 13 bold True color "#ffe08a"
