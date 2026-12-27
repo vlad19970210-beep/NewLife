@@ -143,16 +143,24 @@ screen city():
                 ysize 94
                 text note size 18 yalign 0.5 xmaximum 785
             text (here_title() if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","Общение")[min(tab,3)-1]) size 22 bold True color "#91e3cc"
-            for k,title,info,reason in options_here():
-                button:
-                    xsize 797
-                    ysize 49
-                    action Return(k)
-                    sensitive (not reason)
-                    fixed:
-                        xysize (758,25)
-                        text title size 19
-                        text (reason or info) xalign 1.0 size 18 color ("#d5a77f" if reason else "#adcbdb") yalign 0.5
+            viewport:
+                xysize (805, 315)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                vscrollbar_unscrollable "hide"
+                vbox:
+                    spacing 9
+                    for k,title,info,reason in options_here():
+                        button:
+                            xsize 788
+                            ysize 49
+                            action Return(k)
+                            sensitive (not reason)
+                            fixed:
+                                xysize (750,25)
+                                text title size 19
+                                text (reason or info) xalign 1.0 size 18 color ("#d5a77f" if reason else "#adcbdb") yalign 0.5
 
 label main_menu:
     call screen main_menu
