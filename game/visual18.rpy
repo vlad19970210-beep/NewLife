@@ -231,6 +231,28 @@ init -1 python:
         143: {"code": "mk_j143", "slot": 11, "subtype": "makeup"},  # Вишня
         144: {"code": "mk_j144", "slot": 11, "subtype": "makeup"},  # Персик
         145: {"code": "mk_j145", "slot": 11, "subtype": "makeup"},  # Вино
+
+        # =====================================================================
+        # WAVE 1: Новая одежда архетипов Slut / Domina / Alt (170..187)
+        # =====================================================================
+        170: {"code": "i170", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": False},  # Атласный халтер (рубин) (Slut)
+        171: {"code": "i171", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Кроп-корсет с люрексом (Slut)
+        172: {"code": "i172", "slot": 2, "subtype": "skirt"},  # Лаковая мини-юбка (бордо) (Slut)
+        173: {"code": "i173", "slot": 2, "subtype": "skirt"},  # Мини со шнуровкой (чёрн.) (Slut)
+        174: {"code": "i174", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True, "high_hem": True},  # Мини в пайетках (серебро) (Slut)
+        175: {"code": "i175", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False},  # Миди с вырезом (алое) (Slut)
+        176: {"code": "i176", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Асимметр. кожаный топ (Domina)
+        177: {"code": "i177", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Бархатный корсет (винный) (Domina)
+        178: {"code": "i178", "slot": 2, "subtype": "skirt"},  # Лаковая юбка-карандаш (Domina)
+        179: {"code": "i179", "slot": 2, "subtype": "pants"},  # Кожаные брюки (чёрные) (Domina)
+        180: {"code": "i180", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True, "high_hem": False},  # Бюстье в пол с разрезом (Domina)
+        181: {"code": "i181", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": False},  # Атласное миди (бордо) (Domina)
+        182: {"code": "i182", "slot": 1, "subtype": "top", "sleeves": True, "tuck": False, "low_cut": False},  # Тишка + полосатый лонг (Alt)
+        183: {"code": "i183", "slot": 1, "subtype": "top", "sleeves": False, "tuck": False, "low_cut": True},  # Кроп-топ с ремешками (Alt)
+        184: {"code": "i184", "slot": 2, "subtype": "skirt"},  # Юбка в складку с ремнём (Alt)
+        185: {"code": "i185", "slot": 2, "subtype": "pants"},  # Карго-парашюты (хаки) (Alt)
+        186: {"code": "i186", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": True},  # Сарафан + белая футболка (Alt)
+        187: {"code": "i187", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": True},  # Туника с сеткой (сирень) (Alt)
     }
 
     def visual18_physiology_state():
