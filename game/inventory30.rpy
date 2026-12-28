@@ -161,7 +161,7 @@ init python:
 
     def dishes30():
         global dirty30
-        if change30("dish_soap",-1):
+        if dirty30 and change30("dish_soap",-1):
             change30("dish_plates",dirty30)
             dirty30=0
 
@@ -173,7 +173,10 @@ init python:
     def meal30(key):
         global fullness,health,water,mood
         f,w,h,m={"food_water":(0,50,0,0),"food_sandwich":(40,60,10,0),"food_biscuits":(20,0,10,1),"food_diet":(50,50,20,2)}[key]
-        fullness,water,health,mood=clamp(fullness+f),clamp(water+w),clamp(health+h),clamp(mood+m)
+        if key=="food_water":
+            water=clamp(water+w)
+        else:
+            restore31(kit30[key],f,w,h,m,{"food_sandwich":5,"food_biscuits":6,"food_diet":1}[key])
 
     def homeitem30(k):
         return k.startswith("tech_") or k in ("food_basic","food_diet","dish_soap","laundry_soap","dish_plates","desk","plasma_tv","sewing_fabric","sewing_kit","cosmetics","shampoo")
@@ -190,7 +193,7 @@ init python:
             if wash_plan301("home"): opt("Включить машину",5)
         elif k in ("food_diet","food_biscuits","food_water","food_sandwich"):
             opt("Выпить" if k=="food_water" else "Съесть",dict(food_diet=20,food_biscuits=5,food_water=1,food_sandwich=5)[k],1)
-        elif k=="food_basic": opt("Поесть",30,1)
+        elif k=="food_basic" and not cook_block31("home"): opt("Приготовить и съесть",40,1)
         elif k=="refill_bottle":
             if bottle30: opt("Пить · осталось %d/4"%bottle30,1,0,"sip")
             if bottle30<4 and place==home25(): opt("Наполнить",1,0,"fill")
@@ -221,16 +224,17 @@ init python:
         global madeup,cosmetic9,bottle30,cream30,creams30,deo30
         row=next((x for x in choices30(k) if x[3]==mode),None)
         if not row: return
+        if k=="food_basic":
+            kitchen_act31("home","now1")
+            receipt30=kitchen_note31
+            return
         if k in care301: return care_action301(k)
         if k in ("tech_washing_machine","laundry_soap"): return wash301("home")
         title,n,qty,_=row
         if qty and k!="dish_soap" and not change30(k,-qty): return
-        effort26(n,"inventory30",26 if k=="skipping_rope" else 18 if k in ("hula_hoop","book_yoga") else 0)
+        effort26(n,("rope31" if k=="skipping_rope" else "sport31" if k in ("book_yoga","hula_hoop") else "inventory30"),26 if k=="skipping_rope" else 18 if k in ("hula_hoop","book_yoga") else 0)
         receipt30="%s · %s · %d мин"%(kit30[k],title,n)
-        if k=="food_basic":
-            fullness=clamp(fullness+50)
-            plate30()
-        elif k.startswith("food_"): meal30(k)
+        if k.startswith("food_"): meal30(k)
         elif mode=="fill": bottle30=4
         elif mode=="sip":
             bottle30-=1
@@ -270,6 +274,7 @@ init python:
     def hint30(k):
         if homeitem30(k) and place!=home25(): return "Дома"
         if k=="moisturiser" and cream30>now30(): return "Ещё %d мин до следующего применения"%(cream30-now30())
+        if k=="food_basic": return cook_block31("home") or "Слишком поздно"
         if k in care301: return reason301(k)
         if k in ("tech_washing_machine","laundry_soap"):
             if not dirty_count301(): return "Нет грязных вещей"
@@ -296,6 +301,8 @@ screen shop30(browse=False):
         spacing 8
         textbutton "Инвентарь" action SetScreenVariable("section30","bag") selected (section30=="bag") text_size 17 padding (12,10)
         textbutton "Быт" action SetScreenVariable("section30","house") selected (section30=="house") text_size 17 padding (10,10)
+        if place==home25():
+            textbutton "Кухня" action Return("kitchen31") text_size 17 padding (10,10)
         if open30():
             for s30,label30 in aisle30.items():
                 textbutton label30 action SetScreenVariable("section30",s30) selected (section30==s30) text_size 17 padding (12,10)

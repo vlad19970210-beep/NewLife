@@ -54,14 +54,14 @@ init python:
             for i,r in enumerate(rows): adjust30(s,i,1)
         pay30()
         assert all(stock30(k)>0 for k in kit30)
-        assert stock30("cosmetics")==75 and stock30("dish_soap")==30
+        assert stock30("cosmetics")==75 and stock30("dish_soap")==40
         assert cp_stock["Прокладки"]==30
         assert not choices30("tech_tv")
         place=home25()
         use30("food_basic")
         assert dirty30==1
         use30("tech_dishwasher")
-        assert not dirty30 and stock30("dish_soap")==29
+        assert not dirty30 and stock30("dish_soap")==39
         use30("moisturiser")
         use30("moisturiser")
         assert stock30("moisturiser")==29

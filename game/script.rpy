@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.30.1-items"
+define config.version = "0.31.0-meals"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -12,7 +12,7 @@ define config.developer = False
 default day = 1
 default clock = 480
 default money = 800
-default food = 2
+default food = 5
 default health = 90
 default fullness = 70
 default mood = 60
@@ -105,7 +105,7 @@ init python:
                   ("sew","Вышивать","30 мин   /   проект %d/4"%home_sew_progress,home_once("sew")),
                   back]
         elif homeroom=="kitchen":
-            rows=[("eat","Поесть","30 мин   /   +50 сытости","Нет еды" if not food else ""),
+            rows=[("kitchen31","Холодильник и плита","Продукты × %d · меню и питание"%food,""),
                   ("table","Накрыть на стол","20 мин",home_once("table") or ("" if 1020<=clock<1200 else "К ужину, с 17:00")),
                   ("dishes","Помыть посуду","20 мин",home_once("dishes")),
                   back]
@@ -155,7 +155,7 @@ init python:
             if places.index(place)>=7: return local24()
         if place == home25():
             return [
-                ("eat","Поесть","30 мин   /   +50 сытости", "Нет еды" if not food else ""),
+                ("kitchen31","Холодильник и плита","Продукты × %d · меню и питание"%food,""),
                 ("wash","Принять душ","30 мин   /   смывает пот",""),
                 ("rest","Отдохнуть","1 ч   /   +25 сил",""),
                 ("sleep","Лечь спать","До 08:00 следующего дня",""),
@@ -312,22 +312,11 @@ init python:
             note = "Смена закончилась. Заработала %d ₽ (чаевые %d ₽). %s" % (wage, tips, dcheck["reaction"])
             if shifts == 3:
                 note += " Теперь я постоянная сменщица. Ставка выросла до 1 200 ₽ плюс чаевые."
-        elif key in ("eat","lunch"):
-            if key == "eat":
-                food -= 1
-                plate30()
-                home_mark_routine("bfast" if clock < 720 else "dinner")
-            else:
-                spend_any26(220)
-            fullness = clamp(fullness + (50 if key == "eat" else 65))
-            company=[people11[i][0] for i in kin_present("kitchen")] if key=="eat" and homeroom=="kitchen" else []
-            if company:
-                mood=clamp(mood+4)
-                note="Поела вместе с семьёй: "+", ".join(company)+"."
-                for i in kin_present("kitchen"):
-                    change11(i,1)
-            else:
-                note = "Поела. Теперь и думать легче."
+        elif key=="lunch":
+            spend_any26(220)
+            track31("Обед в кафе",8,counted=True,extra=max(0,fullness+65-100)//4)
+            fullness=clamp(fullness+65)
+            note="Пообедала в кафе."
         elif key == "wash":
             shower30()
             madeup = False
@@ -371,7 +360,7 @@ init python:
                 mood=clamp(mood+3)
             elif key=="dishes":
                 dishes30()
-                note="Помыла посуду. Раковина пустая."
+                note="Помыла посуду." if not dirty30 else "Помогла семье с посудой. Для своих тарелок нужно средство."
                 for i in kin_present("kitchen"):
                     if people11[i][0]=="Мама": change11(i,1)
             elif key=="laundry":
@@ -512,7 +501,9 @@ init python:
             fullness = clamp(fullness - 15)
             sweat = clamp(sweat + 10)
             rollover11()
+            previous_mass31=mass12
             night10(before_night)
+            settle_food31(previous_mass31)
             cityday24()
             morning23()
             household_day27()
@@ -520,7 +511,7 @@ init python:
             if bioPhase()==0: note+=" "+care_status301()
             if key=="stay25":
                 sweat=0
-                if places.index(place)==35: fullness=clamp(fullness+45)
+                if places.index(place)==35: restore31("Завтрак в отеле",45,0,0,0,4)
             elif key=="sleep":
                 mood=clamp(mood+rentals25[lease25][4]+(len(home_decor)+(2 if home_alina_quiet else 0) if lease25==0 else 0))
                 if lease25==0:
@@ -536,15 +527,20 @@ init python:
 label start:
     call screen editor
     $ settle()
+    $ setup_kitchen31()
     jump daily
 
 label daily:
     $ renpy.retain_after_load()
     call screen city
+    if _return=="kitchen31":
+        jump home_kitchen31
     if _return in ("bag30","browse30"):
         $ cart30.clear()
         $ receipt30=""
         call screen shop30(_return=="browse30" and open30())
+        if _return=="kitchen31":
+            jump home_kitchen31
         if _return=="travel":
             $ act("Магазин")
             call screen shop30(open30())
@@ -689,3 +685,9 @@ label body_loop:
         jump mind_loop
     $ bodyact(_return)
     jump body_loop
+
+
+label home_kitchen31:
+    $ kitchen_note31=""
+    call screen kitchen31("home")
+    jump daily

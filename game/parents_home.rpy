@@ -275,11 +275,10 @@ init python:
         back_sub = ("home_sub_close", "← Назад в комнату", room_title(), "")
         if home_sub == "kitchen":
             hot_why = "" if home_cooked > 0 else "Сначала приготовить"
-            cook_why = "" if food > 0 else "Нет продуктов"
             snack_why = "На сегодня хватит" if home_done.get("snack_cnt_day") == day and home_done.get("snack_cnt", 0) >= 2 else ""
             tea_why = "На сегодня хватит" if home_done.get("tea_cnt_day") == day and home_done.get("tea_cnt", 0) >= 3 else ""
             coffee_why = "На сегодня хватит" if used10.get("coffee12", 0) >= hlimit12[3] else ""
-            bag_why = "Уже собран" if home_lunch_bag > 0 else ("" if (food > 0 or home_cooked > 0) else "Нет продуктов")
+            bag_why = "Уже собран" if home_lunch_bag > 0 or stock30("food_sandwich") else ("" if (food > 0 or home_cooked > 0) else "Нет продуктов")
             is_bfast = 420 <= clock < 570
             is_dinner = 1080 <= clock < 1230
             meal_slot = "bfast" if is_bfast else "dinner" if is_dinner else ""
@@ -291,7 +290,7 @@ init python:
             )
             meal_title = "Семейный завтрак" if is_bfast else "Семейный ужин"
             return [
-                ("cook_hot", "Приготовить горячую еду", "35 мин  /  −1 прод. → +2 гор. порции  /  настроение", cook_why),
+                ("kitchen31","Холодильник и плита","Размер порции, готовка и дневник",""),
                 ("eat_hot", "Поесть горячего (%d порц.)" % home_cooked, "25 мин  /  +60 сытости  /  +6 настроения", hot_why),
                 ("snack_quick", "Быстрый перекус", "10 мин  /  +18 сытости", snack_why),
                 ("drink_tea", "Заварить чай", "10 мин  /  +30 воды  /  −4 напряжения", tea_why),
@@ -326,7 +325,7 @@ init python:
             sergei_home = any(kin_present(r) and any(people11[i][0] == "Сергей" for i in kin_present(r)) for r in ("living", "kitchen", "hall", "parents"))
             rep_why = "Сергей сейчас на работе" if not sergei_home else home_once("repair_sergei")
             mom_near = any(people11[i][0] == "Мама" for i in kin_present("kitchen") + kin_present("living") + kin_present("hall"))
-            cookm_why = "Мамы сейчас нет рядом" if not mom_near else home_once("cook_mom")
+            cookm_why = "Нужно 2 продукта" if food<2 else "Нет места для двух порций" if home_cooked>4 else "Мамы сейчас нет рядом" if not mom_near else home_once("cook_mom")
             walk_why = "По выходным, 10:00–18:00" if not (is_we and 600 <= clock <= 1080) else home_once("family_walk")
             cands = home_friend_candidates()
             guest_why = (
@@ -340,7 +339,7 @@ init python:
                 ("sun_dinner", "Воскресный семейный ужин", "45 мин  /  +60 сытости  /  вся семья", sun_why),
                 ("board_games", "Настольные игры с семьёй", "40 мин  /  +9 настроения  /  отношения", bg_why),
                 ("repair_sergei", "Помочь Сергею с мелким ремонтом", "35 мин  /  навык и помощь по дому", rep_why),
-                ("cook_mom", "Готовить вместе с мамой", "40 мин  /  +2 гор. порции  /  дела по дому", cookm_why),
+                ("cook_mom", "Готовить вместе с мамой", "40 мин  /  −2 продукта, +2 порции", cookm_why),
                 ("family_walk", "Семейная прогулка", "50 мин  /  +10 настроения  /  выходные", walk_why),
                 ("invite_friend", "Пригласить друга в гости", "50 мин  /  чай в гостиной с согласия родителей", guest_why),
             ]
@@ -397,7 +396,6 @@ init python:
             "bath_rinse": 10,
             "bath_unmakeup": 5,
             "bath_lock_toggle": 0,
-            "cook_hot": 35,
             "eat_hot": 25,
             "snack_quick": 10,
             "drink_tea": 10,
@@ -509,18 +507,10 @@ init python:
                 note = "Отключила автоматическую защёлку в ванной."
             return True
 
-        if key == "cook_hot":
-            if food > 0:
-                food -= 1
-                home_cooked = min(6, home_cooked + 2)
-                mood = clamp(mood + 6)
-                gl_gain("cleaning", 3)
-                home_mark_routine("chore")
-                note = "Приготовила горячее блюдо на плите (+2 порции в запас, сейчас %d)." % home_cooked
-            return True
         if key == "eat_hot":
             if home_cooked > 0:
                 home_cooked -= 1
+                track31("Горячее из семейного запаса",8,extra=max(0,fullness-40)//4)
                 fullness = clamp(fullness + 60)
                 mood = clamp(mood + 6)
                 strain = clamp(strain - 3)
@@ -537,6 +527,7 @@ init python:
             cnt = home_done.get("snack_cnt", 0) if home_done.get("snack_cnt_day") == day else 0
             home_done["snack_cnt_day"] = day
             home_done["snack_cnt"] = cnt + 1
+            track31("Перекус дома",5,extra=max(0,fullness+18-100)//4)
             fullness = clamp(fullness + 18)
             home_mark_routine("bfast" if clock < 720 else "dinner")
             note = "Быстро перекусила бутербродом с сыром и яблоком."
@@ -553,12 +544,14 @@ init python:
         if key == "drink_coffee":
             used10["coffee12"] = used10.get("coffee12", 0) + 1
             consume12(3)
+            track31("Кофе",1,False)
             gl_last = min(stam_limit(), gl_last + 10)
             gl_sleep = clamp(gl_sleep + 8)
             water = clamp(water + 10)
             note = "Сварила крепкий кофе дома. Бодрость и запас сил немного выросли."
             return True
         if key == "pack_lunch":
+            if home_lunch_bag or stock30("food_sandwich"): return False
             if home_cooked > 0:
                 home_cooked -= 1
                 home_lunch_bag = 1
@@ -571,6 +564,7 @@ init python:
         if key == "eat_bag":
             if home_lunch_bag > 0:
                 home_lunch_bag -= 1
+                track31("Перекус с собой",5,extra=max(0,fullness+35-100)//4)
                 fullness = clamp(fullness + 35)
                 water = clamp(water + 35)
                 mood = clamp(mood + 3)
@@ -579,6 +573,7 @@ init python:
         if key == "family_meal":
             slot = "bfast" if clock < 720 else "dinner"
             home_done["fam_" + slot] = day
+            track31("Семейная трапеза",8,extra=max(0,fullness+55-100)//4)
             fullness = clamp(fullness + 55)
             mood = clamp(mood + 6)
             home_mark_routine(slot)
@@ -674,6 +669,7 @@ init python:
             return True
         if key == "sun_dinner":
             home_done["sun_dinner"] = day
+            track31("Воскресный ужин",8,extra=max(0,fullness+60-100)//4)
             fullness = clamp(fullness + 60)
             mood = clamp(mood + 10)
             strain = clamp(strain - 5)
@@ -708,7 +704,9 @@ init python:
             return True
         if key == "cook_mom":
             home_done["cook_mom"] = day
-            home_cooked = min(6, home_cooked + 2)
+            if food<2 or home_cooked>4: return False
+            food-=2
+            home_cooked+=2
             week_home["chores"] = week_home.get("chores", 0) + 1
             mi = home_mom_idx()
             change11(mi, 2)
@@ -926,7 +924,7 @@ screen home_mirror():
                             for fi in range(3):
                                 textbutton ("Комплект %d" % (fi + 1)) sensitive (favorites13[fi] is not None) action [Function(restore13, fi), Function(home_mark_routine, "mirror")] text_size 15
                         textbutton ("Одежда: " + ("домашняя → переодеться на выход" if home_clothes_mode else "уличная → надеть домашнюю")) xfill True action Return("mirror_home_toggle") text_size 15
-                        textbutton ("Перекус и вода с собой: " + ("уже в сумке" if home_lunch_bag > 0 else "собрать (10 мин)")) xfill True sensitive (home_lunch_bag == 0 and (food > 0 or home_cooked > 0)) action Return("pack_lunch") text_size 15
+                        textbutton ("Перекус и вода с собой: " + ("уже в сумке" if home_lunch_bag > 0 else "собрать (10 мин)")) xfill True sensitive (home_lunch_bag == 0 and not stock30("food_sandwich") and (food > 0 or home_cooked > 0)) action Return("pack_lunch") text_size 15
                         textbutton "Открыть полную примерочную" xfill True action Show("closet13") text_color "#91e3cc"
                 # Правая колонка: куда идёшь, погода и дресс-код
                 frame:

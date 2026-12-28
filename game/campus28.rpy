@@ -104,7 +104,7 @@ init python:
             if money>=80:
                 add("snack","Автомат · снек за наличные",2,80)
                 add("energy","Автомат · энергетик за наличные",2,80)
-        elif cp_room=="kitchen" and food: add("eat","Поесть · 1 порция",20)
+        elif cp_room=="kitchen": add("menu31","Холодильник и плита")
         elif cp_room=="shower": add("wash","Принять душ",15)
         if cp_room=="laundry" and dirty_count301():
             add("wash_all","Постирать все вещи",dorm_time301())
@@ -161,7 +161,7 @@ init python:
             else: cp_message=who+" · поговорили за обедом."
         elif kind=="meal":
             _,_,_,f,w,h,m=cp_menu[int(arg)]
-            fullness,water,health,mood=clamp(fullness+f),clamp(water+w),clamp(health+h),clamp(mood+m)
+            restore31(cp_menu[int(arg)][0],f,w,h,m,cafe_fat31[int(arg)],int(arg)<5)
         elif kind=="buy":
             qty=next(q for name,q,p in cp_goods if name==arg)
             if arg=="Продукты": food+=qty
@@ -189,12 +189,9 @@ init python:
         elif key=="walk": cp_message="За стеллажом студентка устроилась с книгой прямо на полу."
         elif key in ("tv","rest"): mood=clamp(mood+(2 if key=="tv" else 1))
         elif key=="snack":
-            fullness,health,mood=clamp(fullness+20),clamp(health+10),clamp(mood+1)
+            restore31("Снек из автомата",20,0,10,1,6)
         elif key=="energy":
-            fullness,water=clamp(fullness+10),clamp(water+50)
-        elif key=="eat":
-            food-=1
-            fullness=clamp(fullness+50)
+            restore31("Энергетик",10,50,0,0,3,False)
         elif key=="wash_all":
             clean301()
             cp_message="Все вещи постираны."
@@ -212,6 +209,10 @@ label campus28:
     call screen campus_panel28
     if _return=="exit":
         jump university27
+    if _return=="menu31" and kitchen_here31("dorm"):
+        $ kitchen_note31=""
+        call screen kitchen31("dorm")
+        jump campus28
     $ cp_act(_return)
     jump campus28
 
