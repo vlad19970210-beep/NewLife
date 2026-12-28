@@ -144,6 +144,7 @@ init python:
         gl_tick(key,minutes,before)
 
     def apply_lock26(i):
+        if contract29(): return "У тебя уже есть основной договор"
         if employer26>=0: return "Сначала уволься"
         if cooldown26.get(i,0)>day: return "С дня %d"%cooldown26[i]
         if applied26==day: return "Одна попытка в день"
@@ -255,6 +256,7 @@ init python:
         global next26,overdue26,last_day26,warning26,attendance26,deadline26,note,reserve26
         if last_day26>=day: return
         last_day26=day
+        morning29()
         if (day-1)%7==0 and reserve26>=1000:
             interest26=min(5000,max(10,reserve26//100))
             reserve26+=interest26
@@ -282,6 +284,7 @@ init python:
 screen economy26():
     style_prefix "edit"
     default panel26=0
+    default chosen29="city_diner_dishwasher"
     default candidate26=-1
     default page26=0
     key "game_menu" action Return("back")
@@ -298,10 +301,12 @@ screen economy26():
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 12
-                for k26,name26 in enumerate(("Работа","Счета","Кредит","Недвижимость","Журнал")):
+                for k26,name26 in enumerate(("Работа","Счета","Кредит","Недвижимость","Журнал","Вакансии")):
                     textbutton name26 action [SetScreenVariable("panel26",k26),SetScreenVariable("candidate26",-1),SetScreenVariable("page26",0)] selected (panel26==k26) text_size 18
             text result26 size 17 color "#efd2a8" xmaximum 1100
-            if panel26==0:
+            if panel26==5:
+                use vacancies29(chosen29)
+            elif panel26==0:
                 if employer26>=0:
                     $ job26=jobs26[employer26]
                     $ shiftlock26=team_lock26(True)

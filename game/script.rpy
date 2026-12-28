@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.28.0-campus"
+define config.version = "0.29.0-jobs"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -163,7 +163,7 @@ init python:
         if place == "Кафе":
             study_block=u_required() and clock<840
             open_shift=(840 if u_required() else 540)<=clock<=960
-            reason = ("Подработка после пар, с 14:00" if study_block else
+            reason = ("Смена Roadhouse в разделе «Вакансии»" if "city_cafe_waitress" in hired29 or days29.get("city_cafe_waitress")==day else "Подработка после пар, с 14:00" if study_block else
                       "Начало с 09:00 до 16:00" if not open_shift else
                       "Нужно 35 сил" if gl_last < 35 else "Сытость от 25" if fullness < 25 else
                       "Нужен душ" if sweat > 80 else "Настроение от 15" if mood < 15 else "")
@@ -295,6 +295,7 @@ init python:
             report11(5, "Фотовыставка на Арбате", "Совместная выставка «Моя Москва» собрала полный зал. Гонорар +2 500 ₽, известность +6.", old_i)
             note = "Выставка «Моя Москва» на Арбате прошла при полном зале! Гонорар +2 500 ₽, творчество +8, известность +6."
         elif key == "work":
+            renpy.store.cafe_day29=day
             tips = cafe_tips()
             dcheck = location_dresscode_check("cafe")
             career_bonus = 200 if active9()==1 and archetype_tier(1)>=3 else 0
