@@ -29,7 +29,7 @@ init python:
         if cur_tab==2:
             return [
                 ("heels","Походка на каблуках","30 мин   /   −5 сил","Нужно 5 сил" if gl_last<5 else ""),
-                ("makeup","Сделать макияж","30 мин   /   привлекательность",""),
+                ("makeup","Сделать макияж","3 мин   /   косметика ×1",mk_reason30()),
                 ("care","Уход за кожей","30 мин   /   кожа +15","Сегодня уже был уход" if tried==day else "")]
         if cur_tab==3:
             return [("talk","Завести разговор","30 мин   /   общение",""),
@@ -61,7 +61,7 @@ init python:
         elif key=="run":
             rcost=max(8, 25-rating("run")//10)
             gl_last-=rcost
-            sweat=clamp(sweat+12)
+            sweat=clamp(sweat+sweat30(12))
             water=clamp(water-12)
             dcheck=location_dresscode_check("Парк")
             mood=clamp(mood+dcheck["mood_mod"]+check_full_set_bonus()["mood_bonus"])
@@ -70,6 +70,7 @@ init python:
             gl_last-=5
             note="Тренирую походку. На каблуках теперь легче сохранять равновесие."
         elif key=="makeup":
+            change30(mk_stock30(),-1)
             madeup=True
             cosmetic9=2
             wear13[11]=139

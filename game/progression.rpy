@@ -1,4 +1,7 @@
 default gl_level = {}
+# 150 units per XP allow exact sharing among 1, 2, 3 or 5 attributes.
+default skill_carry26 = {}
+default skill_losses26 = []
 default gl_points = {}
 default gl_used = {}
 default gl_done = {}
@@ -19,12 +22,29 @@ default gl_will_bonus = 0
 define gl_passive = {"run":"run","heels":"heels","makeup":"makupskl","dance":"danc","snap":"photoskl","work":"servng","desk":"compskl","talk":"humint","speech":"perform","think":"sprt","study":"intel","flirt":"humint","care":"medcn"}
 define gl_parts = ("Блок","Приём","Подача","Пас","Атака")
 init python:
+    def migrate_skills26():
+        # Add missing keys only. Never recalculate an old character from a profile.
+        for k in gl_names:
+            if k not in gl_level:
+                gl_level[k]=0
+                gl_used[k]=day
+
+    config.after_load_callbacks.append(migrate_skills26)
+
+    def skill_days26(k):
+        if base(k)<=0: return None
+        span=max(2,102-base(k))
+        return max(0,span-max(0,day-gl_used.get(k,1)))
+
+    def skill_effort26(k):
+        return 20-rating(k)//25 if k=="skng" else 20
+
     def gl_start():
         global gl_level,gl_last,gl_will
         global mood,profile_traits,past9
         past9=[tuple(inclinations)]*7
         profile_traits=dict(source_traits[persona])
-        gl_level={k:city_profiles[persona][k] for k in gl_names}
+        gl_level={k:city_profiles[persona].get(k,0) for k in gl_names}
         mood=city_profiles[persona]["mood"]
         gl_last=stam_limit()
         gl_will=will_limit()
@@ -86,6 +106,7 @@ init python:
         gl_points[k]=0 if atcap(k) else remaining
 
     def gl_gain(k,amount):
+        if amount<=0: return 0
         if k=="inhib":
             grant(k,amount)
             return amount
@@ -98,7 +119,12 @@ init python:
         grant(k,amount)
         if k in gl_skill and k!='inhib':
             links=gl_deps[k]
-            for a in links: grant(a,amount*40//(100*len(links)))
+            # Repeated inputs weight performance, not the share of training XP.
+            for a in links:
+                total=skill_carry26.get(a,0)+amount*60//len(links)
+                whole,fraction=divmod(total,150)
+                grant(a,whole)
+                skill_carry26[a]=0 if atcap(a) else fraction
         return amount
 
     def gl_tick(key,mins,before10=None):
@@ -132,7 +158,10 @@ init python:
         gl_teeth=clamp(gl_teeth-10)
         gl_tan=clamp(gl_tan-1)
         for k in gl_names:
-            if base(k)>0 and day-gl_used.get(k,1)>=max(2,102-base(k)):
+            if skill_days26(k)==0:
+                skill_losses26.insert(0,(day,k,base(k)))
+                del skill_losses26[30:]
+                skill_carry26.pop(k,None)
                 set_base(k,base(k)-1)
                 gl_used[k]=day
                 gl_points[k]=0
@@ -151,7 +180,7 @@ init python:
         if clock>1350: return "Слишком поздно"
         if exam and gl_done.get(k)==day: return "Уже пройдено сегодня"
         if not exam and atcap(k): return "Достигнут предел"
-        if gl_last<20: return "Отдохни дома"
+        if gl_last<skill_effort26(k): return "Отдохни дома"
         if water<10 or fullness<8: return "Нужны вода и еда"
         if exam and gl_will<5: return "Восстанови решимость"
         return ""
@@ -163,7 +192,7 @@ init python:
         before10=snap10()
         score=rating(k)
         start=base(k)
-        physical=gl_group in ("Единоборства","Спорт","Танцы") or k in ("stren","stren_plus","agil","butt_tr","vital")
+        physical=k=="skng" or gl_group in ("Единоборства","Спорт","Танцы") or k in ("stren","stren_plus","agil","butt_tr","vital")
         if physical:
             sweat=clamp(sweat+6)
         clock+=60
@@ -204,7 +233,7 @@ init python:
             money+=bonus
             outcome+=" Премия %d ₽."%bonus
         gained=gl_gain(k,(35 if exam else 90)*focus10()//100)
-        gl_last-=20
+        gl_last-=skill_effort26(k)
         gl_tick("exam10" if exam else "practice10",60,before10)
         gl_message="%s %s Опыт +%d. Уровень %d → %d."%(gl_names[k]+".",outcome,gained,start,base(k))
         note=gl_message

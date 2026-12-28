@@ -26,7 +26,8 @@ if ($phase -eq 'package') {
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
 7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
 $game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
-Copy-Item "qa/relationships.rpy" "$game/game/testcases.rpy"
+$suite = if ($phase -eq "inventory") { "inventory30" } elseif ($phase -eq "jobs") { "jobs29" } elseif ($phase -eq "campus") { "campus28" } elseif ($phase -eq "university") { "university27" } elseif ($phase -eq "skills") { "skills26" } else { "relationships" }
+Copy-Item "qa/$suite.rpy" "$game/game/testcases.rpy"
 Push-Location $game
 $p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
 if (!$p.WaitForExit(90000)) {
@@ -34,7 +35,14 @@ if (!$p.WaitForExit(90000)) {
     Get-Content traceback.txt -ErrorAction SilentlyContinue
     throw 'Game timeout'
 }
-if ($p.ExitCode -or !(Test-Path tests/screenshots/shared.png) -or !(Test-Path tests/screenshots/complete.png)) {
+$passed = if ($phase -eq "inventory") { Test-Path tests/screenshots/inventory_complete.png } elseif ($phase -eq "jobs") { Test-Path tests/screenshots/jobs_complete.png } elseif ($phase -eq "campus") { Test-Path tests/screenshots/campus_complete.png } elseif ($phase -eq "university") {
+    Test-Path tests/screenshots/university_complete.png
+} elseif ($phase -eq "skills") {
+    Test-Path tests/screenshots/skills_complete.png
+} else {
+    (Test-Path tests/screenshots/shared.png) -and (Test-Path tests/screenshots/complete.png)
+}
+if ($p.ExitCode -or !$passed) {
     Get-Content log.txt -Tail 35 -ErrorAction SilentlyContinue
     Get-ChildItem tests/screenshots -ErrorAction SilentlyContinue
     if (Test-Path traceback.txt) { Get-Content traceback.txt }
