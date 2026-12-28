@@ -103,7 +103,10 @@ screen city():
                 spacing 12
                 textbutton "Организм" action Return("body12") text_size 18 text_color "#91e3cc" padding (10,6)
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
-            textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
+            hbox:
+                spacing 6
+                textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 17 padding (8,6)
+                textbutton "Инвентарь" action Return("bag30") text_color "#91e3cc" text_size 17 padding (8,6)
             text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
             if lease25==0:
                 text "Дом родителей · без аренды" size 16 color "#b5cad6"

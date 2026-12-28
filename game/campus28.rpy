@@ -188,13 +188,10 @@ init python:
             madeup=False
             wear13[11]=-1
             sweat=0
-            if cp_stock.get("Шампунь"):
-                cp_stock["Шампунь"]-=1
-                gl_hair=100
+            shower30()
         elif key in ("water","sandwich","cookie"):
             cp_stock[dict(water="Вода",sandwich="Бутерброд",cookie="Печенье")[key]]-=1
-            if key=="water": water=clamp(water+50)
-            else: fullness=clamp(fullness+(40 if key=="sandwich" else 10))
+            meal30(dict(water="food_water",sandwich="food_sandwich",cookie="food_biscuits")[key])
         cp_roll()
 
 label campus28:

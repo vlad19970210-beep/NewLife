@@ -140,7 +140,7 @@ init python:
         water=clamp(water-minutes*4//30)
         fullness=clamp(fullness-minutes*3//30)
         gl_last=max(0,gl_last-cost)
-        sweat=clamp(sweat+minutes//20)
+        sweat=clamp(sweat+sweat30(minutes//20))
         gl_tick(key,minutes,before)
 
     def apply_lock26(i):
