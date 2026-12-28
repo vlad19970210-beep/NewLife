@@ -103,7 +103,10 @@ screen city():
                 spacing 12
                 textbutton "Организм" action Return("body12") text_size 18 text_color "#91e3cc" padding (10,6)
                 text ("Еда · %d порц."%food) size 16 yalign 0.5
-            textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 18 padding (10,6)
+            hbox:
+                spacing 6
+                textbutton "Карьера и банк" action Return("economy26") text_color "#91e3cc" text_size 17 padding (8,6)
+                textbutton "Инвентарь" action Return("bag30") text_color "#91e3cc" text_size 17 padding (8,6)
             text ("Счёт %d ₽ · смен %d"%(bank26,attendance26) if employer26>=0 else "Счёт %d ₽ · смен в кафе %d"%(bank26,shifts)) size 16
             if lease25==0:
                 text "Дом родителей · без аренды" size 16 color "#b5cad6"
@@ -151,24 +154,24 @@ screen city():
                 ysize 94
                 text note size 18 yalign 0.5 xmaximum 785
             text (here_title() if tab==0 else ("Занятия  /  опыт за практику","Уход за собой","Общение")[min(tab,3)-1]) size 22 bold True color "#91e3cc"
-            viewport:
-                xysize (805, 315)
-                mousewheel True
-                draggable True
-                scrollbars "vertical"
-                vscrollbar_unscrollable "hide"
-                vbox:
-                    spacing 9
-                    for k,title,info,reason in options_here():
-                        button:
-                            xsize 788
-                            ysize 49
-                            action Return(k)
-                            sensitive (not reason)
-                            fixed:
-                                xysize (750,25)
-                                text title size 19
-                                text (reason or info) xalign 1.0 size 18 color ("#d5a77f" if reason else "#adcbdb") yalign 0.5
+            hbox:
+                viewport id "actions27":
+                    xysize (788, 290)
+                    mousewheel True
+                    draggable True
+                    vbox:
+                        spacing 9
+                        for k,title,info,reason in options_here():
+                            button:
+                                xsize 788
+                                ysize 49
+                                action Return(k)
+                                sensitive (not reason)
+                                fixed:
+                                    xysize (750,25)
+                                    text title size 19
+                                    text (reason or info) xalign 1.0 size 18 color ("#d5a77f" if reason else "#adcbdb") yalign 0.5
+                vbar value YScrollValue("actions27") xsize 10 ysize 290 unscrollable "hide" base_bar Solid("#354959") thumb Solid("#91e3cc")
 
 label main_menu:
     call screen main_menu

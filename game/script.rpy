@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.20-gameplay"
+define config.version = "0.30.0-inventory"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -115,7 +115,7 @@ init python:
                   back]
         elif homeroom=="bath":
             rows=[("wash","Принять душ","30 мин   /   смывает пот",""),
-                  ("laundry","Постирать","30 мин",home_once("laundry")),
+                  ("laundry","Постирать","5 мин · в машине" if stock30("tech_washing_machine") and stock30("laundry_soap") else "30 мин",home_once("laundry")),
                   back]
         elif homeroom=="parents":
             rows=[("readhome","Полистать книги","20 мин",home_once("readhome") or ("Кто-то из родителей здесь" if kin_present("parents") else "")),
@@ -123,8 +123,7 @@ init python:
         else:
             rows=[back]
         if homeroom in ("hall","mine"):
-            why=("Выходной" if not weekday18() else "Пары уже были" if class_day==day else "Нужно выйти до 10:30" if clock>630 else "Нужно 15 сил" if gl_last<15 else "")
-            rows.insert(0,("class18","На пары","4 ч   /   будни   /   интеллект",why))
+            rows.insert(0,("university27","Университет","Расписание и поступление",""))
         for i in kin_present(homeroom):
             name=people11[i][0]
             rows.insert(0,("kin%d"%i,"Поговорить · "+name,people11[i][2].split("·",1)[-1].strip(),""))
@@ -162,16 +161,16 @@ init python:
                 ("sleep","Лечь спать","До 08:00 следующего дня",""),
                 ("pay","Погасить долг","До 3 500 ₽ за платёж","Долгов нет" if not due() else ("Нет денег" if not funds26() else ""))]
         if place == "Кафе":
-            study_block=weekday18() and clock<840
-            open_shift=(840 if weekday18() else 540)<=clock<=960
-            reason = ("Подработка после пар, с 14:00" if study_block else
+            study_block=u_required() and clock<840
+            open_shift=(840 if u_required() else 540)<=clock<=960
+            reason = ("Смена Roadhouse в разделе «Вакансии»" if "city_cafe_waitress" in hired29 or days29.get("city_cafe_waitress")==day else "Подработка после пар, с 14:00" if study_block else
                       "Начало с 09:00 до 16:00" if not open_shift else
                       "Нужно 35 сил" if gl_last < 35 else "Сытость от 25" if fullness < 25 else
                       "Нужен душ" if sweat > 80 else "Настроение от 15" if mood < 15 else "")
             return [("work","Выйти на смену","4 ч   /   +%d ₽" % (1200 if shifts >= 3 else 900),reason),
                     ("lunch","Заказать обед","30 мин   /   220 ₽   /   +65 сытости","Мало денег" if not can_afford26(220) else "")]
         if place == "Магазин":
-            return [("buy","Купить продукты","30 мин   /   300 ₽   /   3 порции","Мало денег" if not can_afford26(300) else "")]
+            return [("browse30","Открыть магазин","Отделы и корзина","" if open30() else "Открыто 08:00–21:00")]
         if place == "Коворкинг":
             return [("desk","Разобрать заказы","1 ч   /   +250 ₽","На сегодня заказы закончились" if used10.get("desk",0)>=4 else "Нужно 15 сил" if gl_last < 15 else "")]
         if place in ("ВДНХ","Арбат"):
@@ -182,6 +181,9 @@ init python:
     def act(key):
         global day, clock, money, food, gl_last, gl_sleep, fullness, mood, sweat, health, place, shifts, paid, note, strain
         global gigs, last_job, album, album2_28, exhibition28, water, madeup, tab, homeroom, home_done, home_late, class_day, home_sub, home_bath_lock, home_clothes_mode, home_sew_progress, home_sew_done, home_sew_gifts
+        if key.startswith("mirror_mk_") and key[-1].isdigit() and stock30("cosmetics")<min(3,int(key[-1])-1):
+            note="Не хватает косметики."
+            return
         if key in ("wine25","table25"):
             special25(key)
             return
@@ -201,6 +203,9 @@ init python:
             dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
             mood = clamp(mood + dcheck["mood_mod"])
             note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != home25() else "")
+            rain30()
+        elif key=="dorm_sleep":
+            if cp_room!="room" or place!="Кампус" or not cp_student(): return
         elif key == "drink":
             pass
         elif key == "wait":
@@ -227,7 +232,7 @@ init python:
         if key in ("home_sub_close","home_sub_kitchen","home_sub_desk","home_sub_living_extra"):
             home_handle_action(key)
             return
-        minutes = dict(run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,class18=240,week_talk=20,snap2=30,exhibit28=120).get(key,30)
+        minutes = dict(makeup=3,dorm_sleep=0,run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,week_talk=20,snap2=30,exhibit28=120).get(key,30)
         _hm = home_action_minutes(key)
         if _hm is not None:
             minutes = _hm
@@ -236,6 +241,7 @@ init python:
         if key=="guest25":
             guest=guest25()
             minutes=20
+        if key=="laundry" and stock30("tech_washing_machine") and stock30("laundry_soap"): minutes=5
         if travel: minutes=travel
         if key=="enjoy25": minutes=venue25()[4]
         if key=="stay25":
@@ -249,7 +255,7 @@ init python:
         water = clamp(water - minutes//30*4)
         extra(key)
         fullness = clamp(fullness - minutes // 30 * 3)
-        sweat = clamp(sweat + minutes // 30 * 2)
+        sweat = clamp(sweat + sweat30(minutes // 30 * 2))
         if key in places:
             gl_last = max(0,gl_last - travel_cost())
         if key == "gig":
@@ -294,6 +300,7 @@ init python:
             report11(5, "Фотовыставка на Арбате", "Совместная выставка «Моя Москва» собрала полный зал. Гонорар +2 500 ₽, известность +6.", old_i)
             note = "Выставка «Моя Москва» на Арбате прошла при полном зале! Гонорар +2 500 ₽, творчество +8, известность +6."
         elif key == "work":
+            renpy.store.cafe_day29=day
             tips = cafe_tips()
             dcheck = location_dresscode_check("cafe")
             career_bonus = 200 if active9()==1 and archetype_tier(1)>=3 else 0
@@ -305,13 +312,10 @@ init python:
             note = "Смена закончилась. Заработала %d ₽ (чаевые %d ₽). %s" % (wage, tips, dcheck["reaction"])
             if shifts == 3:
                 note += " Теперь я постоянная сменщица. Ставка выросла до 1 200 ₽ плюс чаевые."
-        elif key == "buy":
-            food += 3
-            spend_any26(300)
-            note = "Купила продукты на три порции. Поем дома."
         elif key in ("eat","lunch"):
             if key == "eat":
                 food -= 1
+                plate30()
                 home_mark_routine("bfast" if clock < 720 else "dinner")
             else:
                 spend_any26(220)
@@ -325,6 +329,7 @@ init python:
             else:
                 note = "Поела. Теперь и думать легче."
         elif key == "wash":
+            shower30()
             madeup = False
             wear13[11]=-1
             sweat = 0
@@ -365,11 +370,13 @@ init python:
                 for i in kin_present("kitchen"): change11(i,1)
                 mood=clamp(mood+3)
             elif key=="dishes":
+                dishes30()
                 note="Помыла посуду. Раковина пустая."
                 for i in kin_present("kitchen"):
                     if people11[i][0]=="Мама": change11(i,1)
             elif key=="laundry":
-                note="Постирала и развесила вещи на сушилке."
+                used_powder30=change30("laundry_soap",-1)
+                note="Постирала и развесила вещи на сушилке." + (" Порошок −1." if used_powder30 else "")
             elif key=="tv":
                 names=[people11[i][0] for i in kin_present("living")]
                 note="Смотрела телевизор."+(" Рядом "+", ".join(names)+"." if names else "")
@@ -399,6 +406,8 @@ init python:
                 for i in kin_present("boys"):
                     if people11[i][0]=="Артём": change11(i,1)
             elif key=="playkid":
+                gl_gain("thiefskls",5)
+                strain=clamp(strain-rating("thiefskls")//25)
                 mood=clamp(mood+6)
                 note="Миша строил из конструктора дом и оставил мне башню."
                 for i in kin_present(homeroom):
@@ -425,14 +434,6 @@ init python:
                     note="Мама ждала. Просит в следующий раз написать или позвонить, если задерживаюсь."
                 for i in kin_present(homeroom):
                     if people11[i][0]=="Мама": change11(i,1)
-        elif key=="class18":
-            class_day=day
-            week_home["class"]=week_home.get("class",0)+1
-            gl_gain("intel",12)
-            gl_last=max(0,gl_last-15)
-            mood=clamp(mood-4)
-            uni_extra=record_uni_class28(from_campus=(place=="Кампус"))
-            note="Четыре пары. Конспект толще, чем утром."+uni_extra
         elif key=="week_talk":
             home_done["week_talk"]=day
             if week_score()>=6:
@@ -455,12 +456,13 @@ init python:
         if key=="visit24": visit24()
         h_ms=sync_housing_milestones28()
         if h_ms: note=(note+" "+h_ms).strip()
-        if key in ("sleep","stay25") or clock >= 1440:
+        if key in ("sleep","stay25","dorm_sleep") or clock >= 1440:
             previous=place
             nightly27=rent26(lease25)
             evening_note=note
             note = "Я проснулась на своей кровати. Рядом вторая — Алины." if lease25==0 and key=="sleep" else "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
-            if key=="stay25": note="Утро в отеле."
+            if key=="dorm_sleep": note="Утро в общежитии."
+            elif key=="stay25": note="Утро в отеле."
             elif key=="enjoy25": note=evening_note+" Утром я дома."
             water = clamp(water - 15)
             madeup = False
@@ -468,17 +470,18 @@ init python:
             tab = 0
             past9.pop(0)
             past9.append(tuple(inclinations))
-            if lease25==0 and weekday18() and class_day!=day:
+            if lease25==0 and u_required() and class_day!=day:
                 week_home["skip"]=week_home.get("skip",0)+1
             if lease25==0 and not (key=="sleep" and previous=="Квартира"):
                 mark_late18()
             day += 1
+            u_advance()
             clock = home_alarm_next(day) if (lease25==0 and key=="sleep") else 480
             home_sub = ""
             home_bath_lock = home_bath_always_lock
             home_clothes_mode = False
-            place = previous if key=="stay25" else home25()
-            if lease25==0 and key!="stay25":
+            place = previous if key in ("stay25","dorm_sleep") else home25()
+            if lease25==0 and key not in ("stay25","dorm_sleep"):
                 homeroom="mine"
             if lease25==0:
                 talked=home_done.get("mom_worry")==day-1
@@ -533,6 +536,17 @@ label start:
 label daily:
     $ renpy.retain_after_load()
     call screen city
+    if _return in ("bag30","browse30"):
+        $ cart30.clear()
+        $ receipt30=""
+        call screen shop30(_return=="browse30" and open30())
+        if _return=="travel":
+            $ act("Магазин")
+            call screen shop30(open30())
+        $ cart30.clear()
+        jump daily
+    if _return=="university27":
+        jump university27
     if _return=="economy26":
         call screen economy26
         if _return in places:

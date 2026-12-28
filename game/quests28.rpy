@@ -10,19 +10,13 @@ default npc_events28 = {}
 default active_goal_pin28 = ""
 default story_result28 = ""
 
-define HIDDEN_SKILLS28 = frozenset(("gaming", "ftbll", "bkbll", "icesktng", "shoot", "comphckng", "cheer"))
+define HIDDEN_SKILLS28 = frozenset()
 define ALBUM2_SPOTS28 = ("Смотровая", "Парящий мост", "Набережная")
 define ALBUM2_CAPTIONS28 = (
     "Панорама Москвы со Смотровой",
     "Закат над Москвой-рекой с Парящего моста",
     "Утренний свет на Набережной",
 )
-define UNI_MILESTONES28 = (
-    (5, "Зачётная неделя", 1500, 20),
-    (12, "Курсовая работа", 3000, 30),
-    (20, "Сессия и дипломный проект", 6000, 50),
-)
-
 # 6 core Moscow NPCs (indices 1..6 in people11) x 3 friendship thresholds (20, 50, 70) = 18 life-sim story events.
 # Each entry: (title, text, ((btn_label, outcome_text, rel_gain, mood_gain, money_gain, skill_key, skill_xp, rep_gain, fame_gain), ...))
 define NPC_STORIES28 = {
@@ -220,29 +214,6 @@ init python:
             notes.append("Цель «Жильё»: собственная квартира в Москве! Известность +10, настроение +10.")
         return " ".join(notes)
 
-    def record_uni_class28(from_campus=False):
-        global uni_classes28, uni_stage28, money, mood
-        uni_classes28 += 1
-        extra_note = ""
-        if from_campus:
-            gl_gain("intel", 4)
-            extra_note = " Занятие прямо в кампусе дало дополнительный разбор темы."
-        while uni_stage28 < len(UNI_MILESTONES28):
-            req, title, stipend, xp = UNI_MILESTONES28[uni_stage28]
-            if uni_classes28 < req:
-                break
-            uni_stage28 += 1
-            money += stipend
-            gl_gain("intel", xp)
-            mood = clamp(mood + 5)
-            if uni_stage28 == 2:
-                gl_gain("persuas", 15)
-                circle11(0, 3)
-            elif uni_stage28 == 3:
-                circle11(0, 5, 5)
-            extra_note += " Этап учёбы «%s» закрыт! Стипендия +%d ₽." % (title, stipend)
-        return extra_note
-
     def next_npc_story28(i):
         if i not in (1, 2, 3, 4, 5, 6):
             return None
@@ -337,27 +308,12 @@ init python:
             })
 
         # 2. University
-        if uni_stage28 < len(UNI_MILESTONES28):
-            req, utitle, ustip, _ = UNI_MILESTONES28[uni_stage28]
-            chains.append({
-                "key": "uni",
-                "title": "Учёба · " + utitle,
-                "progress": min(uni_classes28, req),
-                "total": req,
-                "done": False,
-                "status": "%d / %d пар" % (uni_classes28, req),
-                "hint": "Ходи на пары в будни до 10:30 из дома или прямо в Кампусе. Стипендия +%d ₽." % ustip,
-            })
-        else:
-            chains.append({
-                "key": "uni",
-                "title": "Учёба в вузе",
-                "progress": 20,
-                "total": 20,
-                "done": True,
-                "status": "Отличница курса",
-                "hint": "Зачёт, курсовая и сессия успешно закрыты (%d пар)." % uni_classes28,
-            })
+        chains.append({
+            "key":"uni","title":"Университет · "+u_names.get(u_major,"Поступление"),
+            "progress":len(u_history)-int(u_status in ("failed","missed")),
+            "total":4,"done":u_status=="limit","status":u_head(),
+            "hint":"Открой университет из комнаты или кампуса. Экзамены идут после 15 недель занятий.",
+        })
 
         # 3. Housing
         h_steps = (

@@ -186,7 +186,7 @@ screen progress_book():
                 hbox:
                     spacing 8
                     for i,(g,_) in enumerate(grp_list28):
-                        textbutton g action SetScreenVariable("sub",i) sensitive sub_idx28!=i
+                        textbutton g action SetScreenVariable("sub",i) sensitive sub_idx28!=i text_size 15 padding (6,6)
                 $ items=grp_list28[sub_idx28][1]
                 hbox:
                     spacing 30

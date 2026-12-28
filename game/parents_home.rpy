@@ -427,10 +427,10 @@ init python:
             "text_mom_late": 5,
             "mom_curfew_deal": 10,
             "mirror_hair": 10,
-            "mirror_mk_2": 15,
-            "mirror_mk_3": 15,
-            "mirror_mk_6": 15,
-            "mirror_mk_7": 15,
+            "mirror_mk_2": 3,
+            "mirror_mk_3": 5,
+            "mirror_mk_6": 10,
+            "mirror_mk_7": 10,
             "mirror_mk_off": 5,
             "mirror_home_toggle": 5,
             "knock_parents": 5,
@@ -469,6 +469,7 @@ init python:
             return True
 
         if key == "bath_warm":
+            shower30()
             home_done["bath_warm"] = day
             sweat = 0
             gl_hair = 100
@@ -684,6 +685,8 @@ init python:
             return True
         if key == "board_games":
             home_done["board_games"] = day
+            gl_gain("gmbling",6)
+            mood=clamp(mood+rating("gmbling")//25)
             mood = clamp(mood + 9)
             strain = clamp(strain - 5)
             who = kin_present("living")
@@ -694,6 +697,8 @@ init python:
         if key == "repair_sergei":
             home_done["repair_sergei"] = day
             gl_gain("hndiwrk", 8)
+            gl_gain("mchanc",8)
+            strain=clamp(strain-rating("mchanc")//25)
             week_home["help"] = week_home.get("help", 0) + 1
             si = home_kin_idx("Сергей")
             if si >= 0:
@@ -768,6 +773,8 @@ init python:
             home_done["bros_games"] = day
             mood = clamp(mood + 8)
             gl_gain("gaming", 5)
+            gl_gain("compgame",5)
+            mood=clamp(mood+rating("compgame")//25)
             for nm in ("Артём", "Миша"):
                 bi = home_kin_idx(nm)
                 if bi >= 0:
@@ -799,6 +806,7 @@ init python:
                 "mirror_mk_7": (7, 138),
             }
             code, item_idx = m_map[key]
+            if not change30("cosmetics",-min(3,code-1)): return False
             madeup = True
             cosmetic9 = code
             wear13[11] = item_idx
@@ -903,13 +911,13 @@ screen home_mirror():
                         spacing 10
                         text "Быстрые сборы" size 20 bold True color "#91e3cc"
                         textbutton ("Причесаться (10 мин · волосы %d → 100)" % gl_hair) xfill True action Return("mirror_hair")
-                        text "Макияж у зеркала (15 мин):" size 15 color "#c4d6e2"
+                        text ("Макияж · 3–10 мин · косметики %d"%stock30("cosmetics")) size 15 color "#c4d6e2"
                         hbox:
                             spacing 6
-                            textbutton "Лёгкий" action Return("mirror_mk_2") text_size 15
-                            textbutton "Яркий" action Return("mirror_mk_3") text_size 15
-                            textbutton "Бимбо" action Return("mirror_mk_6") text_size 15
-                            textbutton "Гот" action Return("mirror_mk_7") text_size 15
+                            textbutton "Лёгкий" action Return("mirror_mk_2") sensitive (stock30("cosmetics")>=1) text_size 15
+                            textbutton "Яркий" action Return("mirror_mk_3") sensitive (stock30("cosmetics")>=2) text_size 15
+                            textbutton "Бимбо" action Return("mirror_mk_6") sensitive (stock30("cosmetics")>=3) text_size 15
+                            textbutton "Гот" action Return("mirror_mk_7") sensitive (stock30("cosmetics")>=3) text_size 15
                         textbutton "Снять макияж (5 мин)" xfill True sensitive (madeup or wear13[11] >= 0) action Return("mirror_mk_off")
                         null height 4
                         text "Сохранённые комплекты:" size 15 color "#c4d6e2"
