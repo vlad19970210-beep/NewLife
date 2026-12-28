@@ -161,7 +161,7 @@ init python:
 
     def dishes30():
         global dirty30
-        if change30("dish_soap",-1):
+        if dirty30 and change30("dish_soap",-1):
             change30("dish_plates",dirty30)
             dirty30=0
 
@@ -173,7 +173,10 @@ init python:
     def meal30(key):
         global fullness,health,water,mood
         f,w,h,m={"food_water":(0,50,0,0),"food_sandwich":(40,60,10,0),"food_biscuits":(20,0,10,1),"food_diet":(50,50,20,2)}[key]
-        fullness,water,health,mood=clamp(fullness+f),clamp(water+w),clamp(health+h),clamp(mood+m)
+        if key=="food_water":
+            water=clamp(water+w)
+        else:
+            restore31(kit30[key],f,w,h,m,{"food_sandwich":5,"food_biscuits":6,"food_diet":1}[key])
 
     def homeitem30(k):
         return k.startswith("tech_") or k in ("food_basic","food_diet","dish_soap","laundry_soap","dish_plates","desk","plasma_tv","sewing_fabric","sewing_kit","cosmetics","shampoo")
@@ -184,9 +187,13 @@ init python:
         rows=[]
         def opt(title,n,units=0,mode=""):
             if clock+n<1440 and units<=stock30(k): rows.append((title,n,units,mode))
-        if k in ("food_diet","food_biscuits","food_water","food_sandwich"):
+        if k in care301:
+            if not reason301(k): opt("Использовать",2)
+        elif k in ("laundry_soap","tech_washing_machine"):
+            if wash_plan301("home"): opt("Включить машину",5)
+        elif k in ("food_diet","food_biscuits","food_water","food_sandwich"):
             opt("Выпить" if k=="food_water" else "Съесть",dict(food_diet=20,food_biscuits=5,food_water=1,food_sandwich=5)[k],1)
-        elif k=="food_basic": opt("Поесть",30,1)
+        elif k=="food_basic" and not cook_block31("home"): opt("Приготовить и съесть",40,1)
         elif k=="refill_bottle":
             if bottle30: opt("Пить · осталось %d/4"%bottle30,1,0,"sip")
             if bottle30<4 and place==home25(): opt("Наполнить",1,0,"fill")
@@ -217,14 +224,17 @@ init python:
         global madeup,cosmetic9,bottle30,cream30,creams30,deo30
         row=next((x for x in choices30(k) if x[3]==mode),None)
         if not row: return
+        if k=="food_basic":
+            kitchen_act31("home","now1")
+            receipt30=kitchen_note31
+            return
+        if k in care301: return care_action301(k)
+        if k in ("tech_washing_machine","laundry_soap"): return wash301("home")
         title,n,qty,_=row
         if qty and k!="dish_soap" and not change30(k,-qty): return
-        effort26(n,"inventory30",26 if k=="skipping_rope" else 18 if k in ("hula_hoop","book_yoga") else 0)
+        effort26(n,("rope31" if k=="skipping_rope" else "sport31" if k in ("book_yoga","hula_hoop") else "inventory30"),26 if k=="skipping_rope" else 18 if k in ("hula_hoop","book_yoga") else 0)
         receipt30="%s · %s · %d мин"%(kit30[k],title,n)
-        if k=="food_basic":
-            fullness=clamp(fullness+50)
-            plate30()
-        elif k.startswith("food_"): meal30(k)
+        if k.startswith("food_"): meal30(k)
         elif mode=="fill": bottle30=4
         elif mode=="sip":
             bottle30-=1
@@ -264,7 +274,13 @@ init python:
     def hint30(k):
         if homeitem30(k) and place!=home25(): return "Дома"
         if k=="moisturiser" and cream30>now30(): return "Ещё %d мин до следующего применения"%(cream30-now30())
-        return dict(tampons="В запасе",sanitary_pads="В запасе",shampoo="Расходуется в душе",
+        if k=="food_basic": return cook_block31("home") or "Слишком поздно"
+        if k in care301: return reason301(k)
+        if k in ("tech_washing_machine","laundry_soap"):
+            if not dirty_count301(): return "Нет грязных вещей"
+            if not machine301(): return "Нужны машина и порошок"
+            return "До полуночи не успеть"
+        return dict(shampoo="Расходуется в душе",
             travel_makeup="Нужно зеркальце или снять макияж",travel_mirror="Для дорожного набора",
             tech_game_ds="Нужен компьютер",tech_webcam="Нужен компьютер",cosmetics="Проверь остаток или сними макияж",
             dish_soap="Нет грязной посуды",dish_plates="Используются при еде",sewing_kit="Для работы с тканью",
@@ -284,6 +300,9 @@ screen shop30(browse=False):
         pos (38,91)
         spacing 8
         textbutton "Инвентарь" action SetScreenVariable("section30","bag") selected (section30=="bag") text_size 17 padding (12,10)
+        textbutton "Быт" action SetScreenVariable("section30","house") selected (section30=="house") text_size 17 padding (10,10)
+        if place==home25():
+            textbutton "Кухня" action Return("kitchen31") text_size 17 padding (10,10)
         if open30():
             for s30,label30 in aisle30.items():
                 textbutton label30 action SetScreenVariable("section30",s30) selected (section30==s30) text_size 17 padding (12,10)
@@ -296,56 +315,59 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        vbox:
-            spacing 10
-            if section30=="bag":
-                text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
-            else:
-                fixed:
-                    xysize (1130,24)
-                    for heading30,left30 in (("Товар",0),("В упаковке",377),("Цена",523),("В наличии",658),("В корзине",830),("Сумма",1000)):
-                        text heading30 xpos left30 size 17 color "#91e3cc"
-            hbox:
-                viewport id "goodsList30":
-                    xysize (1148,348)
-                    mousewheel True
-                    draggable True
-                    vbox:
-                        spacing 5
-                        if section30=="bag":
-                            if not any(stock30(x) for x in kit30):
-                                text "Запасов пока нет." size 19
-                            for item30,title30 in kit30.items():
-                                if stock30(item30):
-                                    hbox:
-                                        xysize (1120,43)
-                                        text title30 size 18 xsize 370 yalign 0.5
-                                        text ("× %d"%stock30(item30)) xsize 100 size 18 yalign 0.5 color "#efc388"
-                                        $ opts30=choices30(item30)
-                                        if not opts30:
-                                            text hint30(item30) size 16 color "#bacdda" yalign 0.5
-                                        else:
-                                            for name30,mins30,units30,mode30 in opts30:
-                                                textbutton (name30+" · %d мин"%mins30+(" ×%d"%units30 if units30>1 else "")) action Function(use30,item30,mode30) text_size 16 padding (9,7) yalign 0.5
-                        else:
-                            $ rows30=list(cart30) if section30=="cart" else [(section30,i) for i in range(len(shelves30[section30]))]
-                            if not rows30:
-                                text "Корзина пуста. Выбери отдел и добавь товары." size 18
-                            for sectionkey30,index30 in rows30:
-                                $ code30,caption30,qty30,limit30,price30=shelves30[sectionkey30][index30]
-                                $ packs30=cart30.get((sectionkey30,index30),0)
-                                fixed:
-                                    xysize (1130,44)
-                                    text (caption30+(" · "+aisle30[sectionkey30] if section30=="cart" else "")) size 17 xmaximum 368 yalign 0.5
-                                    text str(qty30) size 18 xpos 377 yalign 0.5
-                                    text ("%d ₽"%price30) size 18 xpos 523 yalign 0.5 color "#efc388"
-                                    text ("%d"%stock30(code30)+(" / 1" if limit30 else "")) size 18 xpos 658 yalign 0.5
-                                    textbutton "−" action Function(adjust30,sectionkey30,index30,-1) sensitive (packs30>0) text_size 21 padding (16,6) xpos 805
-                                    text str(packs30) xpos 878 xanchor 0.5 size 20 yalign 0.5
-                                    textbutton "+" action Function(adjust30,sectionkey30,index30,1) sensitive (not limit30 or stock30(code30)+pending30(code30)<limit30) text_size 21 padding (16,6) xpos 905
-                                    if packs30:
-                                        text ("%d ₽"%(packs30*price30)) xpos 1000 size 16 yalign 0.5
-                vbar value YScrollValue("goodsList30") xsize 10 ysize 348 unscrollable "hide" base_bar Solid("#354959") thumb Solid("#91e3cc")
+        if section30=="house":
+            use household301
+        else:
+            vbox:
+                spacing 10
+                if section30=="bag":
+                    text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
+                else:
+                    fixed:
+                        xysize (1130,24)
+                        for heading30,left30 in (("Товар",0),("В упаковке",377),("Цена",523),("В наличии",658),("В корзине",830),("Сумма",1000)):
+                            text heading30 xpos left30 size 17 color "#91e3cc"
+                hbox:
+                    viewport id "goodsList30":
+                        xysize (1148,348)
+                        mousewheel True
+                        draggable True
+                        vbox:
+                            spacing 5
+                            if section30=="bag":
+                                if not any(stock30(x) for x in kit30):
+                                    text "Запасов пока нет." size 19
+                                for item30,title30 in kit30.items():
+                                    if stock30(item30):
+                                        hbox:
+                                            xysize (1120,43)
+                                            text title30 size 18 xsize 370 yalign 0.5
+                                            text ("× %d"%stock30(item30)) xsize 100 size 18 yalign 0.5 color "#efc388"
+                                            $ opts30=choices30(item30)
+                                            if not opts30:
+                                                text hint30(item30) size 16 color "#bacdda" yalign 0.5
+                                            else:
+                                                for name30,mins30,units30,mode30 in opts30:
+                                                    textbutton (name30+" · %d мин"%mins30+(" ×%d"%units30 if units30>1 else "")) action Function(use30,item30,mode30) text_size 16 padding (9,7) yalign 0.5
+                            else:
+                                $ rows30=list(cart30) if section30=="cart" else [(section30,i) for i in range(len(shelves30[section30]))]
+                                if not rows30:
+                                    text "Корзина пуста. Выбери отдел и добавь товары." size 18
+                                for sectionkey30,index30 in rows30:
+                                    $ code30,caption30,qty30,limit30,price30=shelves30[sectionkey30][index30]
+                                    $ packs30=cart30.get((sectionkey30,index30),0)
+                                    fixed:
+                                        xysize (1130,44)
+                                        text (caption30+(" · "+aisle30[sectionkey30] if section30=="cart" else "")) size 17 xmaximum 368 yalign 0.5
+                                        text str(qty30) size 18 xpos 377 yalign 0.5
+                                        text ("%d ₽"%price30) size 18 xpos 523 yalign 0.5 color "#efc388"
+                                        text ("%d"%stock30(code30)+(" / 1" if limit30 else "")) size 18 xpos 658 yalign 0.5
+                                        textbutton "−" action Function(adjust30,sectionkey30,index30,-1) sensitive (packs30>0) text_size 21 padding (16,6) xpos 805
+                                        text str(packs30) xpos 878 xanchor 0.5 size 20 yalign 0.5
+                                        textbutton "+" action Function(adjust30,sectionkey30,index30,1) sensitive (not limit30 or stock30(code30)+pending30(code30)<limit30) text_size 21 padding (16,6) xpos 905
+                                        if packs30:
+                                            text ("%d ₽"%(packs30*price30)) xpos 1000 size 16 yalign 0.5
+                    vbar value YScrollValue("goodsList30") xsize 10 ysize 348 unscrollable "hide" base_bar Solid("#354959") thumb Solid("#91e3cc")
     if cart30:
         hbox:
             pos (40,590)

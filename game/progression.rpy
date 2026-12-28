@@ -129,6 +129,8 @@ init python:
 
     def gl_tick(key,mins,before10=None):
         global gl_last,gl_sleep,gl_will,gl_pain,gl_skin,gl_hair,gl_teeth,gl_tan
+        food_tick31(key,mins)
+        wear_tick301(key,mins)
         if before10 is None: before10=snap10()
         global sleep_minutes10
         loss10,sleep_minutes10=divmod(sleep_minutes10+mins,10)
