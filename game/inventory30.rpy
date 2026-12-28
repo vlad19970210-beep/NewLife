@@ -301,9 +301,10 @@ screen shop30(browse=False):
             if section30=="bag":
                 text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
             else:
-                hbox:
-                    for heading30,width30 in (("Товар",377),("В упаковке",146),("Цена",135),("В наличии",160),("В корзине",175),("Сумма",130)):
-                        text heading30 xsize width30 size 17 color "#91e3cc"
+                fixed:
+                    xysize (1130,24)
+                    for heading30,left30 in (("Товар",0),("В упаковке",377),("Цена",523),("В наличии",658),("В корзине",830),("Сумма",1000)):
+                        text heading30 xpos left30 size 17 color "#91e3cc"
             hbox:
                 viewport id "goodsList30":
                     xysize (1148,348)
@@ -333,17 +334,17 @@ screen shop30(browse=False):
                             for sectionkey30,index30 in rows30:
                                 $ code30,caption30,qty30,limit30,price30=shelves30[sectionkey30][index30]
                                 $ packs30=cart30.get((sectionkey30,index30),0)
-                                hbox:
+                                fixed:
                                     xysize (1130,44)
-                                    text (caption30+(" · "+aisle30[sectionkey30] if section30=="cart" else "")) size 17 xsize 377 yalign 0.5
-                                    text str(qty30) size 18 xsize 146 yalign 0.5
-                                    text ("%d ₽"%price30) size 18 xsize 135 yalign 0.5 color "#efc388"
-                                    text ("%d"%stock30(code30)+(" / 1" if limit30 else "")) size 18 xsize 160 yalign 0.5
-                                    textbutton "−" action Function(adjust30,sectionkey30,index30,-1) sensitive (packs30>0) text_size 21 padding (16,6)
-                                    text str(packs30) xsize 62 text_align 0.5 size 20 yalign 0.5
-                                    textbutton "+" action Function(adjust30,sectionkey30,index30,1) sensitive (not limit30 or stock30(code30)+pending30(code30)<limit30) text_size 21 padding (16,6)
+                                    text (caption30+(" · "+aisle30[sectionkey30] if section30=="cart" else "")) size 17 xmaximum 368 yalign 0.5
+                                    text str(qty30) size 18 xpos 377 yalign 0.5
+                                    text ("%d ₽"%price30) size 18 xpos 523 yalign 0.5 color "#efc388"
+                                    text ("%d"%stock30(code30)+(" / 1" if limit30 else "")) size 18 xpos 658 yalign 0.5
+                                    textbutton "−" action Function(adjust30,sectionkey30,index30,-1) sensitive (packs30>0) text_size 21 padding (16,6) xpos 805
+                                    text str(packs30) xpos 878 xanchor 0.5 size 20 yalign 0.5
+                                    textbutton "+" action Function(adjust30,sectionkey30,index30,1) sensitive (not limit30 or stock30(code30)+pending30(code30)<limit30) text_size 21 padding (16,6) xpos 905
                                     if packs30:
-                                        text ("   %d ₽"%(packs30*price30)) size 16 yalign 0.5
+                                        text ("%d ₽"%(packs30*price30)) xpos 1000 size 16 yalign 0.5
                 vbar value YScrollValue("goodsList30") xsize 10 ysize 348 unscrollable "hide" base_bar Solid("#354959") thumb Solid("#91e3cc")
     if cart30:
         hbox:
