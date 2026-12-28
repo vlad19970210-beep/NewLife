@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.30.0-inventory"
+define config.version = "0.30.1-items"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -375,6 +375,7 @@ init python:
                 for i in kin_present("kitchen"):
                     if people11[i][0]=="Мама": change11(i,1)
             elif key=="laundry":
+                clean301()
                 used_powder30=change30("laundry_soap",-1)
                 note="Постирала и развесила вещи на сушилке." + (" Порошок −1." if used_powder30 else "")
             elif key=="tv":
@@ -452,7 +453,9 @@ init python:
         if key=="enjoy25": enjoy25()
         gl_tick("party" if key=="enjoy25" and venue25()[1] in ("club","private") else key,minutes,before10)
         public11(key)
-        if travel: arrival24()
+        if travel:
+            arrival24()
+            outside301()
         if key=="visit24": visit24()
         h_ms=sync_housing_milestones28()
         if h_ms: note=(note+" "+h_ms).strip()
@@ -474,6 +477,7 @@ init python:
                 week_home["skip"]=week_home.get("skip",0)+1
             if lease25==0 and not (key=="sleep" and previous=="Квартира"):
                 mark_late18()
+            clear301()
             day += 1
             u_advance()
             clock = home_alarm_next(day) if (lease25==0 and key=="sleep") else 480
@@ -513,6 +517,7 @@ init python:
             morning23()
             household_day27()
             note+=" "+bodymsg
+            if bioPhase()==0: note+=" "+care_status301()
             if key=="stay25":
                 sweat=0
                 if places.index(place)==35: fullness=clamp(fullness+45)
