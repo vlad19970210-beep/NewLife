@@ -11,12 +11,13 @@ default cp_due = 0
 default cp_fine = 0
 
 init python:
-    cp_names = dict(square="Университетская площадь", library="Библиотека", cafe="Столовая",
+    cp_names = dict(first="Первый этаж",laundry="Прачечная",square="Университетская площадь", library="Библиотека", cafe="Столовая",
         shop="Магазин у кампуса", lobby="Вестибюль общежития", lift="Лифт", hall="Десятый этаж",
         room="Комната с Викой", lounge="Гостиная", kitchen="Общая кухня", shower="Душевая")
     cp_routes = dict(square=(("lobby",8),("room",7),("library",7),("cafe",2),("shop",3)),
         library=(("square",5),), cafe=(("square",0),), shop=(("square",2),),
-        lobby=(("lift",2),("square",1)), lift=(("hall",1),("square",1)),
+        lobby=(("lift",2),("square",1)), lift=(("hall",1),("first",1),("square",1)),
+        first=(("lift",2),("laundry",0),("square",1)), laundry=(("first",1),),
         hall=(("room",1),("lounge",1),("kitchen",1),("shower",1),("lift",2),("square",6)),
         room=(("hall",1),), lounge=(("hall",1),), kitchen=(("hall",1),), shower=(("hall",1),))
     cp_staff = {"edu":("Ковалёв","Пастернак","Ковальчук"),"med":("Куделина","Маринова","Борисов")}
@@ -103,8 +104,14 @@ init python:
             if money>=80:
                 add("snack","Автомат · снек за наличные",2,80)
                 add("energy","Автомат · энергетик за наличные",2,80)
-        elif cp_room=="kitchen" and food: add("eat","Поесть · 1 порция",20)
+        elif cp_room=="kitchen": add("menu31","Холодильник и плита")
         elif cp_room=="shower": add("wash","Принять душ",15)
+        if cp_room=="laundry" and dirty_count301():
+            add("wash_all","Постирать все вещи",dorm_time301())
+        if cp_room=="shower":
+            for k in care301:
+                if not reason301(k): add(k,"Использовать · "+kit30[k],2)
+            if active301(): add("discard301","Выбросить использованное средство")
         if cp_room in ("room","library") and cp_pages:
             add("read","Читать · "+cp_book,60)
         if cp_stock.get("Вода"): add("water","Выпить воду из бутылки",1)
@@ -118,6 +125,10 @@ init python:
         row=cp_options().get(key)
         if not row or not row[3]: return
         title,n,price,_=row
+        if key in care301 or key=="discard301":
+            care_action301("remove" if key=="discard301" else key)
+            cp_message=receipt30
+            return
         if key.startswith("lib"):
             u_act(key)
             cp_message=u_msg
@@ -150,7 +161,7 @@ init python:
             else: cp_message=who+" · поговорили за обедом."
         elif kind=="meal":
             _,_,_,f,w,h,m=cp_menu[int(arg)]
-            fullness,water,health,mood=clamp(fullness+f),clamp(water+w),clamp(health+h),clamp(mood+m)
+            restore31(cp_menu[int(arg)][0],f,w,h,m,cafe_fat31[int(arg)],int(arg)<5)
         elif kind=="buy":
             qty=next(q for name,q,p in cp_goods if name==arg)
             if arg=="Продукты": food+=qty
@@ -178,12 +189,12 @@ init python:
         elif key=="walk": cp_message="За стеллажом студентка устроилась с книгой прямо на полу."
         elif key in ("tv","rest"): mood=clamp(mood+(2 if key=="tv" else 1))
         elif key=="snack":
-            fullness,health,mood=clamp(fullness+20),clamp(health+10),clamp(mood+1)
+            restore31("Снек из автомата",20,0,10,1,6)
         elif key=="energy":
-            fullness,water=clamp(fullness+10),clamp(water+50)
-        elif key=="eat":
-            food-=1
-            fullness=clamp(fullness+50)
+            restore31("Энергетик",10,50,0,0,3,False)
+        elif key=="wash_all":
+            clean301()
+            cp_message="Все вещи постираны."
         elif key=="wash":
             madeup=False
             wear13[11]=-1
@@ -198,6 +209,10 @@ label campus28:
     call screen campus_panel28
     if _return=="exit":
         jump university27
+    if _return=="menu31" and kitchen_here31("dorm"):
+        $ kitchen_note31=""
+        call screen kitchen31("dorm")
+        jump campus28
     $ cp_act(_return)
     jump campus28
 
@@ -228,6 +243,10 @@ screen campus_panel28():
                 text "Закрыто" size 21
             elif cp_room=="cafe" and u_weekday()<4 and clock<795:
                 text "Третья пара начинается в 13:15." size 18
+            elif cp_room=="laundry":
+                text ("Вещей для стирки · %d"%dirty_count301()) size 18
+            elif cp_room=="shower":
+                text care_status301() size 17 xmaximum 540
             elif cp_room=="room":
                 text ("Вика спит." if 240<=clock<480 else "Вика в комнате." if cp_people() else "Вики сейчас нет.") size 18
             if cp_book:

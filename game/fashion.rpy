@@ -86,6 +86,7 @@ init python:
 
     def activate13(msg):
         global use13,memo13,outfit,cosmetic9,madeup
+        if used301=="sanitary_pads" and wear13[4]!=used_slot301: clear301()
         look[5]=(5,2,2,4,0,3,5,2,1,5)[wear13[10]-126]
         if wear13[8]>=0: wardrobe9[1]=-1
         if wear13[11]>=0:
