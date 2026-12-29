@@ -138,7 +138,6 @@ init python:
         return [(title,n,0,"") for key,title,n in media33 if key==action]
 
 screen equipment33():
-    default page33="media"
     vbox:
         spacing 12
         hbox:

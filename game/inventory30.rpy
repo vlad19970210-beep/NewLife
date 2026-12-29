@@ -276,6 +276,7 @@ init python:
 
 screen shop30(browse=False):
     style_prefix "edit"
+    default page33="media"
     default section30="food" if browse else "bag"
     key "game_menu" action Return("exit")
     add Solid("#0d1722")
