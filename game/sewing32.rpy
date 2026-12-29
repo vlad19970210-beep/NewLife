@@ -115,8 +115,12 @@ screen sewing32():
                 text "Шитьё от 80. Ткань × 1 только при закладке основы." size 16 color "#bacdda"
                 if not stock30("sewing_kit"):
                     text "Нужен швейный набор." size 18 color "#efc388"
-                elif clock>=1410:
-                    text "Работу нужно закончить до полуночи." size 17 color "#efc388"
+                elif not plan32 or (loom32 and level32>=80 and "work" not in plan32):
+                    text "До полуночи не хватает времени для этой работы." size 17 color "#efc388" xmaximum 590
+                elif trinkets32>=30:
+                    text "Дома уже 30 сувениров. Продай часть в магазине." size 17 color "#efc388" xmaximum 590
+                elif not stock30("sewing_fabric"):
+                    text ("Ткань закончилась. Начатый гобелен можно продолжить." if loom32 and "work" in plan32 else "Для нового изделия купи ткань в магазине.") size 17 color "#efc388" xmaximum 590
             elif place=="Магазин":
                 text "Продажа изделий   ·   08:00–21:00" size 23 bold True
                 textbutton "Продать сувениры · 30 мин" action Function(sew32,"sell") sensitive ("sell" in plan32) text_size 19
@@ -129,5 +133,11 @@ screen sewing32():
                     if tapestries32>1:
                         textbutton ("Продать все гобелены · %d мин"%duration32) action Function(sew32,"all") sensitive ("all" in plan32) text_size 19
                 text "Гобелены принимают по 1 000 ₽. Сделку нужно завершить до закрытия." size 17 color "#bacdda" xmaximum 600
+                if not open30():
+                    text "Магазин закрыт." size 17 color "#efc388"
+                elif not (trinkets32 or tapestries32):
+                    text "Готовых изделий пока нет." size 17 color "#bacdda"
+                elif not plan32:
+                    text "До закрытия не хватит времени на сделку." size 17 color "#efc388"
             else:
                 text "Шить можно дома, продавать изделия в магазине." size 18

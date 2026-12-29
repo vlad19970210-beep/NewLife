@@ -272,6 +272,19 @@ init -1 python:
         203: {"code": "i203", "slot": 2, "subtype": "skirt", "sleeves": False, "low_cut": False, "high_hem": False},  # Вельветовая юбка-миди (Prude)
         204: {"code": "i204", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": False},  # Скромное миди (шалфей) (Prude)
         205: {"code": "i205", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": False},  # Синий сарафан-миди с блузкой (Prude)
+        # WAVE 3: Новая одежда архетипов Punk / Goth (206..217)
+        206: {"code": "i206", "slot": 1, "subtype": "top", "sleeves": False, "low_cut": False, "high_hem": False},  # Гранж-кроп-футболка (Punk)
+        207: {"code": "i207", "slot": 1, "subtype": "top", "sleeves": True, "low_cut": False, "high_hem": False},  # Косуха-жилетка с шипами (Punk)
+        208: {"code": "i208", "slot": 2, "subtype": "skirt", "sleeves": False, "low_cut": False, "high_hem": True},  # Клетчатая панк-мини с цепью (Punk)
+        209: {"code": "i209", "slot": 2, "subtype": "pants", "sleeves": False, "low_cut": False, "high_hem": False},  # Рваные гранж-джинсы (Punk)
+        210: {"code": "i210", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True, "high_hem": True},  # Клетчатое мини на молнии (Punk)
+        211: {"code": "i211", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": False, "high_hem": True},  # Деним-мини со шнуровкой (Punk)
+        212: {"code": "i212", "slot": 1, "subtype": "top", "sleeves": False, "low_cut": True, "high_hem": False},  # Бархатный корсет с кружевом (Goth)
+        213: {"code": "i213", "slot": 1, "subtype": "top", "sleeves": True, "low_cut": False, "high_hem": False},  # Сливовый бархатный лонгслив (Goth)
+        214: {"code": "i214", "slot": 2, "subtype": "skirt", "sleeves": False, "low_cut": False, "high_hem": True},  # Кружевная асимметричная мини (Goth)
+        215: {"code": "i215", "slot": 2, "subtype": "pants", "sleeves": False, "low_cut": False, "high_hem": False},  # Бархатные брюки-палаццо (Goth)
+        216: {"code": "i216", "slot": 3, "subtype": "dress", "sleeves": True, "low_cut": False, "high_hem": False},  # Викторианское бархатное миди (Goth)
+        217: {"code": "i217", "slot": 3, "subtype": "dress", "sleeves": False, "low_cut": True, "high_hem": True},  # Брокатовое мини с корсетом (Goth)
     }
 
     def visual18_physiology_state():
