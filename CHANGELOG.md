@@ -10,6 +10,7 @@
 - Для Grok — game/equipment33.rpy содержит поля default и экран, game/inventory30.rpy использует те же проверки, game/script.rpy вызывает bill33 после смены дня. Графика и личные линии не менялись.
 - QA — 60 локальных прогонов логики Python с заменой окружения движка прошли. qa/equipment33.rpy проверяет оплату, повторные действия, пять снимков, йогу, силы и полночь. В qa/inventory30.rpy обновлён диапазон затрат скакалки. qa/windows.ps1 и .github/workflows/windows.yml запускают четыре сценария в раздельных каталогах.
 - [GPT Chat] 0.33.0 · Прогон Windows № 52458612990 остановился на кнопке «Сделать снимок». Переменная page33 перенесена из game/equipment33.rpy в родительский экран shop30 (game/inventory30.rpy) для SetScreenVariable. Проверка клика сохранена. В локальных проверках 3 169 заблокированных попыток не изменили проверяемые ресурсы.
+- [GPT Chat] 0.33.0 · После NameError в Windows № 52458806710 экран shop30 явно передаёт page33 параметром в equipment33 (game/inventory30.rpy и game/equipment33.rpy).
 
 ## 2026-12-29 — [GPT Chat] 0.32.0-sewing · Шитьё и продажа
 

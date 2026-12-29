@@ -137,7 +137,7 @@ init python:
         if action=="photo": return [("Снять",spot33()[2],0,"")]
         return [(title,n,0,"") for key,title,n in media33 if key==action]
 
-screen equipment33():
+screen equipment33(page33):
     vbox:
         spacing 12
         hbox:

@@ -303,7 +303,7 @@ screen shop30(browse=False):
         xysize (1208,423)
         padding (18,16)
         if section30=="equipment":
-            use equipment33
+            use equipment33(page33)
         elif section30=="sewing":
             use sewing32
         elif section30=="house":
