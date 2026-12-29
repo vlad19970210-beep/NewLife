@@ -24,9 +24,9 @@ if ($phase -eq 'package') {
     exit 0
 }
 $zip = Get-Item "$env:RUNNER_TEMP/dist/*-win.zip"
-7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test" $zip.FullName
-$game = Join-Path "$env:RUNNER_TEMP/test" $zip.BaseName
-$suite = if ($phase -eq "sewing") { "sewing32" } elseif ($phase -eq "meals") { "meals31" } elseif ($phase -eq "items") { "items301" } elseif ($phase -eq "inventory") { "inventory30" } elseif ($phase -eq "jobs") { "jobs29" } elseif ($phase -eq "campus") { "campus28" } elseif ($phase -eq "university") { "university27" } elseif ($phase -eq "skills") { "skills26" } else { "relationships" }
+7z.exe x -y -bso0 "-o$env:RUNNER_TEMP/test-$phase" $zip.FullName
+$game = Join-Path "$env:RUNNER_TEMP/test-$phase" $zip.BaseName
+$suite = if ($phase -eq "equipment") { "equipment33" } elseif ($phase -eq "sewing") { "sewing32" } elseif ($phase -eq "meals") { "meals31" } elseif ($phase -eq "items") { "items301" } elseif ($phase -eq "inventory") { "inventory30" } elseif ($phase -eq "jobs") { "jobs29" } elseif ($phase -eq "campus") { "campus28" } elseif ($phase -eq "university") { "university27" } elseif ($phase -eq "skills") { "skills26" } else { "relationships" }
 Copy-Item "qa/$suite.rpy" "$game/game/testcases.rpy"
 Push-Location $game
 $p = Start-Process .\NewLife.exe -ArgumentList @('.', 'test', '--overwrite-screenshots') -PassThru
@@ -35,7 +35,7 @@ if (!$p.WaitForExit(90000)) {
     Get-Content traceback.txt -ErrorAction SilentlyContinue
     throw 'Game timeout'
 }
-$passed = if ($phase -eq "sewing") { Test-Path tests/screenshots/sewing_complete.png } elseif ($phase -eq "meals") { Test-Path tests/screenshots/meals_complete.png } elseif ($phase -eq "items") { Test-Path tests/screenshots/items_complete.png } elseif ($phase -eq "inventory") { Test-Path tests/screenshots/inventory_complete.png } elseif ($phase -eq "jobs") { Test-Path tests/screenshots/jobs_complete.png } elseif ($phase -eq "campus") { Test-Path tests/screenshots/campus_complete.png } elseif ($phase -eq "university") {
+$passed = if ($phase -eq "equipment") { Test-Path tests/screenshots/equipment_complete.png } elseif ($phase -eq "sewing") { Test-Path tests/screenshots/sewing_complete.png } elseif ($phase -eq "meals") { Test-Path tests/screenshots/meals_complete.png } elseif ($phase -eq "items") { Test-Path tests/screenshots/items_complete.png } elseif ($phase -eq "inventory") { Test-Path tests/screenshots/inventory_complete.png } elseif ($phase -eq "jobs") { Test-Path tests/screenshots/jobs_complete.png } elseif ($phase -eq "campus") { Test-Path tests/screenshots/campus_complete.png } elseif ($phase -eq "university") {
     Test-Path tests/screenshots/university_complete.png
 } elseif ($phase -eq "skills") {
     Test-Path tests/screenshots/skills_complete.png

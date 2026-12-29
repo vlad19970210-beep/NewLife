@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.32.0-sewing"
+define config.version = "0.33.0-equipment"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -473,6 +473,7 @@ init python:
             home_sub = ""
             home_bath_lock = home_bath_always_lock
             home_clothes_mode = False
+            bill33()
             place = previous if key in ("stay25","dorm_sleep") else home25()
             if lease25==0 and key not in ("stay25","dorm_sleep"):
                 homeroom="mine"
