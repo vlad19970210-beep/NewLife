@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.31.0-meals"
+define config.version = "0.32.0-sewing"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280

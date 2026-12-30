@@ -212,7 +212,6 @@ init python:
         elif k=="tech_camera": opt("Снимать",30)
         elif k=="tech_webcam" and stock30("tech_computer"): opt("Записать видео",30)
         elif k=="desk": opt("Заниматься",30)
-        elif k=="sewing_fabric" and stock30("sewing_kit"): opt("Шить",30,1)
         elif k in ("skipping_rope","hula_hoop","book_yoga"):
             if gl_last>=(26 if k=="skipping_rope" else 18): opt("Тренировка",5)
         elif k=="dish_soap" and dirty30: opt("Вымыть посуду",dirty30*3,1)
@@ -259,8 +258,8 @@ init python:
         elif k=="mouthwash": gl_teeth=100
         elif k=="comb": gl_hair=100
         elif k in ("tech_tv","plasma_tv","tech_game_ds"): mood=clamp(mood+5)
-        elif k in ("tech_computer","desk","tech_camera","tech_webcam","sewing_fabric"):
-            gl_gain(dict(tech_computer="compskl",desk="intel",tech_camera="photoskl",tech_webcam="perform",sewing_fabric="sewng")[k],4)
+        elif k in ("tech_computer","desk","tech_camera","tech_webcam"):
+            gl_gain(dict(tech_computer="compskl",desk="intel",tech_camera="photoskl",tech_webcam="perform")[k],4)
         elif k in ("dish_soap","tech_dishwasher"):
             dishes30()
         elif k in ("skipping_rope","hula_hoop","book_yoga"):
@@ -283,8 +282,8 @@ init python:
         return dict(shampoo="Расходуется в душе",
             travel_makeup="Нужно зеркальце или снять макияж",travel_mirror="Для дорожного набора",
             tech_game_ds="Нужен компьютер",tech_webcam="Нужен компьютер",cosmetics="Проверь остаток или сними макияж",
-            dish_soap="Нет грязной посуды",dish_plates="Используются при еде",sewing_kit="Для работы с тканью",
-            sewing_fabric="Нужен швейный набор",umbrella="Защищает макияж от дождя",makeup_wipes="Макияж уже снят",
+            dish_soap="Нет грязной посуды",dish_plates="Используются при еде",sewing_kit="Открой «Шитьё» вверху списка",
+            sewing_fabric="Открой «Шитьё» вверху списка",umbrella="Защищает макияж от дождя",makeup_wipes="Макияж уже снят",
             tech_dishwasher="Нужны средство и грязная посуда",laundry_soap="Для стирки",tech_washing_machine="Для стирки с порошком",
             deodorant="До душа или конца действия",moisturiser="Повторно через 10 часов",refill_bottle="Наполни дома").get(k,"Нужно время или силы")
 
@@ -315,13 +314,18 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        if section30=="house":
+        if section30=="sewing":
+            use sewing32
+        elif section30=="house":
             use household301
         else:
             vbox:
                 spacing 10
                 if section30=="bag":
-                    text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
+                    fixed:
+                        xysize (1130,24)
+                        textbutton "Шитьё и продажа" xpos 860 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
+                        text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
                 else:
                     fixed:
                         xysize (1130,24)
