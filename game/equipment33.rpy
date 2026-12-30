@@ -24,8 +24,7 @@ init python:
             bank26-=300
             cable_note33="Кабельное ТВ · со счёта списано 300 ₽."
         else:
-            cable33=False
-            cable_note33="На счёте меньше 300 ₽. Кабельное ТВ отключено."
+            cable_note33="Платёж за кабельное ТВ отклонён. На счёте меньше 300 ₽."
         record26(cable_note33)
 
     def spot33():
@@ -94,40 +93,6 @@ init python:
                 receipt30="Кабельные каналы · 60 мин" if cable33 and stock30("plasma_tv") else "Эфирные новости · 60 мин"
             mood=clamp(mood+(10 if action=="cards" else 5))
 
-    def exercise_options33(k):
-        if k not in sports33 or not stock30(k): return []
-        limit=26 if k=="skipping_rope" else 17
-        return [i for i in range(1,5) if clock+5*i<1440 and gl_last>=limit*i]
-
-    def exercise33(k,blocks):
-        global sweat,gl_will,gl_will_count,gl_will_bonus,yoga_day33,yoga_blocks33,receipt30
-        if blocks not in exercise_options33(k):
-            receipt30="Проверь инвентарь, запас сил и время до полуночи."
-            return
-        roll=renpy.random.randint
-        rope=k=="skipping_rope"
-        yoga=k=="book_yoga"
-        cost=sum((50+roll(1,2))//2 if rope else (50+roll(0,2))//3 for _ in range(blocks))
-        effort26(5*blocks,"rope31" if rope else "sport31",cost)
-        for i in range(blocks):
-            gl_gain("sprt" if yoga else "agil",roll(1,2) if rope else roll(5,10)//6)
-            gl_gain("agil" if yoga else "react",roll(0,1) if rope else roll(1,3)//3)
-            sweat=clamp(sweat+sweat30(5 if rope else 3+roll(1,3)//3))
-        receipt30="%s · %d мин · затрачено сил: %d"%(kit30[k],blocks*5,cost)
-        if yoga:
-            if yoga_day33!=day:
-                yoga_day33,yoga_blocks33=day,0
-            before=gl_will
-            for i in range(min(blocks,4-yoga_blocks33)):
-                gl_will=min(will_limit(),gl_will+roll(1,2))
-                yoga_blocks33+=1
-                if yoga_blocks33==4:
-                    gl_will_count+=1
-                    if gl_will_count>=20:
-                        gl_will_count-=20
-                        gl_will_bonus+=1
-            receipt30+=" · Воля +%d"%(gl_will-before)
-
     def quick33(k):
         if not stock30(k): return []
         if k in sports33:
@@ -137,13 +102,13 @@ init python:
         if action=="photo": return [("Снять",spot33()[2],0,"")]
         return [(title,n,0,"") for key,title,n in media33 if key==action]
 
-screen equipment33(page33):
+screen equipment33(page33,slot_index34,queue34):
     vbox:
         spacing 12
         hbox:
             spacing 18
-            for key33,title33 in (("media","Дома"),("camera","Фотомаршрут"),("sport","Тренировки")):
-                textbutton title33 action SetScreenVariable("page33",key33) selected (page33==key33) text_size 19 padding (14,6)
+            for key33,title33 in (("media","Дома"),("camera","Фотомаршрут"),("sport","Тренировки"),("plans","Программы")):
+                textbutton title33 action [SetScreenVariable("page33",key33),SetScreenVariable("queue34",())] selected (page33==key33) text_size 19 padding (14,6)
         if page33=="media":
             hbox:
                 spacing 38
@@ -162,7 +127,7 @@ screen equipment33(page33):
                                         text why33 size 15 color "#efc388" yalign 0.5 xmaximum 215
                         if heading33=="Телевидение":
                             text ("Кабельное ТВ подключено" if cable33 else "Кабельное ТВ отключено") size 18 color "#91e3cc"
-                            text "Плазма и ПК нужны для подключения. 300 ₽ со счёта каждое 25-е число. При нехватке средств подписка прекращается. Отключение вручную стоит 300 ₽." size 17 color "#bacdda" xmaximum 510
+                            text "Плазма и ПК нужны для подключения. 300 ₽ со счёта каждое 25-е число. При нехватке средств банк отклонит платёж. Отключение вручную стоит 300 ₽." size 17 color "#bacdda" xmaximum 510
                             if cable_note33:
                                 text cable_note33 size 16 color "#efc388" xmaximum 510
         elif page33=="camera":
@@ -186,20 +151,4 @@ screen equipment33(page33):
                     textbutton "Сделать снимок" action Function(media_action33,"photo") sensitive (not block33("photo")) text_size 19
                     text ("Маршрут завершён!" if len(photos33)==len(spots33) else block33("photo")) size 17 color "#efc388"
         else:
-            text ("Запас сил %d   ·   Воля %d / %d"%(gl_last,gl_will,will_limit())) size 22 color "#91e3cc"
-            for sport33,benefit33 in zip(sports33,("Ловкость и реакция","Ловкость и реакция","Сила духа и ловкость")):
-                $ options33=exercise_options33(sport33)
-                hbox:
-                    spacing 18
-                    vbox:
-                        xsize 300
-                        text kit30[sport33] size 20
-                        text benefit33 size 16 color "#bacdda"
-                    for length33 in range(1,5):
-                        textbutton ("%d мин"%(5*length33)) action Function(exercise33,sport33,length33) sensitive (length33 in options33) text_size 17 padding (10,6)
-                    if not stock30(sport33):
-                        text "Нет в инвентаре" size 16 color "#efc388" yalign 0.5
-                    elif not options33:
-                        text ("Уже поздно" if clock>=1435 else "Не хватает сил") size 16 color "#efc388" yalign 0.5
-            text ("Йога восстанавливает волю первые 20 минут в день. Осталось %d мин."%(20-5*(yoga_blocks33 if yoga_day33==day else 0))) size 17 color "#bacdda"
-            text "На каждые 5 минут нужно до 26 сил для скакалки и до 17 для обруча или йоги." size 16 color "#bacdda"
+            use training34(page33,slot_index34,queue34)

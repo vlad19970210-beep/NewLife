@@ -78,9 +78,15 @@ init python:
         assert deo30>now30()
         shower30()
         assert not deo30 and cp_stock["Шампунь"]==29
+        global use13,hidden13,fullness
+        use13=True
+        hidden13=False
+        wear13[1],wear13[2],wear13[3],wear13[5],wear13[8]=152,153,-1,-1,-1
+        for attr34 in ("vital","agil","stren"): set_base(attr34,5)
+        water=fullness=90
         gl_last=100
         use30("skipping_rope")
-        assert 74<=gl_last<=75
+        assert gl_last==77
         use30("tech_game_ds")
         assert stock30("tech_game_ds")==1
         clock=1439

@@ -113,6 +113,8 @@ init python:
         if stock30("food_biscuits"): add("cookie","Печенье к чаю",5)
         if food and not stock30("food_sandwich") and not home_lunch_bag: add("pack","Сделать бутерброд с собой",5)
         if site=="home" and dirty30 and stock30("dish_soap"): add("clean","Вымыть посуду",3*dirty30)
+        if site=="home" and dirty30 and stock30("tech_dishwasher") and stock30("dish_soap")>=dirty30:
+            rows["machine"]=("Посудомойка · сразу · средство × %d"%dirty30,0)
         if trash31>3: add("trash","Вынести мусор",3)
         return rows
 
@@ -121,10 +123,10 @@ init python:
         row=recipes31(site).get(key)
         if not row: return
         caption,mins=row
-        effort26(mins,"kitchen31")
+        if mins: effort26(mins,"kitchen31")
         kitchen_note31=caption
-        if key=="clean":
-            dishes30()
+        if key in ("clean","machine"):
+            dishes30(key=="machine")
             return
         if key=="trash":
             trash31=0
@@ -219,6 +221,8 @@ screen kitchen31(site):
                                 textbutton row31[0] action Function(kitchen_act31,site,action31) xsize 514 text_size 17 padding (10,8)
                             if dirty30 and not stock30("dish_soap") and site=="home":
                                 text "Для мытья посуды нужно средство." size 16
+                            elif site=="home" and stock30("tech_dishwasher") and dirty30>stock30("dish_soap"):
+                                text ("Для посудомойки нужно доз средства: %d"%dirty30) size 16
                             if clock>=1437:
                                 text "До полуночи не успеть." size 16
                 vbar value YScrollValue("meals31") xsize 10 ysize 453 unscrollable "hide" base_bar Solid("#354959") thumb Solid("#91e3cc")
