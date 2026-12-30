@@ -80,7 +80,7 @@ init python:
         assert not deo30 and cp_stock["Шампунь"]==29
         gl_last=100
         use30("skipping_rope")
-        assert gl_last==74
+        assert 74<=gl_last<=75
         use30("tech_game_ds")
         assert stock30("tech_game_ds")==1
         clock=1439

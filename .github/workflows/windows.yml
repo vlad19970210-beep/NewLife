@@ -1,7 +1,7 @@
-name: NewLife 0.32 Windows
+name: NewLife 0.33 Windows
 on:
   push:
-    branches: [sewing-0.32]
+    branches: [equipment-0.33]
 permissions:
   contents: read
 jobs:
@@ -19,11 +19,17 @@ jobs:
         run: ./qa/windows.ps1 sdk
       - name: Lint and package
         run: ./qa/windows.ps1 package
+      - name: Run equipment test in NewLife.exe
+        run: ./qa/windows.ps1 equipment
       - name: Run sewing test in NewLife.exe
         run: ./qa/windows.ps1 sewing
+      - name: Run inventory regression in NewLife.exe
+        run: ./qa/windows.ps1 inventory
+      - name: Run kitchen regression in NewLife.exe
+        run: ./qa/windows.ps1 meals
       - uses: actions/upload-artifact@v4
         with:
-          name: NewLife-0.32-Windows
+          name: NewLife-0.33-Windows
           path: ${{ runner.temp }}/dist/*-win.zip
           if-no-files-found: error
           compression-level: 0

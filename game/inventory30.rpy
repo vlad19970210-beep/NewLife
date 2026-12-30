@@ -179,11 +179,12 @@ init python:
             restore31(kit30[key],f,w,h,m,{"food_sandwich":5,"food_biscuits":6,"food_diet":1}[key])
 
     def homeitem30(k):
-        return k.startswith("tech_") or k in ("food_basic","food_diet","dish_soap","laundry_soap","dish_plates","desk","plasma_tv","sewing_fabric","sewing_kit","cosmetics","shampoo")
+        return (k.startswith("tech_") and k!="tech_camera") or k in ("food_basic","food_diet","dish_soap","laundry_soap","dish_plates","desk","plasma_tv","sewing_fabric","sewing_kit","cosmetics","shampoo")
 
     def choices30(k):
         # Each tuple is caption, minutes, units consumed, action ID.
         if k not in kit30 or stock30(k)<1 or (homeitem30(k) and place!=home25()): return []
+        if k in devices33 or k in sports33: return quick33(k)
         rows=[]
         def opt(title,n,units=0,mode=""):
             if clock+n<1440 and units<=stock30(k): rows.append((title,n,units,mode))
@@ -206,14 +207,6 @@ init python:
         elif k=="cosmetics" or (k=="travel_makeup" and stock30("travel_mirror")):
             for level,n,qty,title in ((2,3,1,"Лёгкий"),(3,5,2,"Стрелки"),(6,10,3,"Глянец")):
                 if not madeup or cosmetic9<level: opt(title,n,qty,level)
-        elif k in ("tech_tv","plasma_tv"): opt("Смотреть",30)
-        elif k=="tech_computer": opt("Практика",30)
-        elif k=="tech_game_ds" and stock30("tech_computer"): opt("Играть",30)
-        elif k=="tech_camera": opt("Снимать",30)
-        elif k=="tech_webcam" and stock30("tech_computer"): opt("Записать видео",30)
-        elif k=="desk": opt("Заниматься",30)
-        elif k in ("skipping_rope","hula_hoop","book_yoga"):
-            if gl_last>=(26 if k=="skipping_rope" else 18): opt("Тренировка",5)
         elif k=="dish_soap" and dirty30: opt("Вымыть посуду",dirty30*3,1)
         elif k=="tech_dishwasher" and stock30("dish_soap") and dirty30: opt("Загрузить",3)
         return rows
@@ -223,6 +216,8 @@ init python:
         global madeup,cosmetic9,bottle30,cream30,creams30,deo30
         row=next((x for x in choices30(k) if x[3]==mode),None)
         if not row: return
+        if k in sports33: return exercise33(k,1)
+        if k in devices33: return media_action33(shortcuts33[k])
         if k=="food_basic":
             kitchen_act31("home","now1")
             receipt30=kitchen_note31
@@ -231,7 +226,7 @@ init python:
         if k in ("tech_washing_machine","laundry_soap"): return wash301("home")
         title,n,qty,_=row
         if qty and k!="dish_soap" and not change30(k,-qty): return
-        effort26(n,("rope31" if k=="skipping_rope" else "sport31" if k in ("book_yoga","hula_hoop") else "inventory30"),26 if k=="skipping_rope" else 18 if k in ("hula_hoop","book_yoga") else 0)
+        effort26(n,"inventory30")
         receipt30="%s · %s · %d мин"%(kit30[k],title,n)
         if k.startswith("food_"): meal30(k)
         elif mode=="fill": bottle30=4
@@ -257,21 +252,13 @@ init python:
             gl_gain("makupskl",renpy.random.randint(1,3))
         elif k=="mouthwash": gl_teeth=100
         elif k=="comb": gl_hair=100
-        elif k in ("tech_tv","plasma_tv","tech_game_ds"): mood=clamp(mood+5)
-        elif k in ("tech_computer","desk","tech_camera","tech_webcam"):
-            gl_gain(dict(tech_computer="compskl",desk="intel",tech_camera="photoskl",tech_webcam="perform")[k],4)
         elif k in ("dish_soap","tech_dishwasher"):
             dishes30()
-        elif k in ("skipping_rope","hula_hoop","book_yoga"):
-            rope=k=="skipping_rope"
-            yoga=k=="book_yoga"
-            gl_gain("sprt" if yoga else "agil",renpy.random.randint(1,2) if rope else renpy.random.randint(5,10)//6)
-            gl_gain("agil" if yoga else "react",renpy.random.randint(0,1) if rope else renpy.random.randint(1,3)//3)
-            sweat=clamp(sweat+sweat30(5 if rope else 3+renpy.random.randint(1,3)//3))
 
 init python:
     def hint30(k):
         if homeitem30(k) and place!=home25(): return "Дома"
+        if k in devices33: return block33(shortcuts33[k])
         if k=="moisturiser" and cream30>now30(): return "Ещё %d мин до следующего применения"%(cream30-now30())
         if k=="food_basic": return cook_block31("home") or "Слишком поздно"
         if k in care301: return reason301(k)
@@ -289,6 +276,7 @@ init python:
 
 screen shop30(browse=False):
     style_prefix "edit"
+    default page33="media"
     default section30="food" if browse else "bag"
     key "game_menu" action Return("exit")
     add Solid("#0d1722")
@@ -314,7 +302,9 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        if section30=="sewing":
+        if section30=="equipment":
+            use equipment33(page33)
+        elif section30=="sewing":
             use sewing32
         elif section30=="house":
             use household301
@@ -324,6 +314,7 @@ screen shop30(browse=False):
                 if section30=="bag":
                     fixed:
                         xysize (1130,24)
+                        textbutton "Техника и спорт" xpos 655 action SetScreenVariable("section30","equipment") text_size 17 padding (10,2)
                         textbutton "Шитьё и продажа" xpos 860 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
                         text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
                 else:
