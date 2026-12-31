@@ -89,15 +89,20 @@ screen phone36():
             textbutton "Позвонить близкому · 30 мин" action Function(phone_link36) sensitive (clock+30<1440 and not phone_reason36("call")) text_size 18 padding (8,4)
             text ("Разговор расходует 4 минуты тарифа. "+phone_reason36("call")) size 15 color "#bacdda" xmaximum 520
             text ("СМС знакомым · 10 мин   "+phone_reason36("sms")) size 17 color "#91e3cc"
-            viewport:
-                xysize (510,91)
-                mousewheel True
-                draggable True
-                scrollbars "vertical"
-                vbox:
-                    for idx36,person36 in enumerate(people11):
-                        if met11[idx36] and not kin11(idx36):
-                            textbutton ("СМС · "+person36[0]+(" · отправлено" if touches11.get((idx36,"text"))==day else "")) action Function(phone_link36,idx36) sensitive (not phone_reason36("sms") and touches11.get((idx36,"text"))!=day and clock+10<1440) text_size 16 padding (8,3)
+            $ contacts36=[i for i in range(len(people11)) if met11[i] and not kin11(i)]
+            $ cursor36=min(contact_page36,max(0,len(contacts36)-1))
+            if contacts36:
+                $ idx36=contacts36[cursor36]
+                hbox:
+                    spacing 8
+                    textbutton "‹" action SetLocalVariable("contact_page36",cursor36-1) sensitive (cursor36>0) text_size 19
+                    textbutton ("СМС · "+people11[idx36][0]) action Function(phone_link36,idx36) sensitive (not phone_reason36("sms") and touches11.get((idx36,"text"))!=day and clock+10<1440) text_size 17 padding (10,6)
+                    textbutton "›" action SetLocalVariable("contact_page36",cursor36+1) sensitive (cursor36+1<len(contacts36)) text_size 19
+                    text ("%d / %d"%(cursor36+1,len(contacts36))) size 16 yalign 0.5
+                if touches11.get((idx36,"text"))==day:
+                    text "Сегодня уже отправлено" size 15 color "#efc388"
+            else:
+                text "Нет доступных контактов" size 16
             text "Последние обращения" size 17 color "#91e3cc"
             viewport:
                 xysize (510,94)

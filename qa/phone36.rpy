@@ -13,6 +13,7 @@ testcase phone36qa:
     $ fixture36()
     click "60 мин + 120 СМС"
     $ assert money==940 and calls36==296 and sms36==120
+    $ assert met11[1] and not kin11(1) and not phone_reason36("sms") and touches11.get((1,"text"))!=day
     click "СМС · Саша"
     $ assert clock==560 and sms36==119 and len(phone_log36)==2
     $ phone_link36(1)
