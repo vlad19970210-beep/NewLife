@@ -20,11 +20,12 @@ init python:
         global cable33,billed33,bank26,cable_note33
         if not cable33 or billed33==day or u_date().day!=25: return
         billed33=day
-        if bank26>=300:
-            bank26-=300
-            cable_note33="Кабельное ТВ · со счёта списано 300 ₽."
+        fee=300*max(1,len(homes35()))
+        if bank26>=fee:
+            bank26-=fee
+            cable_note33="Кабельное ТВ · со счёта списано %d ₽."%fee
         else:
-            cable_note33="Платёж за кабельное ТВ отклонён. На счёте меньше 300 ₽."
+            cable_note33="Платёж за кабельное ТВ отклонён. На счёте недостаточно денег."
         record26(cable_note33)
 
     def spot33():
@@ -46,6 +47,7 @@ init python:
         if action=="desk":
             return "" if stock30("desk") else "Нужен стол."
         if not stock30("tech_computer"): return "Нужен компьютер."
+        if action in ("study","connect","cancel") and not access35(): return "Нужен интернет."
         if action=="study" and u_status!="active": return "Для студентов."
         if action=="game" and not stock30("tech_game_ds"): return "Нужна игра."
         if action=="video" and not stock30("tech_webcam"): return "Нужна веб-камера."
@@ -57,7 +59,7 @@ init python:
             if bank26<300: return "Нужно 300 ₽ на счёте."
         return ""
 
-    def media_action33(action):
+    def media_action33(action,panel=False):
         global receipt30,mood,cable33,cable_note33,bank26
         reason=block33(action)
         if reason:
@@ -71,12 +73,16 @@ init python:
             receipt30="Снимок «%s» добавлен в портфолио · %d из %d."%(title,len(photos33),len(spots33))
             return
         _,title,n=next(row for row in media33 if row[0]==action)
+        device="tv" if action=="tv" else "" if action=="desk" else "pc"
+        continued=panel and renpy.get_screen_variable("active_device35")==device
+        equipment_use35(action,n,continued)
+        if panel: renpy.set_screen_variable("active_device35",device)
         effort26(n,"inventory30")
         receipt30="%s · %d мин"%(title,n)
         if action in ("connect","cancel"):
             cable33=action=="connect"
             if cable33:
-                cable_note33="ТВ подключено. 25-го числа со счёта спишут 300 ₽."
+                cable_note33="ТВ подключено. 25-го числа спишут по 300 ₽ за адрес."
             else:
                 bank26-=300
                 cable_note33="ТВ отключено. Со счёта списано 300 ₽ за отключение."
@@ -102,13 +108,13 @@ init python:
         if action=="photo": return [("Снять",spot33()[2],0,"")]
         return [(title,n,0,"") for key,title,n in media33 if key==action]
 
-screen equipment33(page33,slot_index34,queue34):
+screen equipment33(page33,slot_index34,queue34,active_device35):
     vbox:
         spacing 12
         hbox:
             spacing 18
-            for key33,title33 in (("media","Дома"),("camera","Фотомаршрут"),("sport","Тренировки"),("plans","Программы")):
-                textbutton title33 action [SetScreenVariable("page33",key33),SetScreenVariable("queue34",())] selected (page33==key33) text_size 19 padding (14,6)
+            for key33,title33 in (("media","Дома"),("camera","Фотомаршрут"),("sport","Тренировки"),("plans","Программы"),("services","Связь и счета")):
+                textbutton title33 action [SetScreenVariable("page33",key33),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] selected (page33==key33) text_size 19 padding (14,6)
         if page33=="media":
             hbox:
                 spacing 38
@@ -122,14 +128,16 @@ screen equipment33(page33,slot_index34,queue34):
                                 $ why33=block33(act33)
                                 hbox:
                                     spacing 10
-                                    textbutton ("%s · %d мин"%(label33,n33)) action Function(media_action33,act33) sensitive (not why33) text_size 17 padding (6,5)
+                                    textbutton ("%s · %d мин"%(label33,n33)) action Function(media_action33,act33,True) sensitive (not why33) text_size 17 padding (6,5)
                                     if why33:
                                         text why33 size 15 color "#efc388" yalign 0.5 xmaximum 215
                         if heading33=="Телевидение":
                             text ("Кабельное ТВ подключено" if cable33 else "Кабельное ТВ отключено") size 18 color "#91e3cc"
-                            text "Плазма и ПК нужны для подключения. 300 ₽ со счёта каждое 25-е число. При нехватке средств банк отклонит платёж. Отключение вручную стоит 300 ₽." size 17 color "#bacdda" xmaximum 510
+                            text "Плазма и ПК нужны для подключения. 300 ₽ за адрес каждое 25-е число. При нехватке средств банк отклонит платёж. Отключение вручную стоит 300 ₽." size 17 color "#bacdda" xmaximum 510
                             if cable_note33:
                                 text cable_note33 size 16 color "#efc388" xmaximum 510
+        elif page33=="services":
+            use services35
         elif page33=="camera":
             hbox:
                 spacing 48

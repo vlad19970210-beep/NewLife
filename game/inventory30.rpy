@@ -282,6 +282,7 @@ screen shop30(browse=False):
     style_prefix "edit"
     default slot_index34=0
     default queue34=()
+    default active_device35=""
     default page33="media"
     default section30="food" if browse else "bag"
     key "game_menu" action Return("exit")
@@ -309,7 +310,7 @@ screen shop30(browse=False):
         xysize (1208,423)
         padding (18,16)
         if section30=="equipment":
-            use equipment33(page33,slot_index34,queue34)
+            use equipment33(page33,slot_index34,queue34,active_device35)
         elif section30=="sewing":
             use sewing32
         elif section30=="house":
@@ -320,7 +321,7 @@ screen shop30(browse=False):
                 if section30=="bag":
                     fixed:
                         xysize (1130,24)
-                        textbutton "Техника и спорт" xpos 655 action [SetScreenVariable("section30","equipment"),SetScreenVariable("queue34",())] text_size 17 padding (10,2)
+                        textbutton "Техника и спорт" xpos 655 action [SetScreenVariable("section30","equipment"),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] text_size 17 padding (10,2)
                         textbutton "Шитьё и продажа" xpos 860 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
                         text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
                 else:
