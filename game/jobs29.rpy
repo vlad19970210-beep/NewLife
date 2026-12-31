@@ -12,6 +12,7 @@ define j29 = {
     "pav_tour_guide": ("Экскурсовод","Парк","1234567",480,720,480,1000,30,"Летняя работа с 1 июня по 31 августа"),
     "pav_clinic_cleaner": ("Уборка клиники","Коворкинг","1234567",840,1260,60,100,20,"Опыт уборки за смену от 1 до 3"),
     "pav_barbershop_cleaner": ("Уборка парикмахерской","Магазин","1234567",480,1080,60,125,5,"Опыт уборки за смену от 1 до 2"),
+    "pav_hotel_maid": ("Уборка в отеле","Отель «Фонари»","1234567",960,1020,150,375,16,"Зарплату выдаёт ресепшен"),
     "pav_train_cleaner": ("Уборка вокзала","ВДНХ","1234567",0,1440,128,250,15,"Приём с 08 до 17. Оплата после уборки трёх зон."),
 }
 define regular29 = ("city_cafe_waitress","city_diner_secretary","pav_factory")
@@ -69,6 +70,7 @@ init python:
 
     def lock29(k):
         # Called from both the screen and dispatcher. No changes during prediction.
+        if k==maid36: return hotel_lock36("work")
         if k not in j29: return "Неизвестная вакансия"
         if open_date20(): return "Заверши встречу"
         if place!=j29[k][1]: return "Нужно приехать на место"
@@ -97,6 +99,9 @@ init python:
 
     def job_action29(k,part=None):
         global money
+        if k==maid36:
+            if part is None: hotel36_action("work")
+            return
         if lock29(k): return
         name,loc,wd,lo,hi,minutes,rate,hire,hint=j29[k]
         if k not in hired29:
@@ -142,6 +147,11 @@ init python:
 
     def leave29(k):
         if k not in hired29 or clock+20>=1440: return
+        if k==maid36:
+            if open_date20(): return
+            del hired29[k]
+            record26("Отель · договор расторгнут. Зарплату можно забрать на ресепшене.")
+            return
         fee=wage29(k) if k=="pav_factory" else 0
         paid_out=settle29(k,fee)
         del hired29[k]
@@ -174,13 +184,15 @@ screen vacancies29(chosen29):
         vbox:
             spacing 3
             for key29,row29 in j29.items():
-                textbutton (row29[0]+("   ✓" if key29 in hired29 else "")) action SetScreenVariable("chosen29",key29) selected (chosen29==key29) xsize 350 padding (11,5) text_size 17
-            textbutton "Курсы секретарей" action SetScreenVariable("chosen29","course") selected (chosen29=="course") xsize 350 padding (11,5) text_size 17
+                textbutton (row29[0]+("   ✓" if key29 in hired29 else "")) action SetScreenVariable("chosen29",key29) selected (chosen29==key29) xsize 350 padding (11,3) text_size 17
+            textbutton "Курсы секретарей" action SetScreenVariable("chosen29","course") selected (chosen29=="course") xsize 350 padding (11,3) text_size 17
         vbox:
             spacing 10
             $ dest29="Коворкинг" if chosen29=="course" else j29[chosen29][1]
             text ("%s   ·   %s   ·   %s"%(weekdays[u_weekday()],u_date().strftime("%d.%m"),place)) size 18 color "#efc388"
-            if chosen29=="course":
+            if chosen29==maid36:
+                use hotel36
+            elif chosen29=="course":
                 text "Секретарское дело" size 23 bold True color "#91e3cc"
                 text "10 занятий по 2 часа, одно в день. Диплом можно забрать со следующего дня после последнего занятия." size 18 xmaximum 670
                 text ("Диплом получен" if course29==11 else "Занятий пройдено %d из 10"%course29 if course29>=0 else "Стоимость курса 15 000 ₽") size 18

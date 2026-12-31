@@ -139,6 +139,7 @@ init python:
 
     def mindlock(row):
         key,title,mins,price,why=row
+        if key=="call10" and phone_reason36("call"): return phone_reason36("call")
         if key in hkeys12: return habitlock12(hkeys12.index(key))
         if key=="soft10" and stop12[1]: return "Пауза до утра"
         return why or ("Мало денег" if not can_afford26(price) else "Слишком поздно" if clock+mins>=1440 else "")
@@ -147,6 +148,7 @@ init python:
         global clock,money,gl_will,gl_last,water,fullness,mood,strain,alcohol10,faith10,dates10,close10,lastclose,arousal9,note,mindnote,plan12,sober10,scroll10
         row=next((x for x in mindrows() if x[0]==k),None)
         if not row or mindlock(row): return
+        if k=="call10" and not charge36("call",people11[0][0]): return
         _,title,mins,price,_=row
         if k=="date10":
             global socialpage

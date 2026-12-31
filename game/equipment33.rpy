@@ -13,7 +13,7 @@ define devices33 = ("tech_tv","plasma_tv","tech_computer","tech_camera","tech_ga
 define media33 = (
     ("cards","Солитёр",20),("study","Учёба онлайн",30),("practice","Практика за ПК",30),
     ("game","Dead Sunset",30),("video","Записать видео",30),("desk","За письменным столом",30),
-    ("tv","Смотреть телевизор",60),("connect","Подключить кабельное ТВ",15),("cancel","Отключить ТВ за 300 ₽",5))
+    ("jobsearch","Искать работу",30),("tv","Смотреть телевизор",60),("connect","Подключить кабельное ТВ",15),("cancel","Отключить ТВ за 300 ₽",5))
 
 init python:
     def bill33():
@@ -47,7 +47,10 @@ init python:
         if action=="desk":
             return "" if stock30("desk") else "Нужен стол."
         if not stock30("tech_computer"): return "Нужен компьютер."
-        if action in ("study","connect","cancel") and not access35(): return "Нужен интернет."
+        if action=="jobsearch":
+            if not 480<=clock<1200: return "С 08:00 до 20:00."
+            if hidden13: return "Нужно одеться."
+        if action in ("study","connect","cancel","jobsearch") and not access35(): return "Нужен интернет."
         if action=="study" and u_status!="active": return "Для студентов."
         if action=="game" and not stock30("tech_game_ds"): return "Нужна игра."
         if action=="video" and not stock30("tech_webcam"): return "Нужна веб-камера."
@@ -88,6 +91,8 @@ init python:
                 cable_note33="ТВ отключено. Со счёта списано 300 ₽ за отключение."
             receipt30=cable_note33
             record26(receipt30)
+        elif action=="jobsearch":
+            vacancy_result36(renpy.random.randint(0,13))
         elif action=="study":
             gl_gain("compskl",1)
             gl_gain("intel",1)
@@ -113,12 +118,12 @@ screen equipment33(page33,slot_index34,queue34,active_device35):
         spacing 12
         hbox:
             spacing 18
-            for key33,title33 in (("media","Дома"),("camera","Фотомаршрут"),("sport","Тренировки"),("plans","Программы"),("services","Связь и счета")):
+            for key33,title33 in (("media","Дома"),("camera","Фотомаршрут"),("sport","Тренировки"),("plans","Программы"),("services","Связь и счета"),("phone","Телефон")):
                 textbutton title33 action [SetScreenVariable("page33",key33),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] selected (page33==key33) text_size 19 padding (14,6)
         if page33=="media":
             hbox:
                 spacing 38
-                for group33,heading33 in ((media33[:6],"Компьютер и учёба"),(media33[6:],"Телевидение")):
+                for group33,heading33 in ((media33[:7],"Компьютер и учёба"),(media33[7:],"Телевидение")):
                     vbox:
                         xsize 550
                         spacing 6
@@ -136,6 +141,8 @@ screen equipment33(page33,slot_index34,queue34,active_device35):
                             text "Плазма и ПК нужны для подключения. 300 ₽ за адрес каждое 25-е число. При нехватке средств банк отклонит платёж. Отключение вручную стоит 300 ₽." size 17 color "#bacdda" xmaximum 510
                             if cable_note33:
                                 text cable_note33 size 16 color "#efc388" xmaximum 510
+        elif page33=="phone":
+            use phone36
         elif page33=="services":
             use services35
         elif page33=="camera":

@@ -216,6 +216,7 @@ init python:
     def locked11(i,row):
         key,title,mins,why=row
         if why: return why
+        if key=="text" and phone_reason36("sms"): return phone_reason36("sms")
         if key=="pledge" and touches11.get((i,"cancel"))==day: return "Планы уже отменены"
         if key in ("meet","chat","invite") and clock+mins>people11[i][6]*60: return "Не хватит времени"
         if touches11.get((i,key))==day: return "Сегодня уже было"
@@ -226,6 +227,7 @@ init python:
         global clock,water,fullness,strain,mood,partner11,dates10,today11,socialnote,gl_will,selected11
         row=next((x for x in socialrows(i) if x[0]==key),None)
         if not row or locked11(i,row): return
+        if key=="text" and not charge36("sms",people11[i][0]): return
         selected11=i
         _,title,mins,_=row
         p=people11[i]
