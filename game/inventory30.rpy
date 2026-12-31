@@ -159,9 +159,11 @@ init python:
         global dirty30
         if change30("dish_plates",-1): dirty30+=1
 
-    def dishes30():
-        global dirty30
-        if dirty30 and change30("dish_soap",-1):
+    def dishes30(machine=False):
+        global dirty30,mood
+        if machine and not stock30("tech_dishwasher"): return
+        if dirty30 and change30("dish_soap",-dirty30 if machine else -1):
+            if not machine: mood=clamp(mood-5)
             change30("dish_plates",dirty30)
             dirty30=0
 
@@ -208,7 +210,7 @@ init python:
             for level,n,qty,title in ((2,3,1,"Лёгкий"),(3,5,2,"Стрелки"),(6,10,3,"Глянец")):
                 if not madeup or cosmetic9<level: opt(title,n,qty,level)
         elif k=="dish_soap" and dirty30: opt("Вымыть посуду",dirty30*3,1)
-        elif k=="tech_dishwasher" and stock30("dish_soap") and dirty30: opt("Загрузить",3)
+        elif k=="tech_dishwasher" and dirty30 and stock30("dish_soap")>=dirty30: opt("Загрузить",0)
         return rows
 
     def use30(k,mode=""):
@@ -226,7 +228,7 @@ init python:
         if k in ("tech_washing_machine","laundry_soap"): return wash301("home")
         title,n,qty,_=row
         if qty and k!="dish_soap" and not change30(k,-qty): return
-        effort26(n,"inventory30")
+        if n: effort26(n,"inventory30")
         receipt30="%s · %s · %d мин"%(kit30[k],title,n)
         if k.startswith("food_"): meal30(k)
         elif mode=="fill": bottle30=4
@@ -234,7 +236,7 @@ init python:
             bottle30-=1
             meal30("food_water")
         elif k.startswith("mag_"):
-            mood=clamp(mood+1)
+            mood=clamp(mood+5)
             if k=="mag_computer": gl_gain("compskl",1)
             if k=="mag_fashion": gl_gain("makupskl",1)
             if k=="mag_knitting": gl_gain("sewng",renpy.random.randint(1,3))
@@ -253,11 +255,13 @@ init python:
         elif k=="mouthwash": gl_teeth=100
         elif k=="comb": gl_hair=100
         elif k in ("dish_soap","tech_dishwasher"):
-            dishes30()
+            dishes30(k=="tech_dishwasher")
 
 init python:
     def hint30(k):
         if homeitem30(k) and place!=home25(): return "Дома"
+        if k in sports33: return ready34() or "Не хватает времени или сил"
+        if k=="tech_dishwasher" and dirty30: return "Нужно доз средства: %d"%dirty30
         if k in devices33: return block33(shortcuts33[k])
         if k=="moisturiser" and cream30>now30(): return "Ещё %d мин до следующего применения"%(cream30-now30())
         if k=="food_basic": return cook_block31("home") or "Слишком поздно"
@@ -276,6 +280,8 @@ init python:
 
 screen shop30(browse=False):
     style_prefix "edit"
+    default slot_index34=0
+    default queue34=()
     default page33="media"
     default section30="food" if browse else "bag"
     key "game_menu" action Return("exit")
@@ -303,7 +309,7 @@ screen shop30(browse=False):
         xysize (1208,423)
         padding (18,16)
         if section30=="equipment":
-            use equipment33(page33)
+            use equipment33(page33,slot_index34,queue34)
         elif section30=="sewing":
             use sewing32
         elif section30=="house":
@@ -314,7 +320,7 @@ screen shop30(browse=False):
                 if section30=="bag":
                     fixed:
                         xysize (1130,24)
-                        textbutton "Техника и спорт" xpos 655 action SetScreenVariable("section30","equipment") text_size 17 padding (10,2)
+                        textbutton "Техника и спорт" xpos 655 action [SetScreenVariable("section30","equipment"),SetScreenVariable("queue34",())] text_size 17 padding (10,2)
                         textbutton "Шитьё и продажа" xpos 860 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
                         text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
                 else:
@@ -343,7 +349,7 @@ screen shop30(browse=False):
                                                 text hint30(item30) size 16 color "#bacdda" yalign 0.5
                                             else:
                                                 for name30,mins30,units30,mode30 in opts30:
-                                                    textbutton (name30+" · %d мин"%mins30+(" ×%d"%units30 if units30>1 else "")) action Function(use30,item30,mode30) text_size 16 padding (9,7) yalign 0.5
+                                                    textbutton (name30+(" · %d мин"%mins30 if mins30 else " · сразу")+(" ×%d"%units30 if units30>1 else "")) action Function(use30,item30,mode30) text_size 16 padding (9,7) yalign 0.5
                             else:
                                 $ rows30=list(cart30) if section30=="cart" else [(section30,i) for i in range(len(shelves30[section30]))]
                                 if not rows30:

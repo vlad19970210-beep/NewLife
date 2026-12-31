@@ -50,7 +50,7 @@ init python:
         assert cable33 and bank26==299 and clock==575
         while u_date().day!=25: day+=1
         bill33()
-        assert not cable33 and bank26==299
+        assert cable33 and bank26==299 and "отклонён" in cable_note33
         day=start
 
     def test_locations33():
@@ -68,15 +68,21 @@ init python:
     def test_fitness33():
         global gl_last,gl_will,gl_will_count,clock,place
         place=home25()
-        gl_last=16
+        global use13,hidden13,fullness,water
+        use13=True
+        hidden13=False
+        wear13[1],wear13[2],wear13[3],wear13[5],wear13[8]=152,153,-1,-1,-1
+        for attr34 in ("vital","agil","stren"): set_base(attr34,5)
+        water=fullness=90
+        gl_last=14
         exercise33("book_yoga",1)
         assert clock==660 and not exercise_options33("hula_hoop")
-        gl_last=103
+        gl_last=91
         assert exercise_options33("skipping_rope")==[1,2,3]
-        gl_last=104
+        gl_last=92
         exercise33("skipping_rope",4)
-        assert 0<=gl_last<=4 and clock==680
-        gl_last=120
+        assert gl_last==0 and clock==680
+        gl_last=180
         gl_will=0
         gl_will_count=0
         exercise33("book_yoga",3)
