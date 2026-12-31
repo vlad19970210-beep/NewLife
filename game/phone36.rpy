@@ -68,6 +68,7 @@ init python:
                 socialpage=old
 
 screen phone36():
+    default contact_page36=0
     hbox:
         spacing 26
         vbox:

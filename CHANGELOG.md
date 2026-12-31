@@ -7,6 +7,7 @@
 - Для Grok — game/phone36.rpy, hotel36.rpy, utilities35.rpy, equipment33.rpy, jobs29.rpy, mind.rpy, social.rpy, script.rpy. Новые поля через default. Тарификация выполняется в decide10 и socialact после проверок. Не дублировать списание на экране. Ограничения и сопоставление QSP в docs/QSP_AUDIT_036.md.
 - QA — 150 локальных прогонов расчётов с изолированным окружением прошли. Добавлен qa/phone36.rpy, обновлены qa/windows.ps1 и .github/workflows/windows.yml для восьми сценариев Windows.
 - [GPT Chat] 0.36.0 · После тайм-аута Windows на выборе Саши в game/phone36.rpy список заменён переключателем контактов. В qa/phone36.rpy добавлена проверка доступности перед кликом.
+- [GPT Chat] 0.36.0 · Инициализация локальной страницы контактов в game/phone36.rpy с первого получателя.
 
 ## 2026-12-31 — [GPT Chat] 0.35.0-utilities · Связь и счета
 
