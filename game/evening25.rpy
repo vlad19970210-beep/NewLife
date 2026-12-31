@@ -67,12 +67,14 @@ init python:
         if i not in range(len(rentals25)) or move_lock25(i): return
         before=snap10()
         spend_any26(movefee26(i))
+        transfer35(was,i)
         lease25=i
         moved25=day
         clock+=60
         water=clamp(water-8)
         fullness=clamp(fullness-6)
         place=home25()
+        room35()
         tab=0
         if i==0:
             homeroom="hall"

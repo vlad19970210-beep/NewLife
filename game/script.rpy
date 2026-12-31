@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.34.0-training"
+define config.version = "0.35.0-utilities"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -193,6 +193,7 @@ init python:
                 return
             tab = 0
             place = key
+            room35()
             home_sub = ""
             if key=="Квартира":
                 homeroom="hall"
@@ -318,6 +319,7 @@ init python:
             fullness=clamp(fullness+65)
             note="Пообедала в кафе."
         elif key == "wash":
+            room35()
             shower30()
             madeup = False
             wear13[11]=-1
@@ -473,7 +475,9 @@ init python:
             home_sub = ""
             home_bath_lock = home_bath_always_lock
             home_clothes_mode = False
+            power35()
             bill33()
+            renew35()
             place = previous if key in ("stay25","dorm_sleep") else home25()
             if lease25==0 and key not in ("stay25","dorm_sleep"):
                 homeroom="mine"
@@ -689,6 +693,7 @@ label body_loop:
 
 
 label home_kitchen31:
+    $ room35()
     $ kitchen_note31=""
     call screen kitchen31("home")
     jump daily
