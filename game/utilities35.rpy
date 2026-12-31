@@ -21,9 +21,14 @@ init python:
         return ""
 
     def plan_title35(key):
+        if key=="calls": return "Звонки и СМС"
         return "Мобильный безлимит" if key=="mobile" else rentals25[key][0]
 
+    def monthly_fee36(key):
+        return 800 if key=="calls" else 1200 if key=="mobile" else 900
+
     def quote35(key):
+        if key=="calls": return max(0,800-calls36//2)
         if key=="mobile":
             return max(0,1200-minutes35//12)
         return 900
@@ -36,14 +41,14 @@ init python:
             if clock+10>1260: return "До закрытия меньше 10 минут."
             if not can_afford26(bundles35[int(key[-1])][1]): return "Не хватает денег."
         else:
-            if key!="mobile" and key not in homes35(): return "Адрес недоступен."
+            if key not in ("mobile","calls") and key not in homes35(): return "Адрес недоступен."
             if key in contracts35: return "Уже подключено."
             if clock+30>1260: return "До закрытия меньше 30 минут."
             if bank26<quote35(key): return "Не хватает на счёте."
         return ""
 
     def buy_net35(key):
-        global receipt30,minutes35,bank26
+        global receipt30,minutes35,bank26,calls36,sms36
         reason=net_block35(key)
         if reason:
             receipt30=reason
@@ -59,6 +64,9 @@ init python:
             bank26-=price
             # shop passes the whole conversion discount to buy_subscription.
             credit=minutes35//12 if key=="mobile" else 0
+            if key=="calls":
+                credit=calls36//2
+                calls36=sms36=0
             if key=="mobile": minutes35=0
             date=u_date().day
             contracts35[key]=(date if date<=28 else 1,credit,0,day)
@@ -80,11 +88,11 @@ init python:
 
     def renew35():
         global bank26,netnote35
-        for key in homes35()+["mobile"]:
+        for key in homes35()+["mobile","calls"]:
             if key not in contracts35: continue
             date,credit,deadline,processed=contracts35[key]
             if processed>=day or (not deadline and u_date().day!=date): continue
-            fee=1200 if key=="mobile" else 900
+            fee=monthly_fee36(key)
             price=max(0,fee-credit)
             if deadline and day>deadline:
                 del contracts35[key]
@@ -108,8 +116,8 @@ init python:
         global electric35,minutes35
         if action in ("desk","photo"): return
         electric35+=0 if continued else 5
-        if action in ("cards","study","connect","cancel","tv"): electric35+=3
-        if action in ("study","connect","cancel") and access35()=="Мобильный пакет":
+        if action in ("cards","study","connect","cancel","tv","jobsearch"): electric35+=3
+        if action in ("study","connect","cancel","jobsearch") and access35()=="Мобильный пакет":
             minutes35=max(0,minutes35-n)
 
     def power35():
@@ -136,7 +144,7 @@ init python:
     def contract_line35(key):
         if key not in contracts35: return "Нет подписки"
         date,credit,deadline,processed=contracts35[key]
-        cost=max(0,(1200 if key=="mobile" else 900)-credit)
+        cost=max(0,monthly_fee36(key)-credit)
         if deadline: return "До %s · %d ₽"%(u_date(deadline).strftime("%d.%m"),cost)
         return "%d-го числа · %d ₽"%(date,cost)
 
