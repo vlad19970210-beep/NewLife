@@ -6,10 +6,11 @@ default counted38 = {}
 init python:
     def investment38(i):
         # The last sale price already contains all rooms completed before that sale.
+        if i==4: return 200000 if improved39 and not counted38.get(4) else 0
         return 50000*(len(repairs38.get(i,()))-counted38.get(i,0))
 
     def repair_reason38(i):
-        if i not in deeds26 or i in tenants37: return "Нужно своё жильё без арендаторов"
+        if i not in (1,2,3) or i not in deeds26 or i in tenants37: return "Нужно своё жильё без арендаторов"
         if place!="Магазин": return "Строительная фирма находится в магазине"
         if not 480<=clock<1260: return "Фирма открыта с 08:00 до 21:00"
         if open_date20(): return "Сначала заверши встречу"

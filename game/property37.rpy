@@ -37,7 +37,7 @@ init python:
         return clock+30<1440 and not open_date20()
 
     def buy_reason37(i):
-        if i not in (1,2,3) or i in deeds26: return "Уже куплено"
+        if i not in (1,2,3,4,5) or i in deeds26: return "Уже куплено"
         if due() or overdue26: return "Погаси задолженность"
         if bank26<price37(i): return "На счёт ещё %d ₽"%(price37(i)-bank26)
         if not available37(): return "Нужно 30 свободных минут"
@@ -53,15 +53,15 @@ init python:
         record26("Куплено · %s · со счёта −%d ₽. Начисленная аренда сохранена."%(rentals25[i][0],price37(i)))
 
     def estimate37(i):
-        if not vacant37(i) or i in estimates37 or not available37(): return
+        if not sale_ok39(i) or i in estimates37 or not available37(): return
         estimates37[i]=appraise38(i)
 
     def sell37(i,gross):
         global bank26
-        if not vacant37(i) or not available37() or i not in estimates37 or estimates37[i]!=gross: return
+        if not sale_ok39(i) or not available37() or i not in estimates37 or estimates37[i]!=gross: return
         amount=gross*95//100
         sale_prices37[i]=gross
-        counted38[i]=len(repairs38.get(i,()))
+        counted38[i]=int(improved39) if i==4 else len(repairs38.get(i,()))
         bank26+=amount
         deeds26.remove(i)
         contracts35.pop(i,None)
@@ -82,7 +82,7 @@ init python:
         record26("Появились отклики. Проверь предложения на компьютере.")
 
     def listing37(i,check=False):
-        if not vacant37(i) or pc_reason37(): return
+        if i not in (1,2,3) or not vacant37(i) or pc_reason37(): return
         if check:
             if ads37.get(i,0)<2 or i in quotes37: return
         elif i in ads37: return

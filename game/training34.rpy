@@ -23,7 +23,7 @@ init python:
         return 1+int(worn(5,"Спортивный"))+int(worn(8,"Кеды"))
 
     def ready34():
-        if place!=home25(): return "Для тренировки вернись домой."
+        if place!=home25() and not room_ready39(11): return "Для тренировки вернись домой."
         if gl_last<stam_limit()//5: return "Сил меньше 20% от максимума. Нужно отдохнуть."
         if fullness<5: return "Перед тренировкой нужно поесть."
         if water<5: return "Перед тренировкой нужно попить."
@@ -142,7 +142,7 @@ init python:
         i,n=pending[0]
         # QSP auto1..5 continue even after the initial 20% gate is crossed.
         k=moves34[i][0]
-        if place!=home25() or not attire34() or (k in sports33 and not stock30(k)) or clock+5*n>=1440 or gl_last<reserve34(i)*n:
+        if (place!=home25() and not room_ready39(11)) or not attire34() or (k in sports33 and not stock30(k)) or clock+5*n>=1440 or gl_last<reserve34(i)*n:
             receipt30="Продолжение недоступно. Проверь время, форму и запас сил."
             return
         perform34(i,n)

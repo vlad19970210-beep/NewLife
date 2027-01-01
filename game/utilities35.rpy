@@ -10,7 +10,7 @@ define bundles35 = ((300,80),(600,155),(1200,295),(3000,695))
 
 init python:
     def homes35():
-        return sorted(set(deeds26+([lease25] if lease25 else [])) - set(tenants37))
+        return sorted(set(deeds26+([lease25] if lease25 else [])) - set(tenants37) - ({4,5} if levels39[0]<2 else {4}))
 
     def access35():
         if place==home25():
@@ -79,7 +79,7 @@ init python:
         # A vacated rental is no longer a billable address. Owned homes keep their own access.
         if old==new or old in deeds26 or old not in contracts35: return
         contract=contracts35.pop(old)
-        if new and new not in contracts35:
+        if new and new!=4 and new not in contracts35:
             contracts35[new]=contract
             netnote35="Интернет перенесён · "+plan_title35(new)
         else:
@@ -153,7 +153,7 @@ screen services35():
         spacing 28
         vbox:
             xsize 575
-            spacing 7
+            spacing 4
             text "Интернет" size 23 color "#91e3cc" bold True
             text ("%s · резерв %d мин"%(access35() or "Нет сети",minutes35)) size 17
             text ("Магазин · %02d:%02d"%(clock//60,clock%60) if open30() else "Для покупки зайди в магазин с 08:00 до 21:00.") size 16 color "#efc388"

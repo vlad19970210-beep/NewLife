@@ -13,7 +13,7 @@ define jobs26 = (
     ("Стадион",10,14,25,24,"run",(1500,2150,3000),("Помощник судьи","Инструктор","Куратор соревнований"),
      "Две команды получили одинаковые номера. Как избежать путаницы?",
      ("Оставлю номера как есть.","Сверю заявки, заменю номера и обновлю протокол.","Запомню форму каждой команды."),1))
-define prices26 = (0,45000,80000,135000)
+define prices26 = (0,45000,80000,135000,150000,1500000)
 define loans26 = (5000,15000,30000)
 default employer26 = -1
 default grade26 = 0
@@ -274,10 +274,11 @@ init python:
                 record26("Предупреждение. Ещё одна неделя с пропусками приведёт к увольнению." if warning26 else "Норма смен выполнена. Началась новая рабочая неделя.")
                 if warning26: note+=" На работе вынесли предупреждение."
 
-screen economy26():
+screen economy26(initial39=0):
     style_prefix "edit"
     default address38=0
-    default panel26=0
+    default panel26=initial39
+    default view39=0
     default chosen29="city_diner_dishwasher"
     default candidate26=-1
     default page26=0
@@ -295,10 +296,12 @@ screen economy26():
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 12
-                for k26,name26 in enumerate(("Работа","Счета","Кредит","Недвижимость","Журнал","Вакансии")):
+                for k26,name26 in enumerate(("Работа","Счета","Кредит","Недвижимость","Журнал","Вакансии","За городом")):
                     textbutton name26 action [SetScreenVariable("panel26",k26),SetScreenVariable("address38",0),SetScreenVariable("candidate26",-1),SetScreenVariable("page26",0)] selected (panel26==k26) text_size 18
             text result26 size 17 color "#efd2a8" xmaximum 1100
-            if panel26==5:
+            if panel26==6:
+                use estate39(view39)
+            elif panel26==5:
                 use vacancies29(chosen29)
             elif panel26==0:
                 if employer26>=0:
@@ -391,7 +394,7 @@ screen economy26():
                     hbox:
                         spacing 20
                         textbutton "Открыть жильё" action Return("rent") text_size 18
-                        textbutton "Ремонт квартиры" action SetScreenVariable("address38",deeds26[0] if deeds26 else 0) sensitive bool(deeds26) text_size 18
+                        textbutton "Ремонт квартиры" action SetScreenVariable("address38",first_flat39()) sensitive bool(first_flat39()) text_size 18
             else:
                 hbox:
                     spacing 18

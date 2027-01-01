@@ -8,7 +8,7 @@ init python:
     def sewing_plan32():
         # One source of truth for screen sensitivity and action revalidation.
         plan={}
-        if place==home25() and stock30("sewing_kit"):
+        if (place==home25() or room_ready39(8)) and stock30("sewing_kit"):
             fabric=stock30("sewing_fabric")
             plan["practice"]=30
             if fabric and trinkets32<30: plan["make"]=30
@@ -102,7 +102,7 @@ screen sewing32():
         vbox:
             xsize 630
             spacing 10
-            if place==home25():
+            if place==home25() or room_ready39(8):
                 text "Работа дома" size 23 bold True
                 textbutton "Практика · 30 мин" action Function(sew32,"practice") sensitive ("practice" in plan32) text_size 19
                 text "Без расхода ткани. Опыт до уровня шитья 40." size 16 color "#bacdda"
