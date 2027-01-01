@@ -44,7 +44,7 @@ init python:
         assert not deeds26 and money==90000 and clock==480
         bank26=45000
         purchase_home26(1)
-        assert deeds26==[1] and bank26==0 and clock==510
+        assert deeds26==[1] and housing_stage28==4 and bank26==1500 and clock==510
 
     def tenant_test37():
         global day,clock,place
@@ -63,7 +63,7 @@ init python:
         assert 40500<=value<=49500
         sell37(1,value)
         sell37(1,value)
-        assert bank26==value*95//100 and not deeds26 and price37(1)==value
+        assert bank26==1500+value*95//100 and not deeds26 and price37(1)==value
         place="ВДНХ"
         day+=(5-u_weekday())%7
         clock=660
