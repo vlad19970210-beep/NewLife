@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.38.0-reading"
+define config.version = "0.39.0-estate"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -50,6 +50,7 @@ init python:
             return "Живу с родителями" if lease25==0 else "Дом родителей · без аренды"
         if i==lease25:
             return "Мой дом"
+        if i in (4,5): return property_line39(i)
         if i in deeds26:
             return "В собственности · переезд через «Жильё»"
         return "Аренда · %d ₽ в неделю · раздел «Жильё»"%(7*rentals25[i][2])
@@ -150,11 +151,13 @@ init python:
         # Код, действие, результат, причина блокировки.
         if place=="Квартира":
             return family_rows()
+        if place in (rentals25[4][0],site39()) and place!=home25():
+            return [("estate39","Загородная недвижимость","Покупка, работы и отдых","")]+rows25()
         if place!=home25():
             if places.index(place)>=24: return rows25()
             if places.index(place)>=7: return local24()
         if place == home25():
-            return [
+            return ([("estate39","Дом и участок","Комнаты и работы","")] if lease25>=4 else [])+[
                 ("kitchen31","Холодильник и плита","Продукты × %d · меню и питание"%food,""),
                 ("wash","Принять душ","30 мин   /   смывает пот",""),
                 ("rest","Отдохнуть","1 ч   /   +25 сил",""),
@@ -476,6 +479,7 @@ init python:
             home_bath_lock = home_bath_always_lock
             home_clothes_mode = False
             morning37()
+            complete39()
             reader_day38()
             expire38()
             power35()
@@ -557,8 +561,8 @@ label daily:
         jump daily
     if _return=="university27":
         jump university27
-    if _return=="economy26":
-        call screen economy26
+    if _return in ("economy26","estate39"):
+        call screen economy26(6 if _return=="estate39" else 0)
         if _return in places:
             $ act(_return)
         if _return!="rent":

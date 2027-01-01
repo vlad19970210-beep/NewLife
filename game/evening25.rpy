@@ -18,10 +18,12 @@ define -10 rentals25 = (
     ("Квартира",0,0,0,0),
     ("Студия у парка",6,700,1400,2),
     ("Лофт на Чистых",4,950,2600,4),
-    ("Апартаменты в Сити",5,1400,4900,6))
+    ("Апартаменты в Сити",5,1400,4900,6),
+    ("Дача у леса",1,0,0,0),
+    ("Загородная усадьба",3,0,0,0))
 define -9 extras25 = tuple(v[0] for v in nightlife25)+tuple(v[0] for v in rentals25[1:])
 define -9 areas25 = tuple(range(12))+tuple(v[1] for v in rentals25[1:])
-define -9 blurbs25 = tuple(v[7] for v in nightlife25)+("Тихая студия с окнами в парк.","Светлый лофт рядом с бульваром.","За панорамными окнами горят огни города.")
+define -9 blurbs25 = tuple(v[7] for v in nightlife25)+("Тихая студия с окнами в парк.","Светлый лофт рядом с бульваром.","За панорамными окнами горят огни города.","За садами начинается сосновый лес.","Подъездная дорога выходит к воротам участка.")
 default lease25 = 0
 default extra_paid25 = 0
 default premium25 = 0
@@ -54,6 +56,7 @@ init python:
             note+=" Аренда · %d из %d ₽."%(amount,bill)
 
     def move_lock25(i):
+        if home_reason39(i): return home_reason39(i)
         if i in tenants37: return "Сдано до "+u_date(tenants37[i]).strftime("%d.%m")
         if i==lease25: return "Здесь живу"
         if moved25==day: return "Завтра"
@@ -271,17 +274,18 @@ screen housing25():
         pos (40,30)
         xysize (1200,655)
         vbox:
-            spacing 18
+            spacing 9
             hbox:
                 spacing 45
-                text "Аренда жилья" size 30 bold True
+                text "Жильё" size 30 bold True
                 text ("%d ₽   ·   Долг %d ₽"%(money,due())) yalign 0.5 size 20 color "#efd2a8"
                 textbutton "К игре" action Return("back25")
             text ("Следующее списание · день %d · %d ₽ при текущей ставке"%(day+7-(day-1)%7,forecast25())) size 20 color "#91e3cc"
             text "Каждая ночь считается по своему тарифу. Переезд занимает час, плата за переезд списывается сразу. Можно вернуться в Бирюлёво бесплатно." size 16 xmaximum 1050
             for n25,h25 in enumerate(rentals25):
                 button:
-                    xysize (1110,92)
+                    xysize (1110,72)
+                    padding (12,6)
                     action Confirm("Вернуться к родителям? Переезд бесплатный." if n25==0 else "Переехать? Плата за переезд %d ₽. Аренда %d ₽ за ночь."%(movefee26(n25),rent26(n25)),Return(n25))
                     sensitive (not move_lock25(n25))
                     hbox:
@@ -292,7 +296,7 @@ screen housing25():
                             text zones24[h25[1]][0] size 17 color "#bacdda"
                         vbox:
                             xsize 430
-                            text ("Живу с родителями · без аренды" if n25==0 else "В собственности" if n25 in deeds26 else "%d ₽ за ночь · %d ₽ в неделю"%(rent26(n25),7*rent26(n25))) size 19
+                            text ("Живу с родителями · без аренды" if n25==0 else "Только покупка" if n25>=4 and n25 not in deeds26 else "В собственности" if n25 in deeds26 else "%d ₽ за ночь · %d ₽ в неделю"%(rent26(n25),7*rent26(n25))) size 19
                             text ("Настроение после сна дома +%d"%h25[4]) size 16 color "#91e3cc"
                         text (move_lock25(n25) or "Переезд · %d ₽"%movefee26(n25)) size 18 color "#efd2a8" yalign 0.5
 
