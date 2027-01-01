@@ -76,6 +76,12 @@ init python:
         if not available37(): return "Освободи полчаса до полуночи."
         return ""
 
+    def wait_ads37(i):
+        n=60-clock%60
+        if not vacant37(i) or ads37.get(i)!=1 or clock+n>=1440 or open_date20(): return
+        effort26(n,"inventory30")
+        record26("Появились отклики. Проверь предложения на компьютере.")
+
     def listing37(i,check=False):
         if not vacant37(i) or pc_reason37(): return
         if check:
@@ -132,7 +138,9 @@ screen property37():
                             textbutton "Оценить для продажи" sensitive available37() action Function(estimate37,i37) text_size 17
                         if i37 in quotes37:
                             textbutton ("Сдать · %d ₽"%quotes37[i37]) sensitive (place==home25() and not open_date20()) action Confirm("Сдать на месяц с оплатой наличными?",Function(sign37,i37,quotes37[i37])) text_size 17
+                        elif ads37.get(i37)==1:
+                            textbutton ("Дождаться откликов · %d мин"%(60-clock%60)) sensitive (clock<1380 and not open_date20()) action Function(wait_ads37,i37) text_size 17
                         elif i37 in ads37:
-                            textbutton ("Ожидание" if ads37[i37]<2 else "Проверить отклики") sensitive (not pc_reason37() and ads37[i37]>=2) action Function(listing37,i37,True) text_size 17
+                            textbutton "Проверить отклики" sensitive (not pc_reason37()) action Function(listing37,i37,True) text_size 17
                         else:
                             textbutton "Разместить объявление" sensitive (not pc_reason37()) action Function(listing37,i37) text_size 17

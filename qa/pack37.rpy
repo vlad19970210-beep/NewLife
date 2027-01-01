@@ -7,7 +7,8 @@ testcase pack37qa:
     click "Недвижимость"
     click "Разместить объявление"
     $ assert ads37[1]==1 and clock==540 and electric35==8
-    $ effort26(60,"inventory30")
+    click "Дождаться откликов"
+    $ assert clock==600 and ads37[1]>=2
     click "Проверить отклики"
     $ assert 16000<=quotes37[1]<=19000
     screenshot "property37"
