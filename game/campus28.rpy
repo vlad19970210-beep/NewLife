@@ -138,6 +138,9 @@ init python:
             cp_message="Утро в общежитии. "+u_head()
             if not cp_student(): cp_room="square"
             return
+        if key=="read" and not allow_read38(True):
+            cp_message=receipt30
+            return
         if not spend_any26(price): return
         if n: effort26(n,"campus")
         kind,_,arg=key.partition(":")

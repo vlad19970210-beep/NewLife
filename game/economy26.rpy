@@ -276,6 +276,7 @@ init python:
 
 screen economy26():
     style_prefix "edit"
+    default address38=0
     default panel26=0
     default chosen29="city_diner_dishwasher"
     default candidate26=-1
@@ -295,7 +296,7 @@ screen economy26():
             hbox:
                 spacing 12
                 for k26,name26 in enumerate(("Работа","Счета","Кредит","Недвижимость","Журнал","Вакансии")):
-                    textbutton name26 action [SetScreenVariable("panel26",k26),SetScreenVariable("candidate26",-1),SetScreenVariable("page26",0)] selected (panel26==k26) text_size 18
+                    textbutton name26 action [SetScreenVariable("panel26",k26),SetScreenVariable("address38",0),SetScreenVariable("candidate26",-1),SetScreenVariable("page26",0)] selected (panel26==k26) text_size 18
             text result26 size 17 color "#efd2a8" xmaximum 1100
             if panel26==5:
                 use vacancies29(chosen29)
@@ -383,8 +384,14 @@ screen economy26():
                     for amt26 in loans26:
                         textbutton ("%d ₽ на счёт · 5 × %d ₽ · вернуть %d ₽"%(amt26,amt26*11//50,amt26*11//10)) xsize 995 sensitive (not due() and amt26<=limit26()) action Confirm("Взять %d ₽? Вернуть %d ₽. Первый платёж в день %d."%(amt26,amt26*11//10,day+7),Function(borrow26,amt26)) text_size 19
             elif panel26==3:
-                use property37
-                textbutton "Открыть жильё" action Return("rent") text_size 18
+                if address38:
+                    use repair38(address38)
+                else:
+                    use property37
+                    hbox:
+                        spacing 20
+                        textbutton "Открыть жильё" action Return("rent") text_size 18
+                        textbutton "Ремонт квартиры" action SetScreenVariable("address38",deeds26[0] if deeds26 else 0) sensitive bool(deeds26) text_size 18
             else:
                 hbox:
                     spacing 18

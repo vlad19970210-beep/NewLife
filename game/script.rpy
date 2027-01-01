@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.37.0-property"
+define config.version = "0.38.0-reading"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -476,6 +476,8 @@ init python:
             home_bath_lock = home_bath_always_lock
             home_clothes_mode = False
             morning37()
+            reader_day38()
+            expire38()
             power35()
             bill33()
             renew35()
@@ -533,6 +535,7 @@ init python:
 label start:
     call screen editor
     $ settle()
+    $ seed_reader38()
     $ setup_kitchen31()
     jump daily
 

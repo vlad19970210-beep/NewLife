@@ -54,15 +54,14 @@ init python:
 
     def estimate37(i):
         if not vacant37(i) or i in estimates37 or not available37(): return
-        delta=renpy.random.randint(-10,10)
-        value=price37(i)
-        estimates37[i]=value+(1 if delta>=0 else -1)*(value*abs(delta)//100)
+        estimates37[i]=appraise38(i)
 
     def sell37(i,gross):
         global bank26
         if not vacant37(i) or not available37() or i not in estimates37 or estimates37[i]!=gross: return
         amount=gross*95//100
         sale_prices37[i]=gross
+        counted38[i]=len(repairs38.get(i,()))
         bank26+=amount
         deeds26.remove(i)
         contracts35.pop(i,None)

@@ -11,13 +11,14 @@ init python:
         n=min(cp_pages,(70 if science else 80)+renpy.random.randint(0,40)+academic*(10 if science else 5))
         cp_pages-=n
         if science: gl_gain("intel",renpy.random.randint(3,6))
-        mood=clamp(mood+(1 if cp_pages else 2))
+        mood=clamp(mood+(10 if profile_traits.get("bookworm" if cp_book=="Приключения" else "bookworm_exp",0) else 5))
         if not cp_pages: finished37+=1
         return "За час прочитано страниц · %d."%n+(" Книга окончена. Верни её в кампус." if not cp_pages else "")
 
     def read37():
         global receipt30
         if not cp_book or cp_pages<=0 or clock+60>=1440 or open_date20() or place!=home25(): return
+        if not allow_read38(True): return
         effort26(60,"inventory30")
         receipt30=pages_read37()
 
@@ -43,8 +44,12 @@ init python:
 
 screen books37():
     vbox:
-        spacing 10
-        text ("Библиотека кампуса · прочитано с версии 0.37 · %d"%finished37) size 22 color "#91e3cc"
+        spacing 7
+        hbox:
+            spacing 18
+            text ("Прочитано книг · %d"%finished37) size 20 color "#91e3cc"
+            text reading_status38() size 17
+            textbutton "Клиника" action [SetScreenVariable("section30","clinic"),SetScreenVariable("doc38",0)] text_size 16 padding (8,2)
         text "Одна книга на 14 дней. Дальше по 50 ₽ за каждый день до возврата." size 17
         if cp_debt():
             text ("Штраф · %d ₽"%cp_debt()) size 18 color "#efc388"
