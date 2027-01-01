@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.39.0-estate"
+define config.version = "0.40.0-auto"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -181,7 +181,7 @@ init python:
         return [("walk","Пройтись у пруда","1 ч   /   отдых на воздухе",""),
                 ("sit","Посидеть на скамейке","30 мин   /   +10 сил","")]
 
-    def act(key):
+    def act(key,bycar=False):
         global day, clock, money, food, gl_last, gl_sleep, fullness, mood, sweat, health, place, shifts, paid, note, strain
         global gigs, last_job, album, album2_28, exhibition28, water, madeup, tab, homeroom, home_done, home_late, class_day, home_sub, home_bath_lock, home_clothes_mode, home_sew_progress, home_sew_done, home_sew_gifts
         if key.startswith("mirror_mk_") and key[-1].isdigit() and stock30("cosmetics")<min(3,int(key[-1])-1):
@@ -190,7 +190,8 @@ init python:
         if key in ("wine25","table25"):
             special25(key)
             return
-        travel=trip24(key) if key in places else 0
+        travel=(drive_time40(key) if bycar else trip24(key)) if key in places else 0
+        if bycar and not depart40(key): return
         if key in places:
             if key == place or clock+travel>=1440:
                 return
@@ -260,7 +261,7 @@ init python:
         extra(key)
         fullness = clamp(fullness - minutes // 30 * 3)
         sweat = clamp(sweat + sweat30(minutes // 30 * 2))
-        if key in places:
+        if key in places and not bycar:
             gl_last = max(0,gl_last - travel_cost())
         if key == "gig":
             dcheck = location_dresscode_check("Квартира" if place==home25() else "club" if venue25() and venue25()[1] in ("club","private") else place)
@@ -450,6 +451,9 @@ init python:
         if travel:
             arrival24()
             outside301()
+            if bycar:
+                note=("За рулём · %d мин · осталось %d л. "%(travel,fuel40))+("Нужен ремонт. " if wreck40 else "")+note
+                receipt40("Поездка · %s · %d мин · −1 л."%(place,travel))
         if key=="visit24": visit24()
         h_ms=sync_housing_milestones28()
         if h_ms: note=(note+" "+h_ms).strip()
@@ -473,6 +477,7 @@ init python:
                 mark_late18()
             clear301()
             day += 1
+            if u_weekday()==0: offers40.clear()
             u_advance()
             clock = home_alarm_next(day) if (lease25==0 and key=="sleep") else 480
             home_sub = ""
@@ -563,6 +568,8 @@ label daily:
         jump university27
     if _return in ("economy26","estate39"):
         call screen economy26(6 if _return=="estate39" else 0)
+        if _return=="garage40":
+            jump garage_loop40
         if _return in places:
             $ act(_return)
         if _return!="rent":
@@ -593,14 +600,7 @@ label daily:
             jump mind_loop
         jump daily
     if _return=="map24":
-        call screen map24
-        if isinstance(_return, tuple):
-            $ selected11=_return[1]
-            $ socialpage=0
-            jump social_loop
-        if _return:
-            $ act(_return)
-        jump daily
+        jump route_map40
     if _return=="news24":
         call screen news24
         jump daily
@@ -629,6 +629,8 @@ label daily:
         call screen home_laptop
         if _return == "economy26":
             call screen economy26
+            if _return=="garage40":
+                jump garage_loop40
             if _return in places:
                 $ act(_return)
             if _return == "rent":

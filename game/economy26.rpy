@@ -293,6 +293,7 @@ screen economy26(initial39=0):
                 spacing 28
                 text "Карьера и банк" size 28 bold True color "#91e3cc"
                 text ("День %d · %02d:%02d    Кошелёк %d ₽    Счёт %d ₽"%(day,clock//60,clock%60,money,bank26)) size 19 yalign 0.5
+                textbutton "Автомобили" action Return("garage40") text_size 17
                 textbutton "К игре" action Return("back")
             hbox:
                 spacing 12

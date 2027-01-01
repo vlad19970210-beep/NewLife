@@ -189,7 +189,11 @@ screen map24():
     add Solid("#0d1722")
     text "Москва" pos (38,24) size 35 bold True
     text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) pos (247,36) size 20 color "#adc6d0"
+    textbutton "Автомобили" pos (900,23) action Return("garage40") text_size 17
     textbutton "К игре" pos (1110,23) action Return(None)
+    if car40:
+        $ why40=drive_block40(places[dest])
+        textbutton (why40 or "За рулём · %d мин · 1 л"%drive_time40(places[dest])) pos (847,680) xsize 389 action Return(("drive40",places[dest])) sensitive (not why40) text_size 16 padding (9,5)
     fixed:
         pos (34,89)
         xysize (780,586)
