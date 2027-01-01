@@ -54,6 +54,7 @@ init python:
             note+=" Аренда · %d из %d ₽."%(amount,bill)
 
     def move_lock25(i):
+        if i in tenants37: return "Сдано до "+u_date(tenants37[i]).strftime("%d.%m")
         if i==lease25: return "Здесь живу"
         if moved25==day: return "Завтра"
         if clock+60>=1440: return "Поздно"
@@ -67,6 +68,7 @@ init python:
         if i not in range(len(rentals25)) or move_lock25(i): return
         before=snap10()
         spend_any26(movefee26(i))
+        clear_listing37(i)
         transfer35(was,i)
         lease25=i
         moved25=day

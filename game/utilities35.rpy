@@ -10,7 +10,7 @@ define bundles35 = ((300,80),(600,155),(1200,295),(3000,695))
 
 init python:
     def homes35():
-        return sorted(set(deeds26+([lease25] if lease25 else [])))
+        return sorted(set(deeds26+([lease25] if lease25 else [])) - set(tenants37))
 
     def access35():
         if place==home25():
@@ -122,7 +122,7 @@ init python:
 
     def power35():
         global electric35,powerday35,powernote35,bank26
-        if powerday35==day or u_date().day!=25 or not deeds26: return
+        if powerday35==day or u_date().day!=25 or not deeds26 or not homes35(): return
         powerday35=day
         count=len(homes35())
         # bank checks the original balance before the random 2000..2100 reassessment.

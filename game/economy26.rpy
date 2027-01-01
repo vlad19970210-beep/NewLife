@@ -126,13 +126,6 @@ init python:
             next26=payment26=overdue26=0
         record26("Погашение кредита −%d ₽. Осталось %d ₽."%(amount,balance26))
 
-    def purchase_home26(i):
-        if i not in (1,2,3) or i in deeds26 or funds26()<prices26[i] or due() or overdue26: return
-        debit26(prices26[i])
-        deeds26.append(i)
-        sync_housing_milestones28()
-        record26("Куплено жильё · %s, −%d ₽. Начисленная аренда сохранена."%(rentals25[i][0],prices26[i]))
-
     def effort26(minutes,key,cost=0):
         global clock,water,fullness,gl_last,sweat
         before=snap10()
@@ -390,20 +383,7 @@ screen economy26():
                     for amt26 in loans26:
                         textbutton ("%d ₽ на счёт · 5 × %d ₽ · вернуть %d ₽"%(amt26,amt26*11//50,amt26*11//10)) xsize 995 sensitive (not due() and amt26<=limit26()) action Confirm("Взять %d ₽? Вернуть %d ₽. Первый платёж в день %d."%(amt26,amt26*11//10,day+7),Function(borrow26,amt26)) text_size 19
             elif panel26==3:
-                text ("Доступно для покупки · %d ₽"%funds26()) size 22 color "#91e3cc" bold True
-                text "Купленное жильё не требует аренды и платы за переезд. Уже начисленные ночи сохраняются. Чтобы сменить адрес, открой «Жильё»." size 17 xmaximum 1080
-                for prop26 in (1,2,3):
-                    $ price26=prices26[prop26]
-                    $ locked26="В собственности" if prop26 in deeds26 else "Погаси задолженность" if due() or overdue26 else "Не хватает %d ₽"%(price26-funds26()) if funds26()<price26 else ""
-                    button:
-                        xysize (1080,79)
-                        action Confirm("Купить «%s» за %d ₽? Продажа не предусмотрена."%(rentals25[prop26][0],price26),Function(purchase_home26,prop26))
-                        sensitive (not locked26)
-                        hbox:
-                            spacing 20
-                            text rentals25[prop26][0] xsize 345 size 19
-                            text ("%d ₽"%price26) xsize 200 size 19 color "#efd2a8"
-                            text (locked26 or "Купить") size 18
+                use property37
                 textbutton "Открыть жильё" action Return("rent") text_size 18
             else:
                 hbox:
