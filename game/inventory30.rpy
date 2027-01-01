@@ -226,6 +226,7 @@ init python:
             return
         if k in care301: return care_action301(k)
         if k in ("tech_washing_machine","laundry_soap"): return wash301("home")
+        if k.startswith("mag_") and not allow_read38(False): return
         title,n,qty,_=row
         if qty and k!="dish_soap" and not change30(k,-qty): return
         if n: effort26(n,"inventory30")
@@ -284,6 +285,7 @@ screen shop30(browse=False):
     default queue34=()
     default active_device35=""
     default page33="media"
+    default doc38=0
     default section30="food" if browse else "bag"
     key "game_menu" action Return("exit")
     add Solid("#0d1722")
@@ -309,7 +311,9 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        if section30=="books":
+        if section30=="clinic":
+            use clinic38(doc38)
+        elif section30=="books":
             use books37
         elif section30=="equipment":
             use equipment33(page33,slot_index34,queue34,active_device35)
@@ -323,10 +327,11 @@ screen shop30(browse=False):
                 if section30=="bag":
                     fixed:
                         xysize (1130,24)
-                        textbutton "Книги" xpos 1048 action SetScreenVariable("section30","books") text_size 17 padding (10,2)
-                        textbutton "Техника и спорт" xpos 655 action [SetScreenVariable("section30","equipment"),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] text_size 17 padding (10,2)
-                        textbutton "Шитьё и продажа" xpos 860 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
-                        text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
+                        textbutton "Клиника" xpos 1015 action SetScreenVariable("section30","clinic") text_size 17 padding (10,2)
+                        textbutton "Книги" xpos 920 action SetScreenVariable("section30","books") text_size 17 padding (10,2)
+                        textbutton "Техника и спорт" xpos 545 action [SetScreenVariable("section30","equipment"),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] text_size 17 padding (10,2)
+                        textbutton "Шитьё и продажа" xpos 740 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
+                        text ("Сытость %d · вода %d · грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
                 else:
                     fixed:
                         xysize (1130,24)
