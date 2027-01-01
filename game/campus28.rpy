@@ -85,8 +85,8 @@ init python:
                 if key.startswith("lib"): add(key,u_title(u_courses()[int(key[-1])]),30)
             add("walk","Пройтись между стеллажами",15)
             if cp_book: add("return","Вернуть книгу")
-            elif cp_fine: add("fine","Оплатить долг",0,cp_fine)
-            else:
+            if cp_debt(): add("fine","Оплатить долг",0,cp_debt())
+            elif not cp_book:
                 for title in cp_titles: add("loan:"+title,"Взять · "+title)
         elif cp_room=="cafe":
             for i,(name,price,n,*_) in enumerate(cp_menu): add("meal:"+str(i),name,n,price)
@@ -173,19 +173,19 @@ init python:
             money-=1100
             bank26+=1000
         elif kind=="loan":
+            global total37
             cp_book,cp_pages,cp_due=arg,renpy.random.randint(400,600),day+14
+            total37=cp_pages
             cp_message="Книга выдана на две недели. Просрочка стоит 50 ₽ в день."
         elif key=="return":
+            total37=0
             cp_fine=cp_debt()
             cp_book,cp_pages,cp_due="",0,0
-        elif key=="fine": cp_fine=0
+        elif key=="fine":
+            cp_fine=0
+            if cp_book: cp_due=day
         elif key=="read":
-            science=cp_book=="Естествознание"
-            cp_pages=max(0,cp_pages-(70 if science else 80)-renpy.random.randint(0,40))
-            if not cp_pages:
-                if science: gl_gain("intel",renpy.random.randint(3,6))
-                cp_message="Книга прочитана."
-            mood=clamp(mood+(1 if cp_pages else 2))
+            cp_message=pages_read37()
         elif key=="walk": cp_message="За стеллажом студентка устроилась с книгой прямо на полу."
         elif key in ("tv","rest"): mood=clamp(mood+(2 if key=="tv" else 1))
         elif key=="snack":

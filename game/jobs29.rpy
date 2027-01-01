@@ -53,6 +53,7 @@ init python:
         global checked29,note
         if checked29>=day: return
         checked29=day
+        mail_morning37()
         k=contract29()
         if k and hired29[k]<day-1 and duty29(k,day-1) and days29.get(k,0)<day-1:
             misses29[k]=misses29.get(k,0)+1
@@ -185,12 +186,15 @@ screen vacancies29(chosen29):
             spacing 3
             for key29,row29 in j29.items():
                 textbutton (row29[0]+("   ✓" if key29 in hired29 else "")) action SetScreenVariable("chosen29",key29) selected (chosen29==key29) xsize 350 padding (11,3) text_size 17
+            textbutton "Доставка почты" action SetScreenVariable("chosen29","mail") selected (chosen29=="mail") xsize 350 padding (11,3) text_size 17
             textbutton "Курсы секретарей" action SetScreenVariable("chosen29","course") selected (chosen29=="course") xsize 350 padding (11,3) text_size 17
         vbox:
             spacing 10
-            $ dest29="Коворкинг" if chosen29=="course" else j29[chosen29][1]
+            $ dest29="ВДНХ" if chosen29=="mail" else "Коворкинг" if chosen29=="course" else j29[chosen29][1]
             text ("%s   ·   %s   ·   %s"%(weekdays[u_weekday()],u_date().strftime("%d.%m"),place)) size 18 color "#efc388"
-            if chosen29==maid36:
+            if chosen29=="mail":
+                use mail37
+            elif chosen29==maid36:
                 use hotel36
             elif chosen29=="course":
                 text "Секретарское дело" size 23 bold True color "#91e3cc"

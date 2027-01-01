@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.36.0-phone"
+define config.version = "0.37.0-property"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -475,6 +475,7 @@ init python:
             home_sub = ""
             home_bath_lock = home_bath_always_lock
             home_clothes_mode = False
+            morning37()
             power35()
             bill33()
             renew35()

@@ -309,7 +309,9 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        if section30=="equipment":
+        if section30=="books":
+            use books37
+        elif section30=="equipment":
             use equipment33(page33,slot_index34,queue34,active_device35)
         elif section30=="sewing":
             use sewing32
@@ -321,6 +323,7 @@ screen shop30(browse=False):
                 if section30=="bag":
                     fixed:
                         xysize (1130,24)
+                        textbutton "Книги" xpos 1048 action SetScreenVariable("section30","books") text_size 17 padding (10,2)
                         textbutton "Техника и спорт" xpos 655 action [SetScreenVariable("section30","equipment"),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] text_size 17 padding (10,2)
                         textbutton "Шитьё и продажа" xpos 860 action SetScreenVariable("section30","sewing") text_size 17 padding (10,2)
                         text ("Мои вещи   ·   сытость %d   ·   вода %d   ·   грязных тарелок %d"%(fullness,water,dirty30)) size 19 color "#91e3cc"
