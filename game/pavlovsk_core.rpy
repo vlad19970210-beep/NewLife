@@ -20,6 +20,10 @@ label pavlovsk_main:
                     return
         "Озеро":
             jump pav_lake_pure
+        "18+":
+            jump pavlovsk_18plus_main
+        "Финал":
+            jump pav_finish_pure
         "Уйти":
             return
     return
