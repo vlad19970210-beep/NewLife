@@ -1,7 +1,7 @@
-name: NewLife 0.47.2 Windows
+name: NewLife 0.48.0 Windows
 on:
   push:
-    branches: [hotfix/0.47.2]
+    branches: [release/0.48]
 permissions:
   contents: read
 jobs:
@@ -59,7 +59,7 @@ jobs:
         run: ./qa/windows.ps1 meals
       - uses: actions/upload-artifact@v4
         with:
-          name: NewLife-0.47.2-Windows
+          name: NewLife-0.48.0-Windows
           path: ${{ runner.temp }}/dist/*-win.zip
           if-no-files-found: error
           compression-level: 0

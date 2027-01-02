@@ -26,6 +26,18 @@ testcase sewing32qa:
     click "Продать один гобелен"
     $ assert money==cash32+1300 and not tapestries32 and buyer32==2
     $ batch_check32()
+    $ setup_mend48()
+    click "Одежда"
+    click "Шитьё"
+    click "Перешить вещь"
+    $ assert size46[1]==hips46() and stock30("sewing_fabric")==1 and clock==1290
+    $ mend48_action(1,"resize")
+    $ assert stock30("sewing_fabric")==1 and clock==1290
+    click "Шитьё"
+    screenshot "repair48"
+    click "Ремонт из списка"
+    $ assert clock==1320 and money==cash32+4300
+    $ verify_mend48()
     screenshot "sewing_complete"
 
 init python:
@@ -68,3 +80,27 @@ init python:
         assert ledger26[0]==(day,1260,receipt30) and ledger26[1:]==entries[:59]
         sew32("all")
         assert money==cash32+4300 and clock==1260
+
+    def setup_mend48():
+        global place
+        place=home25()
+        change30("sewing_fabric",2-stock30("sewing_fabric"))
+        size46[1]=hips46()+9
+        size46[2]=hips46()-8
+        strength46[1]=100
+        strength46[2]=0
+        unwanted46.add(2)
+        dirt301[-2]=17
+        assert rating("sewng")>=60 and blocked48(2,"resize") and blocked48(1,"list")
+        assert [repair_divisor48(60,n,False) for n in (14,15,29,30)]==[3,6,6,0]
+        assert [repair_divisor48(60,n,True) for n in (29,30)]==[3,0]
+        renpy.restart_interaction()
+
+    def verify_mend48():
+        if 2 in strength46:
+            assert stock30("sewing_fabric")==0 and strength46[2] in (41250,20625)
+            assert dirt301[-2]==17 and 2 in unwanted46
+        else:
+            assert stock30("sewing_fabric")==4 and 2 not in size46 and 2 not in unwanted46 and -2 not in dirt301
+        mend48_action(2,"card")
+        assert clock==1320 and strength46[1]==100

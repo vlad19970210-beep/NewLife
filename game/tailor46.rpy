@@ -56,14 +56,18 @@ init python:
     def bundle46():
         return [i for i in strength46 if i in unwanted46 and i!=worn46]
 
-    def remove46(i,batch=False):
-        global money
-        if i not in strength46 or i==worn46: return 0
-        amount=resale46(strength46.pop(i),batch)
-        money+=amount
+    def discard48(i):
+        strength46.pop(i,None)
         size46.pop(i,None)
         unwanted46.discard(i)
         dirt301.pop(-i,None)
+
+    def remove46(i,batch=False):
+        global money
+        if i not in strength46 or i==worn46: return 0
+        amount=resale46(strength46[i],batch)
+        discard48(i)
+        money+=amount
         return amount
 
     def dress46(i):
@@ -180,4 +184,8 @@ screen wardrobe46(page_number46):
                 text ("%d см · прочность %d · грязь %d"%(size46[idx46],strength46[idx46],dirt301.get(-idx46,0))) xpos 232 xsize 390 size 16 yalign 0.5
                 textbutton ("Снять" if idx46==worn46 else "Надеть") xpos 632 action Function(dress46,idx46) text_size 16 padding (10,6)
                 if idx46!=worn46:
-                    textbutton ("Вернуть в шкаф" if idx46 in unwanted46 else "В ненужные") xpos 825 action Function(mark46,idx46) text_size 16 padding (10,6)
+                    textbutton ("Вернуть в шкаф" if idx46 in unwanted46 else "В ненужные") xpos 764 action Function(mark46,idx46) text_size 16 padding (10,6)
+                    if strength46[idx46]<=0 or abs(size46[idx46]-hips46())>8:
+                        textbutton "Шитьё" xpos 985 action Show("mend48", item48=idx46) text_size 16 padding (10,6)
+        if not size46:
+            text "В шкафу нет рыночных нарядов." size 18
