@@ -1,7 +1,7 @@
-name: NewLife 0.47.2 Windows
+name: NewLife 0.48.0 Windows
 on:
   push:
-    branches: [hotfix/0.47.2]
+    branches: [release/0.48]
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,8 @@ jobs:
         run: ./qa/windows.ps1 sdk
       - name: Lint and package
         run: ./qa/windows.ps1 package
+      - name: Run sewing test in NewLife.exe
+        run: ./qa/windows.ps1 sewing
       - name: Run Arthur, tailor and resale tests in NewLife.exe
         run: ./qa/windows.ps1 arthur
       - name: Run wardrobe pagination in NewLife.exe
@@ -51,15 +53,13 @@ jobs:
         run: ./qa/windows.ps1 training
       - name: Run equipment test in NewLife.exe
         run: ./qa/windows.ps1 equipment
-      - name: Run sewing test in NewLife.exe
-        run: ./qa/windows.ps1 sewing
       - name: Run inventory regression in NewLife.exe
         run: ./qa/windows.ps1 inventory
       - name: Run kitchen regression in NewLife.exe
         run: ./qa/windows.ps1 meals
       - uses: actions/upload-artifact@v4
         with:
-          name: NewLife-0.47.2-Windows
+          name: NewLife-0.48.0-Windows
           path: ${{ runner.temp }}/dist/*-win.zip
           if-no-files-found: error
           compression-level: 0
