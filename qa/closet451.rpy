@@ -37,4 +37,7 @@ testcase closet451:
     click "Отменить"
     click "К игре"
     $ assert funds26()==cash451 and tuple(wear13)==worn451
+    click "Образ"
+    $ assert tuple(renpy.get_screen("active_hud").scope["_layers"])==worn451
+    click "Закрыть образ"
     screenshot "closet_complete"
