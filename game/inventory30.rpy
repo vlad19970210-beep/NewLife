@@ -328,7 +328,7 @@ screen shop30(browse=False):
         xysize (1208,423)
         padding (18,16)
         if section30=="wardrobe46":
-            use wardrobe46
+            use wardrobe46(closetpage46)
         elif section30=="owned44":
             use owned_view44
         elif section30=="goods44":

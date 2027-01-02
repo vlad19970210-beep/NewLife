@@ -130,9 +130,9 @@ init python:
             note41="Подогнано вещей · %d. Оплачено %d ₽."%(len(ids),price)
         if price or k.startswith("sell") or k=="batch": record26(note41)
 
-screen wardrobe46():
+screen wardrobe46(page_number46):
     $ last46=max(0,(len(size46)-1)//7)
-    $ sheet46=min(last46,closetpage46)
+    $ sheet46=min(last46,page_number46)
     vbox:
         spacing 5
         hbox:
