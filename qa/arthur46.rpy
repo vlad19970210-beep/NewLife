@@ -26,7 +26,9 @@ testcase arthur46qa:
     click "Предыдущая страница"
     click "Брючный комплект №01"
     $ assert money==9750 and strength46[1]==123750
+    $ back68=clock
     click "Вернуться на рынок"
+    $ assert clock==back68+6
     click "Уйти с рынка"
     click "К игре"
     click "Инвентарь"
