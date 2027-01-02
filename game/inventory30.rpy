@@ -311,7 +311,11 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        if section30=="clinic":
+        if section30=="owned44":
+            use owned_view44
+        elif section30=="goods44":
+            use stock_view44
+        elif section30=="clinic":
             use clinic38(doc38)
         elif section30=="books":
             use books37
@@ -327,6 +331,7 @@ screen shop30(browse=False):
                 if section30=="bag":
                     fixed:
                         xysize (1130,24)
+                        textbutton "Покупки" xpos 410 action SetScreenVariable("section30","goods44") text_size 17 padding (10,2)
                         textbutton "Клиника" xpos 1015 action SetScreenVariable("section30","clinic") text_size 17 padding (10,2)
                         textbutton "Книги" xpos 920 action SetScreenVariable("section30","books") text_size 17 padding (10,2)
                         textbutton "Техника и спорт" xpos 545 action [SetScreenVariable("section30","equipment"),SetScreenVariable("active_device35",""),SetScreenVariable("queue34",())] text_size 17 padding (10,2)

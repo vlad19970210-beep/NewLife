@@ -49,6 +49,8 @@ screen books37():
             spacing 18
             text ("Прочитано книг · %d"%finished37) size 20 color "#91e3cc"
             text reading_status38() size 17
+            if place==home25():
+                textbutton "Свои книги" action [Function(open_books44),SetScreenVariable("section30","owned44")] text_size 16 padding (8,2)
             textbutton "Клиника" action [SetScreenVariable("section30","clinic"),SetScreenVariable("doc38",0)] text_size 16 padding (8,2)
         text "Одна книга на 14 дней. Дальше по 50 ₽ за каждый день до возврата." size 17
         if cp_debt():
