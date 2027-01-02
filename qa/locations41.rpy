@@ -5,6 +5,7 @@ testcase locations41qa:
     $ setup41qa()
     click "Карта Москвы"
     click "Санкт-Петербург"
+    $ assert choices41()["metro"][4], (node41,clock,choices41())
     click "Станция метро"
     click "Подойти к билетному автомату"
     click "Проездной · 7 дн."

@@ -247,25 +247,26 @@ screen routes41():
     text ("День %d   ·   %02d:%02d   ·   наличные %d ₽   ·   банк %d ₽"%(day,clock//60,clock%60,money,bank26)) pos (360,35) size 19
     textbutton "К игре" pos (1100,22) action Return(None)
     text name41(node41) pos (54,88) size 34 bold True
-    viewport:
+    vbox:
         pos (54,155)
-        xysize (1170,535)
-        mousewheel True
-        draggable True
-        scrollbars "vertical"
-        vbox:
-            spacing 7
-            xsize 1110
-            if node41[0]=="casino":
-                text ("Фишки · %d     Ставка · %d"%(chips41,stake41)) size 21 color "#f5cf94"
-            if node41[0]=="metro" and day<until41:
-                text ("Проездной действует ещё %d дн."%(until41-day)) size 20 color "#91e3cc"
-            if note41:
-                text note41 size 20 color "#c5d6e7" xmaximum 1070
-            if open_date20():
-                text "Сначала заверши встречу." size 20
-            for key41,row41 in choices41().items():
-                textbutton row41[0] action Return((node41,key41)) sensitive row41[4] xsize 1060 padding (16,8) text_size 20
+        xsize 1170
+        spacing 12
+        if node41[0]=="casino":
+            text ("Фишки · %d     Ставка · %d"%(chips41,stake41)) size 21 color "#f5cf94"
+        if node41[0]=="metro" and day<until41:
+            text ("Проездной действует ещё %d дн."%(until41-day)) size 20 color "#91e3cc"
+        if note41:
+            text note41 size 20 color "#c5d6e7" xmaximum 1070
+        if open_date20():
+            text "Сначала заверши встречу." size 20
+        $ rows41=list(choices41().items())
+        hbox:
+            spacing 20
+            for column41 in (rows41[:7],rows41[7:]):
+                vbox:
+                    spacing 7
+                    for key41,row41 in column41:
+                        textbutton (row41[0]) action Return((node41,key41)) sensitive (row41[4]) xsize 558 padding (12,8) text_size 19
 
 label travel41:
     call screen routes41
