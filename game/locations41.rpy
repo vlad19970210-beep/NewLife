@@ -52,6 +52,7 @@ init python:
         if pair not in names41:
             extra=title42(pair)
             if extra: return extra
+        if pair in titles43: return titles43[pair]
         loc,arg=pair
         if loc=="metro":
             return ("Билетный автомат · " if arg.endswith("_tickets") else "Метро · ")+stations41[arg.split("_")[0]][0]
@@ -83,9 +84,10 @@ init python:
             if price: caption+=" · %d ₽"%price
             rows[key]=(caption,target or node41,minutes,price,allowed and clock+minutes<1440 and can_afford26(price) and not open_date20())
         if pending41:
-            add("continue",pending41,("casino","roulette_bet1") if loc=="casino" and arg=="roulette_result" else None,1 if loc=="casino" and arg in ("roulette_result","cashier") else 0)
+            add("continue",pending41,("casino","roulette_bet1") if loc=="casino" and arg=="roulette_result" else None,1 if node41==work43 or (loc=="casino" and arg in ("roulette_result","cashier")) else 0)
             return rows
         options42(add)
+        options43(add)
         for a,b,out,back in walks41:
             if node41==a: add(b,name41(b),b,out)
             if node41==b: add(a,name41(a),a,back)
@@ -182,6 +184,9 @@ init python:
                 return
         if key=="continue" and exit_chance42 and exit42(): return
         note41=pending41=""
+        if str(key).startswith("p43_"):
+            perform43(key[4:],target,n,price,value)
+            return
         if key in ("drive","secretary"):
             if key=="drive": course40(lessons40,True)
             else: train29(True)
@@ -285,6 +290,9 @@ label travel41:
         return
     $ origin41,action41=_return
     $ value41=None
+    if action41 in ("p43_normal","p43_better"):
+        $ raw41=renpy.input("На сколько дней ты хочешь остановиться?",allow="0123456789",length=9)
+        $ value41=int(raw41 or "0")
     if action41=="exit" and chips41:
         menu:
             "У тебя остались фишки."

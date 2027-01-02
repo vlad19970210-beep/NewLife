@@ -13,9 +13,11 @@ init python:
         else:
             receipt30="Подходящих новых объявлений нет."
 
-    def hotel_lock36(action):
+    def hotel_lock36(action,local43=False):
         if open_date20(): return "Заверши встречу."
-        if place!=j29[maid36][1]: return "Нужно приехать в отель."
+        if local43:
+            if node41!=(desk43 if action=="collect" else lobby43): return "Нужно приехать в отель."
+        elif place!=j29[maid36][1]: return "Нужно приехать в отель."
         active=maid36 in hired29
         if action=="collect":
             return "" if wages29.get(maid36,0)>0 else "Нет начислений."
@@ -31,9 +33,9 @@ init python:
             return "" if 720<=clock<840 else "Менеджер принимает с 12:00 до 14:00."
         return "Сначала пройди предыдущий этап."
 
-    def hotel36_action(action):
+    def hotel36_action(action,local43=False):
         global hotel_step36,hotel_rank36,hotel_tips36,money,mood,sweat,hotel_office36
-        if hotel_lock36(action): return
+        if hotel_lock36(action,local43): return
         if action=="poster":
             effort26(1,"job29")
             hotel_step36=1
