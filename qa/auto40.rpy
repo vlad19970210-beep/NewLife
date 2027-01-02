@@ -25,6 +25,7 @@ testcase auto40qa:
     if screen "patrol_choice40":
         click "Дать взятку"
     $ arrival40qa()
+    $ night42qa()
     click "Карьера и банк"
     click "Автомобили"
     click "АЗС и сервис"
@@ -35,6 +36,15 @@ testcase auto40qa:
     click "Осмотреть"
     $ second40qa()
     click "Моя машина"
+    $ dealer_setup42qa()
+    click "Оценить машину"
+    $ assert appraisal40>0
+    click "Вернуться · 5 мин"
+    $ assert not appraisal40 and clock==605
+    click "Оценить машину"
+    $ assert appraisal40>0
+    click "Вернуться · 5 мин"
+    $ assert not appraisal40 and clock==610
     screenshot "auto_complete"
 
 init python:
@@ -173,3 +183,30 @@ init python:
         assert parked40==dest and fuel40==2 and hp40==399
         money,licence40,hp40,wreck40,parked40,trips40,fuel40,alcohol10,auto_note40,note,result26=old
         ledger26[:]=entries
+
+    def dealer_setup42qa():
+        global day,clock,place,parked40
+        day,clock=23,600
+        place=parked40="Бизнес-центр"
+        renpy.restart_interaction()
+
+    def night42qa():
+        global money,bank26,clock,cans40,fuel40,parked40
+        old=(money,bank26,clock,cans40,fuel40,parked40)
+        for clock in (479,480,1319,1320,1380):
+            assert "fill" in services40() and "can" in services40()
+        money=bank26=0
+        for key in ("fill","can"): service40(key,services40()[key])
+        assert (fuel40,cans40)==(old[4],old[3]) and not funds26()
+        money=2000
+        cost=services40()["fill"][1]
+        service40("fill",services40()["fill"])
+        service40("can",services40()["can"])
+        assert money==1850-cost and fuel40==50 and cans40==1
+        cans40=5
+        assert "can" not in services40()
+        fuel40=0
+        parked40="Бизнес-центр"
+        assert "fill" not in services40()
+        money,bank26,clock,cans40,fuel40,parked40=old
+        renpy.restart_interaction()

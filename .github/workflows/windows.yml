@@ -1,7 +1,7 @@
-name: NewLife 0.41.0 Windows
+name: NewLife 0.42.0 Windows
 on:
   push:
-    branches: [locations-0.41]
+    branches: [transport-0.42]
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,8 @@ jobs:
         run: ./qa/windows.ps1 sdk
       - name: Lint and package
         run: ./qa/windows.ps1 package
+      - name: Run transport tests in NewLife.exe
+        run: ./qa/windows.ps1 transport
       - name: Run location tests in NewLife.exe
         run: ./qa/windows.ps1 locations
       - name: Run driving and vehicle tests in NewLife.exe
@@ -47,7 +49,7 @@ jobs:
         run: ./qa/windows.ps1 meals
       - uses: actions/upload-artifact@v4
         with:
-          name: NewLife-0.41.0-Windows
+          name: NewLife-0.42.0-Windows
           path: ${{ runner.temp }}/dist/*-win.zip
           if-no-files-found: error
           compression-level: 0
