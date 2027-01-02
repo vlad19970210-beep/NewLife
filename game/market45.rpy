@@ -57,3 +57,18 @@ init python:
             record26(note41)
             # The book dialogue leaves $loc and $loc_arg pointing to city_market/start.
             node41=bought45
+
+# intro_functions 76, hourly_events 284-288, din_van 14 and 609-624.
+default shave_menu45 = 0
+default shaved_at45 = None
+
+init python:
+    def leg_length45():
+        # Count hourly boundaries strictly later than timer + interval.
+        interval={1:720,0:1440}.get(profile_traits.get("body_hair_growth_rate",0),1800)
+        start=1440 if shaved_at45 is None else shaved_at45
+        hours=max(0,now30()//60-start//60)
+        return (12 if shaved_at45 is None else 0)+hours//(interval//60+1)
+
+    def blades45():
+        return min(3,max(1,leg_length45()*4//20))

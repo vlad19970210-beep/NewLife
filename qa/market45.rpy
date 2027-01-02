@@ -17,10 +17,11 @@ testcase market45qa:
     $ assert clock==568 and node41==city_stall45
     click "Осмотреть товары"
     $ assert len(catalog44())==8 and list(catalog44())[4]=="razor"
+    $ soap_before45=stock30("dish_soap")
     click "+1"
     $ assert total44()==225
     click "Оплатить"
-    $ assert money==655 and stock30("dish_soap")==10
+    $ assert money==655 and stock30("dish_soap")==soap_before45+10
     click "Перестать осматривать товары"
     $ assert clock==573 and not basket44
     click "Подойти к лотку с книгами"
@@ -36,6 +37,7 @@ testcase market45qa:
     click "Продолжить"
     click "Уйти из прачечной"
     $ assert node41==flats42 and clock==1330 and funds26()==0 and not dirt301
+    $ blades45qa()
     screenshot "market_complete"
 
 init python:
@@ -67,3 +69,27 @@ init python:
         bank26=30
         clock=1319
         renpy.restart_interaction()
+
+    def blades45qa():
+        global place,node41,money,clock,shaved_at45
+        place=home25()
+        money=100
+        node41=wares45
+        adjust44("razor",1)
+        buy44(100)
+        assert not money and stock30("razor")==10
+        node41=flats42
+        use30("razor","enable")
+        before=clock
+        cost=blades45()
+        use30("razor","legs")
+        use30("razor","legs")
+        assert clock==before+5 and stock30("razor")==10-cost and leg_length45()==0
+        assert not any(opt[3]=="legs" for opt in choices30("razor"))
+        if profile_traits.get("body_hair_growth_rate",0)==0:
+            shaved_at45=now30()-99*60
+            assert leg_length45()==3
+            shaved_at45-=60
+            assert leg_length45()==4 and blades45()==1
+        use30("razor","off")
+        assert shave_menu45==0
