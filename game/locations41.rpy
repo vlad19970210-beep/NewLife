@@ -49,6 +49,9 @@ init python:
                 "Колонка 1","Колонка 2","Колонка 3","Конкретное число")
 
     def name41(pair):
+        if pair not in names41:
+            extra=title42(pair)
+            if extra: return extra
         loc,arg=pair
         if loc=="metro":
             return ("Билетный автомат · " if arg.endswith("_tickets") else "Метро · ")+stations41[arg.split("_")[0]][0]
@@ -82,6 +85,7 @@ init python:
         if pending41:
             add("continue",pending41,("casino","roulette_bet1") if loc=="casino" and arg=="roulette_result" else None,1 if loc=="casino" and arg in ("roulette_result","cashier") else 0)
             return rows
+        options42(add)
         for a,b,out,back in walks41:
             if node41==a: add(b,name41(b),b,out)
             if node41==b: add(a,name41(a),a,back)
@@ -176,6 +180,7 @@ init python:
             if value is None or not (0 if key=="spin_12" else 1)<=value<=limit:
                 note41="Допустимый диапазон · %d–%d"%(0 if key=="spin_12" else 1,limit)
                 return
+        if key=="continue" and exit_chance42 and exit42(): return
         note41=pending41=""
         if key in ("drive","secretary"):
             if key=="drive": course40(lessons40,True)
@@ -186,7 +191,9 @@ init python:
         elif not spend_any26(price): return
         if n: effort26(n,"inventory30")
         node41=target
-        if key=="schedule":
+        if key=="times42" or str(key).startswith(("card42_","trip42_")):
+            process42(origin,key,caption,price)
+        elif key=="schedule":
             src=origin[1].split("_")[0]
             note41="\n".join(stations41[s][0]+" · %02d:%02d – %02d:%02d · каждые 5 мин"%(first//60,first%60,(first+1185)//60%24,(first+1185)%60) for s,first in (("island",241+stations41[src][2]),("suburbs",244+25-stations41[src][2])) if src!=s)
             pending41="Перестать смотреть расписание"
@@ -255,6 +262,10 @@ screen routes41():
             text ("Фишки · %d     Ставка · %d"%(chips41,stake41)) size 21 color "#f5cf94"
         if node41[0]=="metro" and day<until41:
             text ("Проездной действует ещё %d дн."%(until41-day)) size 20 color "#91e3cc"
+        if stop42(node41):
+            $ left42=(train_until42 if stop42(node41)[0]=="train" else bus_until42)-day
+            if left42>0:
+                text ("Проездной действует ещё %d дн."%left42) size 20 color "#91e3cc"
         if note41:
             text note41 size 20 color "#c5d6e7" xmaximum 1070
         if open_date20():

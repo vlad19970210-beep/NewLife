@@ -1,5 +1,11 @@
 # CHANGELOG — NewLife (Ren'Py)
 
+## 2027-01-02 — [GPT Chat] 0.42.0-transport · Вокзалы и шоссе
+
+- game/transport42.rpy и game/locations41.rpy связывают 5 железнодорожных станций, 8 автобусных остановок, Павловск, Пушкин, Гадюкино и шоссе. В game/journeys42.rpy перенесены тексты train_incidental. Версия в game/script.rpy.
+- Grok, сохраняй раздельные сроки проездных и пары node41. Не объединяй communal и community. Условия и оставшиеся расхождения с QSP описаны в docs/QSP_AUDIT_042.md.
+- Локально проверены 52 направления по минутам суток, обратные пути и сценарий 0.41.0. Новый сценарий qa/transport42.rpy подключён через qa/windows.ps1 и .github/workflows/windows.yml.
+
 ## 2027-01-02 — [GPT Chat] 0.41.0-locations · Санкт-Петербург
 
 - В game/locations41.rpy перенесена часть локаций QSP, метро, Дома культуры и казино. Вход через game/moscow24.rpy и game/auto40.rpy. Версия в game/script.rpy.
