@@ -2,6 +2,7 @@ testcase inventory:
     if screen "main_menu":
         click "Начать игру"
     click "Начать игру в Москве"
+    $ migration60qa()
     screenshot "hud30"
     click "Инвентарь"
     click "В магазин"
@@ -29,7 +30,7 @@ testcase inventory:
 init python:
     def check_shop30():
         global money,bank26,place,clock,gl_last,water
-        assert len(kit30)==41
+        assert len(kit30)==42
         money,bank26=100,100
         adjust30("hardware",5,1)
         adjust30("market",6,1)
@@ -110,3 +111,24 @@ init python:
         rain30()
         assert not madeup
         day=old_day
+
+    def migration60qa():
+        global inclinations, wardrobe9, past9, log9, initial_wear171, preview15, filter15, persona, wish18, recent18
+        saved=(inclinations, wardrobe9, past9, log9, initial_wear171, preview15, filter15, persona, wish18, recent18)
+        try:
+            initial_wear171=tuple(wear13)
+            for size, outfit9, expected in ((8,[6,7],[6,7]),(10,[8,9],[6,7]),(10,[6,7],[-1,-1]),(8,[8,9],[-1,-1])):
+                inclinations=list(range(size))
+                past9=[tuple(inclinations)]
+                log9=[]
+                wardrobe9=outfit9[:]
+                wish18=recent18=filter15=-1
+                persona=0
+                migrate171()
+                first=(list(inclinations),list(wardrobe9),list(past9))
+                assert wardrobe9==expected
+                assert inclinations==(list(range(6))+[8,9] if size==10 else list(range(8)))
+                migrate171()
+                assert (inclinations,wardrobe9,past9)==first
+        finally:
+            inclinations, wardrobe9, past9, log9, initial_wear171, preview15, filter15, persona, wish18, recent18=saved

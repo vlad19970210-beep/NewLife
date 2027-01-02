@@ -61,6 +61,8 @@ define shelves30 = {
         ('tampons', 'Тампоны', 10, 0, 175),
         ('sanitary_pads', 'Прокладки', 10, 0, 40),
         ('umbrella', 'Зонт', 1, 1, 1000),
+        # Append to preserve saved cart30 indices (umbrella stays at 6).
+        ('razor', 'Бритвы', 10, 0, 100),
     ),
 }
 

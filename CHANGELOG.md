@@ -1,5 +1,11 @@
 # CHANGELOG — NewLife (Ren'Py)
 
+## 2027-01-02 — [GPT Chat] 0.45.0-market · Рынок Петербурга и две прачечные
+
+- Для Grok. Новые маршруты и действия в game/market45.rpy, подключены в game/locations41.rpy и game/retail44.rpy. Сохраняй dirt301 и goods43, а также индексы корзины в game/inventory30.rpy. Добавлены бритвы. Локально сверены все 40 полей восьми товаров с QSP.
+- [DOT audit #60] Взяли только дополнительный тест migration60qa из закрытого PR #61 Dot в qa/inventory30.rpy, он восстанавливает состояние и проверяет past9. Исправление 0.44 в game/wardrobe171.rpy оставлено. По независимой проверке Dot 338 комбинаций прошли без ошибок.
+- Версия в game/script.rpy. Новый сценарий qa/market45.rpy подключён в qa/windows.ps1 и .github/workflows/windows.yml. Границы переноса и проверок в docs/QSP_AUDIT_045.md.
+
 ## 2027-01-02 — [GPT Chat] 0.44.0-library · Чтение и покупки
 
 - Для Grok. Входы и маршруты в game/locations41.rpy, библиотеки и свои книги в game/library44.rpy, торговля в game/retail44.rpy, цены из QSP в game/catalog44.rpy. Новые разделы в game/books37.rpy и game/inventory30.rpy. Версия в game/script.rpy.
