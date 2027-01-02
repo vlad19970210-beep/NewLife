@@ -58,6 +58,7 @@ testcase library44qa:
     $ assert pages44["adventure"]<length44["adventure"]
     $ loans44qa()
     screenshot "library_complete"
+    $ migration44qa()
 
 init python:
     def setup44qa():
@@ -128,3 +129,18 @@ init python:
         read_owned44("fantasy")
         assert finished37==finished+1 and not pages44["fantasy"]
         renpy.restart_interaction()
+
+    def migration44qa():
+        global inclinations, wardrobe9
+        # Last step in this disposable game. Exercise the actual after_load routine twice.
+        for count, pair, expected in (
+            (8, (6,7), (6,7)), (10, (8,9), (6,7)),
+            (10, (6,7), (-1,-1)), (8, (8,9), (-1,-1)),
+            (8, (-2,99), (-1,-1)), (10, (0,5), (0,5)),
+        ):
+            inclinations = [0]*count
+            wardrobe9 = list(pair)
+            for attempt in range(2):
+                migrate171()
+                assert len(inclinations)==8
+                assert tuple(wardrobe9)==expected, (count,pair,attempt,wardrobe9)
