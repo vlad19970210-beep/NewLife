@@ -38,6 +38,12 @@ testcase arthur46qa:
     $ assert worn46==1
     screenshot "clothes46"
     click "К игре"
+    $ before_hud=(clock,money,tuple(wear13),worn46)
+    click "Образ"
+    $ assert renpy.get_screen("active_hud") and worn46==1
+    screenshot "hud_market"
+    click "Закрыть образ"
+    $ assert (clock,money,tuple(wear13),worn46)==before_hud
     click "Примерочная"
     click "Платья"
     click "Ещё →"
