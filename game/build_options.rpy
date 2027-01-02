@@ -1,4 +1,4 @@
-## Build exclusions for standalone distribution (does not alter game logic)
+## Build exclusions — Москва удалена, остался только Павловск + визуал
 init python:
     # Standard junk
     build.classify('**~', None)
@@ -9,22 +9,42 @@ init python:
     build.classify('**/*.rpyc', None)
     build.classify('**/*.rpymc', None)
 
-    # Old backups and working folders
-    build.classify('backup_v2/**', None)
-    build.classify('backup_v3/**', None)
-    build.classify('orig/**', None)
-    build.classify('work_proc/**', None)
-    build.classify('work_refs/**', None)
-
-    # Docs and meta (not needed in the game build)
+    # Docs
     build.classify('README.md', None)
     build.classify('.gitignore', None)
     build.classify('CHANGELOG*.md', None)
     build.classify('docs/**', None)
     build.classify('.github/**', None)
+    build.classify('BUILD_NOTES.md', None)
 
-    # Old pure_pavlovsk modules — replaced by optimized 4-file structure
-    # Keep only: pavlovsk_core.rpy, pavlovsk_18plus.rpy, pavlovsk_locations.rpy, pavlovsk_parents.rpy
+    # Old pure_pavlovsk (replaced by optimized)
     build.classify('game/pure_pavlovsk_*.rpy', None)
     build.classify('game/pavlovsk_18plus_entry.rpy', None)
     build.classify('game/pavlovsk_index.rpy', None)
+
+    # Московские наработки — полностью исключены
+    build.classify('game/moscow24.rpy', None)
+    build.classify('game/map24.svg', None)
+    build.classify('game/evening25.rpy', None)
+    build.classify('game/academy.rpy', None)
+    build.classify('game/chemistry21.rpy', None)
+    build.classify('game/motives18.rpy', None)
+    build.classify('game/npc23.rpy', None)
+    build.classify('game/quests28.rpy', None)
+    build.classify('game/romance22.rpy', None)
+    build.classify('game/social.rpy', None)
+    build.classify('game/studio.rpy', None)
+    build.classify('game/source9.rpy', None)
+    build.classify('game/templates.rpy', None)
+    build.classify('game/progression.rpy', None)
+    build.classify('game/personality18.rpy', None)
+    build.classify('game/mind.rpy', None)
+    build.classify('game/logic9.rpy', None)
+    build.classify('game/items9.rpy', None)
+    build.classify('game/intimacy20.rpy', None)
+    build.classify('game/household27.rpy', None)
+    build.classify('game/economy26.rpy', None)
+    build.classify('game/collection.rpy', None)
+    build.classify('game/atelier.rpy', None)
+    build.classify('game/activities.rpy', None)
+    build.classify('game/archetypes.rpy', None)
