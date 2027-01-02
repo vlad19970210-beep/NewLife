@@ -22,6 +22,7 @@ testcase pavlovsk43qa:
     click "Рынок Павловска"
     click "Привокзальный рынок"
     click "Продать гобелен"
+    $ assert "1000 ₽" in note41 and "$func(" not in note41
     click "Уйти"
     click "Продать гобелен"
     click "Продать все гобелены"
