@@ -1,5 +1,5 @@
 define config.name = "Новая жизнь"
-define config.version = "0.42.0-transport"
+define config.version = "0.43.0-pavlovsk"
 define build.name = "NewLife"
 define config.save_directory = "NewLife-Moscow-017"
 define config.screen_width = 1280
@@ -209,6 +209,8 @@ init python:
             mood = clamp(mood + dcheck["mood_mod"])
             note = descriptions[places.index(place)] + (" " + dcheck["reaction"] if place != home25() else "")
             rain30()
+        elif key=="pav_sleep43":
+            if node41[0]!="HotelRoom" or not occupied43(): return
         elif key=="dorm_sleep":
             if cp_room!="room" or place!="Кампус" or not cp_student(): return
         elif key == "drink":
@@ -237,7 +239,7 @@ init python:
         if key in ("home_sub_close","home_sub_kitchen","home_sub_desk","home_sub_living_extra"):
             home_handle_action(key)
             return
-        minutes = dict(makeup=3,dorm_sleep=0,run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,week_talk=20,snap2=30,exhibit28=120).get(key,30)
+        minutes = dict(makeup=3,pav_sleep43=0,dorm_sleep=0,run=60,study=60,party=120,drink=0,gig=120,desk=60,work=240,rest=60,walk=60,pay=0,sleep=0,table=20,dishes=20,laundry=30,tv=30,sofa=30,sew=30,readhome=20,hw=40,playkid=20,bag=15,shelf=20,advice=20,mom_worry=10,yard=0,week_talk=20,snap2=30,exhibit28=120).get(key,30)
         _hm = home_action_minutes(key)
         if _hm is not None:
             minutes = _hm
@@ -457,13 +459,13 @@ init python:
         if key=="visit24": visit24()
         h_ms=sync_housing_milestones28()
         if h_ms: note=(note+" "+h_ms).strip()
-        if key in ("sleep","stay25","dorm_sleep") or clock >= 1440:
+        if key in ("sleep","stay25","dorm_sleep","pav_sleep43") or clock >= 1440:
             previous=place
             nightly27=rent26(lease25)
             evening_note=note
             note = "Я проснулась на своей кровати. Рядом вторая — Алины." if lease25==0 and key=="sleep" else "Я проснулась дома." if key == "sleep" else "Уже полночь. Я вернулась в комнату и уснула. Утром снова за дела."
             if key=="dorm_sleep": note="Утро в общежитии."
-            elif key=="stay25": note="Утро в отеле."
+            elif key in ("stay25","pav_sleep43"): note="Утро в отеле."
             elif key=="enjoy25": note=evening_note+" Утром я дома."
             water = clamp(water - 15)
             madeup = False
@@ -490,8 +492,8 @@ init python:
             power35()
             bill33()
             renew35()
-            place = previous if key in ("stay25","dorm_sleep") else home25()
-            if lease25==0 and key not in ("stay25","dorm_sleep"):
+            place = previous if key in ("stay25","dorm_sleep","pav_sleep43") else home25()
+            if lease25==0 and key not in ("stay25","dorm_sleep","pav_sleep43"):
                 homeroom="mine"
             if lease25==0:
                 talked=home_done.get("mom_worry")==day-1

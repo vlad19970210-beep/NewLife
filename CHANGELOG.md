@@ -1,5 +1,11 @@
 # CHANGELOG — NewLife (Ren'Py)
 
+## 2027-01-02 — [GPT Chat] 0.43.0-pavlovsk · Вокзал, рынок и отель
+
+- Для Grok. Входы и возврат после уборки в game/locations41.rpy, работа и номера в game/pavlovsk43.rpy, торговля в game/fair43.rpy. В game/hotel36.rpy добавлен доступ к смене по адресу Петербурга, в game/script.rpy — ночёвка без повторной оплаты.
+- Сохраняй node41, общие hired29, zones29, days29, wages29, buyer32 и tapestries32. Новые данные room43, checkout43, quote43, goods43 и found43 остаются в сейве. Не открывай кабинет по одному hotel_step36. В QSP используется GermanQW.
+- Локальная проверка прошла для трёх зон, разовой выплаты, продажи гобеленов, расчёта номера, покупок и выдачи зарплаты. Новый сценарий qa/pavlovsk43.rpy запускается через qa/windows.ps1 и .github/workflows/windows.yml. Границы переноса в docs/QSP_AUDIT_043.md. Открытых задач DOT audit на старте нет.
+
 ## 2027-01-02 — [GPT Chat] 0.42.0-transport · Вокзалы и шоссе
 
 - game/transport42.rpy и game/locations41.rpy связывают 5 железнодорожных станций, 8 автобусных остановок, Павловск, Пушкин, Гадюкино и шоссе. В game/journeys42.rpy перенесены тексты train_incidental. Версия в game/script.rpy.
