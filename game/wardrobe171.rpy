@@ -177,9 +177,9 @@ init python:
         # Remap legacy wardrobe9 indices if Sport(6)/Career(7)/Domina(8)/Alt(9) were worn
         for c in range(min(2, len(wardrobe9))):
             ix = wardrobe9[c]
-            if ix in (6, 7):
+            if was_legacy_10 and ix in (6, 7):
                 wardrobe9[c] = -1
-            elif ix in (8, 9):
+            elif was_legacy_10 and ix in (8, 9):
                 wardrobe9[c] = ix - 2
             elif ix >= len(items9[c]):
                 wardrobe9[c] = -1
