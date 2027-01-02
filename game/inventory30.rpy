@@ -295,6 +295,7 @@ init python:
 screen shop30(browse=False):
     style_prefix "edit"
     default slot_index34=0
+    default closetpage46=0
     default queue34=()
     default active_device35=""
     default page33="media"

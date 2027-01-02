@@ -31,6 +31,7 @@ testcase arthur46qa:
     click "К игре"
     click "Инвентарь"
     click "Одежда"
+    $ assert renpy.get_screen("shop30").scope["section30"]=="wardrobe46" and 1 in size46 and worn46==0
     click "Надеть"
     $ assert worn46==1
     screenshot "clothes46"

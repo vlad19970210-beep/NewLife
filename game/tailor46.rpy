@@ -131,21 +131,22 @@ init python:
         if price or k.startswith("sell") or k=="batch": record26(note41)
 
 screen wardrobe46():
+    $ last46=max(0,(len(size46)-1)//7)
+    $ sheet46=min(last46,closetpage46)
     vbox:
-        spacing 8
-        text ("Рыночная одежда · обхват бёдер %d см"%hips46()) size 22 color "#91e3cc"
-        viewport:
-            xysize (1130,330)
-            scrollbars "vertical"
-            mousewheel True
-            draggable True
-            vbox:
-                spacing 6
-                for idx46 in sorted(size46):
-                    hbox:
-                        spacing 10
-                        text garment46(idx46) xsize 224 size 17 yalign 0.5
-                        text ("%d см · прочность %d · грязь %d"%(size46[idx46],strength46[idx46],dirt301.get(-idx46,0))) xsize 385 size 16 yalign 0.5
-                        textbutton ("Снять" if idx46==worn46 else "Надеть") action Function(dress46,idx46) text_size 16
-                        if idx46!=worn46:
-                            textbutton ("Вернуть в шкаф" if idx46 in unwanted46 else "В ненужные") action Function(mark46,idx46) text_size 16
+        spacing 5
+        hbox:
+            spacing 14
+            text ("Рыночная одежда · обхват бёдер %d см"%hips46()) size 22 color "#91e3cc"
+            if last46:
+                textbutton "Назад" action SetScreenVariable("closetpage46",sheet46-1) sensitive (sheet46>0) text_size 16
+                text ("%d / %d"%(sheet46+1,last46+1)) size 16
+                textbutton "Далее" action SetScreenVariable("closetpage46",sheet46+1) sensitive (sheet46<last46) text_size 16
+        for idx46 in sorted(size46)[sheet46*7:sheet46*7+7]:
+            fixed:
+                xysize (1130,42)
+                text garment46(idx46) xsize 224 size 17 yalign 0.5
+                text ("%d см · прочность %d · грязь %d"%(size46[idx46],strength46[idx46],dirt301.get(-idx46,0))) xpos 232 xsize 390 size 16 yalign 0.5
+                textbutton ("Снять" if idx46==worn46 else "Надеть") xpos 632 action Function(dress46,idx46) text_size 16 padding (10,6)
+                if idx46!=worn46:
+                    textbutton ("Вернуть в шкаф" if idx46 in unwanted46 else "В ненужные") xpos 825 action Function(mark46,idx46) text_size 16 padding (10,6)
