@@ -49,6 +49,7 @@ init python:
                 "Колонка 1","Колонка 2","Колонка 3","Конкретное число")
 
     def name41(pair):
+        if pair in titles45: return titles45[pair]
         if pair[0] in titles44: return titles44[pair[0]]
         if pair not in names41:
             extra=title42(pair)
@@ -90,6 +91,7 @@ init python:
         options42(add)
         options43(add)
         options44(add)
+        options45(add)
         for a,b,out,back in walks41:
             if node41==a: add(b,name41(b),b,out)
             if node41==b: add(a,name41(a),a,back)
@@ -186,6 +188,9 @@ init python:
                 return
         if key=="continue" and exit_chance42 and exit42(): return
         note41=pending41=""
+        if str(key).startswith("p45_"):
+            perform45(key,target,n,price)
+            return
         if str(key).startswith("p44_"):
             perform44(key[4:],target,n,price)
             return

@@ -61,6 +61,8 @@ define shelves30 = {
         ('tampons', 'Тампоны', 10, 0, 175),
         ('sanitary_pads', 'Прокладки', 10, 0, 40),
         ('umbrella', 'Зонт', 1, 1, 1000),
+        # Append to preserve saved cart30 indices (umbrella stays at 6).
+        ('razor', 'Бритвы', 10, 0, 100),
     ),
 }
 
@@ -181,7 +183,7 @@ init python:
             restore31(kit30[key],f,w,h,m,{"food_sandwich":5,"food_biscuits":6,"food_diet":1}[key])
 
     def homeitem30(k):
-        return (k.startswith("tech_") and k!="tech_camera") or k in ("food_basic","food_diet","dish_soap","laundry_soap","dish_plates","desk","plasma_tv","sewing_fabric","sewing_kit","cosmetics","shampoo")
+        return (k.startswith("tech_") and k!="tech_camera") or k in ("razor","food_basic","food_diet","dish_soap","laundry_soap","dish_plates","desk","plasma_tv","sewing_fabric","sewing_kit","cosmetics","shampoo")
 
     def choices30(k):
         # Each tuple is caption, minutes, units consumed, action ID.
@@ -190,7 +192,12 @@ init python:
         rows=[]
         def opt(title,n,units=0,mode=""):
             if clock+n<1440 and units<=stock30(k): rows.append((title,n,units,mode))
-        if k in care301:
+        if k=="razor":
+            if shave_menu45==3:
+                if leg_length45()>=4: opt("Побрить ноги",5,blades45(),"legs")
+                opt("Никогда не бриться",0,0,"off")
+            else: opt("Только ноги",0,0,"enable")
+        elif k in care301:
             if not reason301(k): opt("Использовать",2)
         elif k in ("laundry_soap","tech_washing_machine"):
             if wash_plan301("home"): opt("Включить машину",5)
@@ -216,6 +223,7 @@ init python:
     def use30(k,mode=""):
         global receipt30,dirty30,gl_skin,gl_teeth,gl_hair,sweat,fullness,mood,water
         global madeup,cosmetic9,bottle30,cream30,creams30,deo30
+        global shave_menu45,shaved_at45,arousal9
         row=next((x for x in choices30(k) if x[3]==mode),None)
         if not row: return
         if k in sports33: return exercise33(k,1)
@@ -231,7 +239,12 @@ init python:
         if qty and k!="dish_soap" and not change30(k,-qty): return
         if n: effort26(n,"inventory30")
         receipt30="%s · %s · %d мин"%(kit30[k],title,n)
-        if k.startswith("food_"): meal30(k)
+        if k=="razor":
+            if mode=="legs":
+                shaved_at45=now30()
+                arousal9=min(150,arousal9+5)
+            else: shave_menu45=3 if mode=="enable" else 0
+        elif k.startswith("food_"): meal30(k)
         elif mode=="fill": bottle30=4
         elif mode=="sip":
             bottle30-=1

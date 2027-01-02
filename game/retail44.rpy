@@ -10,7 +10,7 @@ default therapistFuckedPussyStage = 0
 default pcs_knows_nipplecream = 0
 
 init python:
-    carts44=(("city_pharmacy","cart"),("pav_pharmacy","cart"),("kiosk","cart"))
+    carts44=(("city_pharmacy","cart"),("pav_pharmacy","cart"),("kiosk","cart"),("city_market","wares"))
     city_shop44=("city_pharmacy","shop")
     city_queue44=("city_pharmacy","start")
     pav_shop44=("pav_pharmacy","start")
@@ -19,6 +19,9 @@ init python:
     press_sites44={home_street44:1380,("city_center",""):1320,("city_industrial",""):1380,("pav_residential",""):1380}
 
     def catalog44():
+        if node41==wares45:
+            rows=shelves30["market"]
+            return {rows[i][0]:rows[i][1:] for i in (0,1,2,3,7,4,5,6)}
         if node41 not in carts44: return {}
         if node41[0]=="kiosk": return press44
         if node41[0]=="pav_pharmacy" and not 480<=clock<1260: return {}
@@ -83,7 +86,7 @@ init python:
                 row("water","Купить воды",None,5,40)
                 if not goods43.get("newspaper"): row("paper","Купить газету",None,5,100)
             else: row("line","Стоять в очереди",counter44,20)
-        if node41 in carts44:
+        if node41 in carts44 and node41!=wares45:
             if node41[0]=="city_pharmacy": row("city","Закрыть корзину",city_queue44,5)
             elif node41[0]=="pav_pharmacy": row("close","Закрыть корзину",pav_shop44 if catalog44() else ("pav_commercial",""))
             else: row("close","Закрыть корзину",counter44)
@@ -149,6 +152,7 @@ init python:
     def visible_stock44():
         names={k:r[0] for k,r in chemist44.items()}
         names.update({k:r[0] for k,r in press44.items()})
+        names.update({r[0]:r[1] for r in shelves30["market"]})
         names.update({k:r[0] for k,r in counter43.items()})
         names.update({k+"_books":v for k,v in books43.items()})
         names.update({"newspaper":"Газета","cosmetics":"Косметика"})
@@ -188,7 +192,7 @@ screen cart_view44():
     textbutton "К игре" pos (1090,604) action Return("leave42") text_size 17
     text name41(node41) pos (46,35) size 30 color "#91e3cc"
     text ("Наличные %d ₽   ·   Счёт %d ₽"%(money,bank26)) pos (628,44) size 19
-    textbutton "Закрыть корзину" pos (1010,27) action Return((node41,back44)) sensitive choices41()[back44][4] text_size 18
+    textbutton ("Перестать осматривать товары" if node41==wares45 else "Закрыть корзину") pos (927,27) action Return((node41,back44)) sensitive choices41()[back44][4] text_size 18
     vbox:
         pos (46,105)
         spacing 10
