@@ -200,9 +200,17 @@ screen closet13():
         if not available:
             text "Здесь нет вещей с такими фильтрами." pos (504,185) color "#e8dbc9" size 18
             textbutton "Показать все" pos (504,229) action [SetVariable("store15",0),Function(filter_by15,-1)]
-        $ current171 = min(catpage171, max(0,(len(available)-1)//15))
-        if len(available)>15:
-            textbutton ("Ещё →" if current171==0 else "← Назад") pos (1110,100) text_size 13 action SetScreenVariable("catpage171",1-current171)
+        $ last171 = max(0,(len(available)-1)//15)
+        $ current171 = min(catpage171,last171)
+        if last171:
+            hbox:
+                xpos 1248
+                xanchor 1.0
+                ypos 100
+                spacing 8
+                textbutton "← Назад" text_size 13 sensitive (current171>0) action SetScreenVariable("catpage171",current171-1)
+                text ("%d / %d"%(current171+1,last171+1)) size 14 yalign 0.5
+                textbutton "Ещё →" text_size 13 sensitive (current171<last171) action SetScreenVariable("catpage171",current171+1)
         for i,j in enumerate(available[current171*15:current171*15+15]):
             $ p_j = item_price15(j)
             $ lock_j = item_lock15(j)
