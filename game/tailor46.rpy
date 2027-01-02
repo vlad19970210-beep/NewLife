@@ -118,7 +118,7 @@ init python:
             if alter46(): row("all","Подогнать всю одежду","tailor",10,500*len(alter46()))
         if phase not in ("clo","sell","resize"): return
         ids=list(outfits46) if phase=="clo" else sorted(i for i in size46 if i!=worn46)
-        row("back","Вернуться в ателье" if phase=="resize" else "Вернуться на рынок","tailor" if phase=="resize" else "start",1 if phase=="clo" else 5 if phase=="sell" else 0)
+        row("back","Вернуться в ателье" if phase=="resize" else "Вернуться на рынок","tailor" if phase=="resize" else "start",6 if phase=="clo" else 5 if phase=="sell" else 0)
         if page46: row("prev","Предыдущая страница",phase)
         if (page46+1)*8<len(ids): row("more","Следующая страница",phase)
         for i in ids[8*page46:8*page46+8]:
