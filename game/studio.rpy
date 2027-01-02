@@ -49,6 +49,9 @@ init python:
         preview15=j
         memo13=""
 
+    def market_preview46():
+        return bool(worn46 and (preview15<0 or pieces13[preview15][1] not in (1,2,3)))
+
     def wearing15():
         r=list(wear13)
         if hidecoat15 and category15!=0: r[0]=-1
@@ -121,8 +124,9 @@ screen closet13():
     key "game_menu" action Hide("closet13")
     add "art/ui/studio_bg_1280.webp"
     $ ainfo = active_archetype_info()
-    $ w_now = wearing15()
-    $ fset = check_full_set_bonus(w_now)
+    $ equipped46 = active_layers46()
+    $ w_now = active_layers46(wearing15()) if market_preview46() else wearing15()
+    $ fset = check_full_set_bonus(w_now,market_preview46())
     text "Примерочная" pos (26,16) size 24 bold True color "#f6f3ef"
     hbox:
         pos (235,18)
@@ -219,7 +223,7 @@ screen closet13():
                 pos (492+i%5*153,134+i//5*118)
                 xysize (146,112)
                 padding (0,0)
-                background ("art/ui/card_preview.webp" if preview15==j else "art/ui/card_idle.webp" if j not in wear13 else "art/ui/card_worn.webp")
+                background ("art/ui/card_preview.webp" if preview15==j else "art/ui/card_idle.webp" if j not in equipped46 else "art/ui/card_worn.webp")
                 hover_background "art/ui/card_hover.webp"
                 action Function(fit15,j)
                 fixed:
@@ -233,7 +237,7 @@ screen closet13():
                             background Solid("#101b29dc")
                             text b_txt size 10 bold True color b_col
                     text raw15[j][0] xalign 0.5 ycenter 79 xmaximum 142 text_align 0.5 size (10 if len(raw15[j][0])>16 else 12) color "#172839" bold True
-                    text ("Надето" if j in wear13 and use13 else "В шкафу" if j in owned15 else ("VIP · Тир 2" if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size (10 if lock_j else 12) color ("#a3412a" if lock_j else "#396059")
+                    text ("Надето" if j in equipped46 and (use13 or worn46) else "В шкафу" if j in owned15 else ("VIP · Тир 2" if lock_j else "%d ₽"%p_j)) xalign 0.5 ypos 90 size (10 if lock_j else 12) color ("#a3412a" if lock_j else "#396059")
         $ cur=order15[category15]
         $ price=item_price15(preview15) if preview15>=0 else 0
         $ p_lock=item_lock15(preview15) if preview15>=0 else ""
@@ -250,7 +254,7 @@ screen closet13():
                 elif not can_afford26(price):
                     text "Мало ₽" size 14 color "#ffb998" yalign 0.5
             else:
-                text (raw15[wear13[cur]][0] if wear13[cur]>=0 else "Не надето") size 15 color "#91e3cc" yalign 0.5
+                text (garment46(worn46) if worn46 and cur in (1,2,3) else raw15[wear13[cur]][0] if wear13[cur]>=0 else "Не надето") size 15 color "#91e3cc" yalign 0.5
                 if cur in (0,6,7,8,9,11) and wear13[cur]>=0:
                     textbutton "Снять" action Function(off15)
                 text (memo13 or ("Бельё показано отдельно." if underwear15 else "Выбери карточку для примерки.")) size 14 yalign 0.5 color "#efd2a8" xmaximum 420
@@ -265,9 +269,9 @@ screen closet13():
         pos (492,564)
         spacing 12
         for loc_k, loc_short in (("club","Клуб"),("office","Офис"),("university","Универ"),("cafe","Кафе")):
-            $ dc = location_dresscode_check(loc_k, w_now)
+            $ dc = location_dresscode_check(loc_k, w_now,market_preview46())
             text ("%s: %s"%(loc_short, dc["status_ru"])) size 13 color dc["color"]
-    text "Готовые образы (8 архетипов):" pos (492,585) size 13 color "#a4bfce"
+    text ("Сейчас надето: %s. На модели показан образ примерочной."%garment46(worn46) if worn46 else "Готовые образы (8 архетипов):") pos (492,585) size 13 color "#a4bfce"
     hbox:
         pos (492,605)
         spacing 5
@@ -277,5 +281,5 @@ screen closet13():
         pos (492,646)
         spacing 6
         for i in range(3):
-            textbutton ("Сохранить %d"%(i+1)) action Function(save13,i) sensitive (preview15<0 and use13) text_size 13
+            textbutton ("Сохранить %d"%(i+1)) action Function(save13,i) sensitive (preview15<0 and use13 and not worn46) text_size 13
             textbutton ("Надеть %d"%(i+1)) action [SetVariable("preview15",-1),SetVariable("underwear15",False),Function(restore13,i)] sensitive (favorites13[i]!=None) text_size 13

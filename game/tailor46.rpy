@@ -6,6 +6,37 @@ default met46 = False
 default page46 = 0
 
 init python:
+    # Slots 1..3 represent the same part of the outfit as one market item.
+    # Preserve the modular selection for removal and preview, never rewrite its IDs.
+    def active_layers46(r=None):
+        layers=list(wear13 if r is None else r)
+        if worn46:
+            layers[1:4]=[-1,-1,-1]
+        return layers
+
+    def market_input46():
+        spec=outfits46[worn46]
+        v={"PClo"+key:value for key,value in spec.items() if not key.endswith("Shortness")}
+        skirt=spec.get("SkirtShortness",0)
+        pants=spec.get("PantsShortness",0)
+        thin=spec.get("Thinness",0)
+        cut=spec.get("TopCut",0)
+        # clothing_attributes 185-213, restricted to fields present in market_outfits.
+        if spec.get("Bra")==2: inhibit=45
+        elif skirt>=6 or thin>=6: inhibit=35
+        elif skirt==5 or pants>=6 or spec.get("Bra")==1: inhibit=30
+        elif pants==5 or thin==5 or cut>=4: inhibit=25
+        elif skirt==4: inhibit=20
+        elif pants==4 or cut==3: inhibit=15
+        elif skirt==3 or thin==4: inhibit=10
+        elif skirt==2 or pants==3 or cut==2 or thin==3: inhibit=5
+        else: inhibit=0
+        v.update(clothingworntype="market_outfits",clothingwornnumber=worn46,
+                 PCloSkirt=skirt,PCloPants=pants,PCloInhibit=inhibit,
+                 PCloDirt=dirt301.get(-worn46,0),PCloStrength=strength46[worn46],
+                 PCloMaxStrength=spec["Strength"])
+        return v
+
     def hips46():
         # body: Find_hip_to_height_ratio. Use the existing body model until mass arrays are ported.
         h=int(traits[0][1][look[0]].split()[0])

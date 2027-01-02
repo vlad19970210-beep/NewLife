@@ -24,7 +24,7 @@ init python:
         return " + ".join(pieces13[j][0] for j in wear13[:4] if j>=0)
 
     def flags13():
-        return set(pieces13[j][3] for j in wear13[:4] if j>=0 and pieces13[j][3])
+        return set(pieces13[j][3] for j in active_layers46()[:4] if j>=0 and pieces13[j][3])
 
     def outfit13():
         kind = pick_kind16(wear13)
@@ -55,6 +55,8 @@ init python:
             v["PCloAlt"]=1; v["PCloPrude"]=1
         elif kind in ("floral","puffer"):
             v["PCloPrude"]=1
+        if worn46:
+            v=market_input46()
         if ling in ("strappy_provocative","black_lace"):
             v["PLingProvocative"]=1; v["PLingDomina"]=1
         elif ling == "red_satin":
@@ -83,11 +85,11 @@ init python:
             wear13[3]=-1
         if slot in (6,7): wear13[13-slot]=-1
         wear13[slot]=j
-        activate13("Выбрано — "+pieces13[j][0].lower()+".")
+        activate13("Выбрано — "+pieces13[j][0].lower()+".",slot)
 
-    def activate13(msg):
+    def activate13(msg,slot=None):
         global worn46
-        worn46=0
+        if slot is None or slot in (1,2,3): worn46=0
         global use13,memo13,outfit,cosmetic9,madeup
         if used301=="sanitary_pads" and wear13[4]!=used_slot301: clear301()
         look[5]=(5,2,2,4,0,3,5,2,1,5)[wear13[10]-126]
@@ -106,10 +108,11 @@ init python:
     def remove13(slot):
         if slot not in (0,6,7,8,9,11) or wear13[slot]<0: return
         wear13[slot]=-1
-        activate13("Снято — "+slots13[slot].lower()+".")
+        activate13("Снято — "+slots13[slot].lower()+".",slot)
 
     def save13(slot):
         global memo13
+        if worn46: return
         favorites13[slot]=tuple(wear13)
         memo13="Комплект %d сохранён."%(slot+1)
 
@@ -127,7 +130,8 @@ init python:
 define panels13 = [(418*j,0,418,941) for j in range(4)]
 init python:
     def legacy13(c,j):
-        global use13,outfit
+        global use13,outfit,worn46
+        if c==0: worn46=0
         wardrobe9[c]=j
         if c==1 and j>=0: wear13[8]=-1
         if c==0:

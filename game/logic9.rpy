@@ -118,9 +118,9 @@ init python:
             "perks": perks, "next_perk": next_pk, "discount": disc,
         }
 
-    def check_full_set_bonus(r=None):
-        cur = wear13 if r is None else r
-        kind = pick_kind16(cur)
+    def check_full_set_bonus(r=None, market=False):
+        cur = active_layers46() if r is None else r
+        kind = "market_outfits" if market or (r is None and worn46) else pick_kind16(cur)
         ling = pick_lingerie16(cur)
         stock = pick_stockings16(cur)
         act = active9()
@@ -149,7 +149,7 @@ init python:
             "label": "Гармоничный сет «%s»: ×1.25 опыт, +3 внешность, +2 настроение" % nm,
         }
 
-    def location_dresscode_check(loc_key=None, r=None):
+    def location_dresscode_check(loc_key=None, r=None, market=False):
         raw_loc = place if loc_key is None else loc_key
         loc_map = {
             "club": ("club", "Клуб / Вечеринка"),
@@ -167,12 +167,12 @@ init python:
             "Квартира": ("home", "Квартира"),
         }
         code, loc_name = loc_map.get(raw_loc, ("street", str(raw_loc)))
-        cur = wear13 if r is None else r
-        kind = pick_kind16(cur)
+        cur = active_layers46() if r is None else r
+        kind = "market_outfits" if market or (r is None and worn46) else pick_kind16(cur)
         ling = pick_lingerie16(cur)
         stock = pick_stockings16(cur)
         act = active9()
-        fset = check_full_set_bonus(cur)
+        fset = check_full_set_bonus(r,market)
 
         if code == "home":
             return {"location": code, "loc_name": loc_name, "status": "ok", "status_ru": "Дома свободно", "color": "#91e3cc", "reaction": "Дома можно ходить в чём удобно.", "mood_mod": 0, "pay_mult": 1.0, "rep_mod": 0}
@@ -279,11 +279,12 @@ init python:
         if alcohol10>0: v["alko"]=4 if alcohol10>=180 else 2
         v.update(clothingworntype='nude',shoeworntype='none',pcs_makeup=cosmetic9 if madeup else 1)
         for column,ix in enumerate(wardrobe9):
+            if column==0 and worn46: continue
             if ix>=0 and ix<len(items9[column]) and items9[column][ix]:
                 item=items9[column][ix]
                 v[('clothingworntype','shoeworntype')[column]]=item[0]
                 v.update(item[1])
-        if use13 and wardrobe9[0]<0 and not hidden13: v.update(outfit13())
+        if (worn46 or (use13 and wardrobe9[0]<0)) and not hidden13: v.update(outfit13())
         if look[4]==5: v['pcs_haircol']=12
         if look[5]==1: v['short_hair']=True
         return v
