@@ -25,6 +25,7 @@ testcase library44qa:
     click "Назад"
     $ assert not basket44
     $ adjust44("mag_fashion",10)
+    $ renpy.restart_interaction()
     click "Оплатить"
     $ assert stock30("mag_fashion")==1 and money==4850 and not basket44
     click "Закрыть корзину"
@@ -34,8 +35,10 @@ testcase library44qa:
     click "Аптека Павловска"
     click "Купить товары"
     $ adjust44("vitamins",1)
+    $ renpy.restart_interaction()
     click "Далее"
     $ adjust44("lipbalm",1)
+    $ renpy.restart_interaction()
     screenshot "chemist44"
     click "Оплатить"
     $ assert have44("vitamins")==50 and have44("lipbalm")==30 and money==4593

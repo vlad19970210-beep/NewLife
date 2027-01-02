@@ -184,8 +184,8 @@ screen cart_view44():
     $ amount44=total44()
     $ back44=next(iter(choices41()))
     key "game_menu" action Return("leave42")
-    textbutton "К игре" pos (1090,604) action Return("leave42") text_size 17
     add Solid("#0d1722")
+    textbutton "К игре" pos (1090,604) action Return("leave42") text_size 17
     text name41(node41) pos (46,35) size 30 color "#91e3cc"
     text ("Наличные %d ₽   ·   Счёт %d ₽"%(money,bank26)) pos (628,44) size 19
     textbutton "Закрыть корзину" pos (1010,27) action Return((node41,back44)) sensitive choices41()[back44][4] text_size 18
