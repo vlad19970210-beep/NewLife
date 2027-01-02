@@ -381,7 +381,9 @@ screen zoom16():
         pos (862,100)
         spacing 14
         text "Детали образа" size 27 color "#aaf1dc"
-        for j in wearing15():
+        if market_preview46():
+            text garment46(worn46) size 18 color "#a6f1d4"
+        for j in (active_layers46(wearing15()) if market_preview46() else wearing15()):
             if j>=0:
                 text raw15[j][0] size 18 color "#efebe8"
         textbutton "К примерке" action Hide("zoom16") style "studio_button" text_style "studio_button_text"

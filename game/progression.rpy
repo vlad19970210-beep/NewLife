@@ -88,7 +88,7 @@ init python:
         if madeup and cosmetic9==6 and active9()==0: makeup+=inclinations[0]//25000
         if madeup and cosmetic9==7: makeup+=rating("makupskl")//10-5
         fbonus = check_full_set_bonus()["appearance_bonus"]
-        return clamp(50+effect9("appearance")+makeup+fbonus+outfit*2+(gl_skin+gl_hair+gl_teeth-225)//12+gl_tan//20-max(0,sweat-35)//5-looks38())
+        return clamp(50+effect9("appearance")+makeup+fbonus+(0 if worn46 else outfit*2)+(gl_skin+gl_hair+gl_teeth-225)//12+gl_tan//20-max(0,sweat-35)//5-looks38())
 
     def dimensions():
         h=int(traits[0][1][look[0]].split()[0])

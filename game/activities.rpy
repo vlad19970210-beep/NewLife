@@ -14,7 +14,7 @@ init python:
         return int(round(base_pay * archetype_pay_mult("desk") * dcheck["pay_mult"]))
 
     def travel_cost():
-        return 3+(max(0,5-rating("heels")//10) if outfit==2 else 0)
+        return 3+(max(0,5-rating("heels")//10) if outfit==2 and not worn46 else 0)
 
     def options_here():
         cur_tab = min(tab, 3)
@@ -53,7 +53,7 @@ init python:
         return rows
 
     def extra(key):
-        global use13
+        global use13,worn46
         global water,gl_last,sweat,note,madeup,tried,outfit,party,mood,cosmetic9
         if key=="drink":
             water=100
@@ -79,6 +79,7 @@ init python:
             tried=day
             note="Уделила полчаса уходу за кожей."
         elif key.startswith("set"):
+            worn46=0
             use13=False
             wardrobe9[0]=-1
             outfit=int(key[-1])

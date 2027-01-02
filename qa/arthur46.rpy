@@ -26,7 +26,9 @@ testcase arthur46qa:
     click "Предыдущая страница"
     click "Брючный комплект №01"
     $ assert money==9750 and strength46[1]==123750
+    $ back68=clock
     click "Вернуться на рынок"
+    $ assert clock==back68+6
     click "Уйти с рынка"
     click "К игре"
     click "Инвентарь"
@@ -35,6 +37,15 @@ testcase arthur46qa:
     click "Надеть"
     $ assert worn46==1
     screenshot "clothes46"
+    click "К игре"
+    click "Примерочная"
+    click "Платья"
+    click "Ещё →"
+    click "Ещё →"
+    click "Брокатовое мини с корсетом"
+    $ assert preview15==217 and not market_preview46() and worn46==1
+    click "Отменить"
+    $ assert market_preview46() and worn46==1
     click "К игре"
     $ tailor46qa()
     click "Карта Москвы"
@@ -56,6 +67,7 @@ testcase arthur46qa:
     click "Брючный комплект №01"
     $ assert money==1500 and not size46 and not strength46
     $ limits46qa()
+    $ shared_clothes471qa()
     screenshot "arthur_complete"
 
 init python:
@@ -145,4 +157,48 @@ init python:
         go41(node41,"a46_pay")
         go41(node41,"a46_pay")
         assert job46 not in hired29 and count29[job46]==2 and money==3500
+        renpy.restart_interaction()
+
+    def shared_clothes471qa():
+        global worn46,wear13,hidden13,use13
+        hidden13=False
+        use13=True
+        wear13=list(presets15[4])
+        wear13[0]=-1
+        wear13[1:4]=[-1,-1,150]
+        original=tuple(wear13)
+        cash=funds26()
+        for i,spec in outfits46.items():
+            size46[i]=hips46()
+            strength46[i]=spec["Strength"]
+            dress46(i)
+            vals=inputs9()
+            assert worn46==i and vals["clothingworntype"]=="market_outfits"
+            assert vals["PCloQuality"]==spec["Quality"] and vals["PCloStrength"]==spec["Strength"]
+            assert vals.get("PCloGoth",0)==spec.get("Goth",0)
+            assert vals.get("PCloBimbo",0)==spec.get("Bimbo",0)
+            assert not check_full_set_bonus()["active"]
+            assert outfit_arch_bonuses171()==outfit_arch_bonuses171(active_layers46())
+            assert tuple(wear13)==original
+        dress46(40)
+        assert not worn46 and wear13[3]==150
+        choose13(152)
+        choose13(153)
+        assert attire34()>0
+        dress46(1)
+        assert not attire34() and location_dresscode_check("Парк")["status"]!="ideal"
+        dirt301.clear()
+        wear_tick301("inventory30",60)
+        assert strength46[1]==outfits46[1]["Strength"]-120
+        assert 152 not in dirt301 and 153 not in dirt301 and -1 in dirt301
+        for j in (109,129,139,0):
+            choose13(j)
+            assert worn46==1
+        remove13(0)
+        assert worn46==1
+        choose13(217)
+        assert not worn46 and wear13[3]==217 and inputs9()["clothingworntype"]=="layers"
+        dress46(1)
+        legacy13(0,0)
+        assert not worn46 and not use13 and funds26()==cash
         renpy.restart_interaction()

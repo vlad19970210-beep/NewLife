@@ -14,7 +14,7 @@ default last_push34 = 0
 init python:
     def attire34():
         # NewLife's catalog has no PCloStyle2 or PPanSport flag.
-        if not use13 or hidden13: return 0
+        if worn46 or not use13 or hidden13: return 0
         def worn(slot,title):
             j=wear13[slot]
             return j is not None and 0<=j<len(raw15) and raw15[j][0]==title

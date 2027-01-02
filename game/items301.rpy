@@ -57,7 +57,7 @@ init python:
         if minutes<=0 or key in ("laundry","laundry301","wash","bath_warm","sleep","dorm_sleep","stay25"): return
         limit=minutes*min(200,100+sweat)//100
         wear_market46(minutes,limit)
-        for item in ([wear13[0]]+list(wear13[4:6]) if worn46 else wear13[:6]):
+        for item in active_layers46()[:6]:
             if item>=0:
                 points=sum(renpy.random.randint(0,limit) for _ in range(4))//2
                 dirt301[item]=dirt301.get(item,0)+max(1,points)

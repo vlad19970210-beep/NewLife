@@ -38,9 +38,9 @@ init python:
 
     def outfit_arch_bonuses171(r=None):
         if r is None:
-            if not use13 or hidden13:
+            if (not use13 and not worn46) or hidden13:
                 return {}
-            cur = wear13
+            cur = active_layers46()
         else:
             cur = r
         totals = {}
