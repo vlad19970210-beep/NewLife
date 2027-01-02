@@ -248,11 +248,11 @@ init python:
 
 screen routes41():
     style_prefix "edit"
-    key "game_menu" action Return(None)
+    key "game_menu" action Return("leave42")
     add Solid("#0d1722")
     text "Санкт-Петербург" pos (54,32) color "#91e3cc" size 23
     text ("День %d   ·   %02d:%02d   ·   наличные %d ₽   ·   банк %d ₽"%(day,clock//60,clock%60,money,bank26)) pos (360,35) size 19
-    textbutton "К игре" pos (1100,22) action Return(None)
+    textbutton "К игре" pos (1100,22) action Return("leave42")
     text name41(node41) pos (54,88) size 34 bold True
     vbox:
         pos (54,155)
@@ -281,7 +281,7 @@ screen routes41():
 
 label travel41:
     call screen routes41
-    if _return is None:
+    if _return=="leave42":
         return
     $ origin41,action41=_return
     $ value41=None

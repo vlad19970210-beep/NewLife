@@ -26,6 +26,10 @@ testcase transport42qa:
     $ assert node41==bus41 and bus_until42==8 and money==9350
     click "Станция метро"
     $ assert node41==("metro","suburbs")
+    click "К игре"
+    click "Карта Москвы"
+    click "Санкт-Петербург"
+    $ assert node41==("metro","suburbs")
     screenshot "transport_complete"
 
 init python:

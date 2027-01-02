@@ -343,7 +343,7 @@ screen transport40():
 
 screen dealer42():
     style_prefix "edit"
-    key "game_menu" action Return(None)
+    key "game_menu" action Return("leave42")
     add Solid("#0d1722")
     vbox:
         align (0.5,0.5)
@@ -352,7 +352,7 @@ screen dealer42():
         text auto_note40 size 21
         if appraisal40:
             textbutton ("Продать · %d ₽ · 60 мин"%appraisal40) action Confirm("Продать машину за %d ₽?"%appraisal40,Return(appraisal40))
-        textbutton "Вернуться · 5 мин" action Return(None)
+        textbutton "Вернуться · 5 мин" action Return("leave42")
 
 label garage_loop40:
     $ appraisal40=0
@@ -361,7 +361,7 @@ label garage_loop40:
         $ quote_car40()
         if appraisal40:
             call screen dealer42
-            if _return:
+            if _return==appraisal40 and appraisal40:
                 $ sell_car40(_return)
                 call screen dealer42
             else:
