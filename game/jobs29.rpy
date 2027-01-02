@@ -159,9 +159,12 @@ init python:
         if k in regular29: effort26(20 if k=="city_diner_secretary" else 5,"job29")
         record26("%s · увольнение. На счёт +%d ₽."%(j29[k][0],paid_out))
 
-    def train29():
+    def train29(source41=False):
         global course29,lesson29
-        if course29>=11 or lesson29==day or place!="Коворкинг" or open_date20(): return
+        if source41:
+            if node41!=("city_commcenter","secretarialschool"): return
+        elif place!="Коворкинг": return
+        if course29>=11 or lesson29==day or open_date20(): return
         if course29<0:
             if not spend_any26(15000): return
             course29=0

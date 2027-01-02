@@ -189,6 +189,7 @@ screen map24():
     add Solid("#0d1722")
     text "Москва" pos (38,24) size 35 bold True
     text ("День %d   ·   %02d:%02d   ·   %s"%(day,clock//60,clock%60,place)) pos (247,36) size 20 color "#adc6d0"
+    textbutton "Санкт-Петербург" pos (675,23) action Return("qsp41") text_size 17
     textbutton "Автомобили" pos (900,23) action Return("garage40") text_size 17
     textbutton "К игре" pos (1110,23) action Return(None)
     if car40:
