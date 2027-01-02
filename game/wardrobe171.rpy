@@ -174,15 +174,15 @@ init python:
         log9 = [(d,t,why,compact_arch_vec171(row)) for d,t,why,row in log9]
         if len(log9) > 200:
             del log9[:-200]
-        # Remap legacy wardrobe9 indices if Sport(6)/Career(7)/Domina(8)/Alt(9) were worn
+        # Only ten-archetype saves use the old slot numbering.
         for c in range(min(2, len(wardrobe9))):
             ix = wardrobe9[c]
-            if ix in (6, 7):
-                wardrobe9[c] = -1
-            elif ix in (8, 9):
-                wardrobe9[c] = ix - 2
-            elif ix >= len(items9[c]):
-                wardrobe9[c] = -1
+            if was_legacy_10:
+                if ix in (6, 7):
+                    ix = -1
+                elif ix in (8, 9):
+                    ix -= 2
+            wardrobe9[c] = ix if 0 <= ix < len(items9[c]) else -1
         if filter15 >= len(marks15):
             filter15 = -1
         if persona < 0 or persona >= len(types_ru):

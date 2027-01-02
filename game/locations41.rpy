@@ -49,6 +49,7 @@ init python:
                 "Колонка 1","Колонка 2","Колонка 3","Конкретное число")
 
     def name41(pair):
+        if pair[0] in titles44: return titles44[pair[0]]
         if pair not in names41:
             extra=title42(pair)
             if extra: return extra
@@ -88,6 +89,7 @@ init python:
             return rows
         options42(add)
         options43(add)
+        options44(add)
         for a,b,out,back in walks41:
             if node41==a: add(b,name41(b),b,out)
             if node41==b: add(a,name41(a),a,back)
@@ -184,6 +186,9 @@ init python:
                 return
         if key=="continue" and exit_chance42 and exit42(): return
         note41=pending41=""
+        if str(key).startswith("p44_"):
+            perform44(key[4:],target,n,price)
+            return
         if str(key).startswith("p43_"):
             perform43(key[4:],target,n,price,value)
             return
@@ -285,7 +290,10 @@ screen routes41():
                         textbutton (row41[0]) action Return((node41,key41)) sensitive (row41[4]) xsize 558 padding (12,8) text_size 19
 
 label travel41:
-    call screen routes41
+    if node41 in carts44:
+        call screen cart_view44
+    else:
+        call screen routes41
     if _return=="leave42":
         return
     $ origin41,action41=_return
