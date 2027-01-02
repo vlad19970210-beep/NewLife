@@ -73,7 +73,12 @@ screen city():
     hbox:
         pos (36,28)
         spacing 11
-        text "День [day] · [wd]  [now]" size 20 bold True xsize 235 yalign 0.5
+        hbox:
+            xsize 235
+            spacing 6
+            yalign 0.5
+            text "День [day] · [wd]  [now]" size 16 bold True yalign 0.5
+            textbutton "Образ" action Show("active_hud") text_size 16 text_color "#91e3cc" padding (7,10)
         text "[money] ₽" size 20 color "#91e3cc" xsize 120 yalign 0.5
         textbutton "Развитие" padding (9,12) action Return("academy") text_color "#91e3cc"
         textbutton ("Люди"+(" · "+str(len(promises11)) if promises11 else "")) action Return("social") text_color "#f7cf9f" padding (9,12)

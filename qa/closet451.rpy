@@ -4,6 +4,12 @@ testcase closet451:
     click "Начать игру в Москве"
     $ cash451=funds26()
     $ worn451=tuple(wear13)
+    $ time_hud=clock
+    click "Образ"
+    $ assert tuple(renpy.get_screen("active_hud").scope["_layers"])==worn451
+    screenshot "hud_modular"
+    click "Закрыть образ"
+    $ assert clock==time_hud and tuple(wear13)==worn451 and funds26()==cash451
     click "Примерочная"
     click "Верх"
     click "Ещё →"
