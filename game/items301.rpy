@@ -56,7 +56,8 @@ init python:
     def wear_tick301(key,minutes):
         if minutes<=0 or key in ("laundry","laundry301","wash","bath_warm","sleep","dorm_sleep","stay25"): return
         limit=minutes*min(200,100+sweat)//100
-        for item in wear13[:6]:
+        wear_market46(minutes,limit)
+        for item in ([wear13[0]]+list(wear13[4:6]) if worn46 else wear13[:6]):
             if item>=0:
                 points=sum(renpy.random.randint(0,limit) for _ in range(4))//2
                 dirt301[item]=dirt301.get(item,0)+max(1,points)
@@ -139,7 +140,7 @@ screen household301():
                     if not dirt301:
                         text "Все вещи чистые." size 16
                     for garment301,level301 in sorted(dirt301.items(),key=lambda row:-row[1]):
-                        text (pieces13[garment301][0]+" · "+("пора стирать" if level301>=480 else "%d%%"%(level301*100//480))) size 16 color ("#efc388" if level301>=480 else "#bacdda")
+                        text ((garment46(-garment301) if garment301<0 else pieces13[garment301][0])+" · "+("пора стирать" if level301>=480 else "%d%%"%(level301*100//480))) size 16 color ("#efc388" if level301>=480 else "#bacdda")
             if wash_plan301("home"):
                 textbutton "Включить машину · 5 мин · порошок ×1" action Function(wash301,"home") text_size 17
             elif wash_plan301("city"):

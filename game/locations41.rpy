@@ -49,6 +49,9 @@ init python:
                 "Колонка 1","Колонка 2","Колонка 3","Конкретное число")
 
     def name41(pair):
+        if pair[0]=="city_marketwork": return "Лоток Артура"
+        if pair[0]=="city_market" and pair not in titles45:
+            return {"hello":"Ателье","ask":"Ателье","tailor":"Ателье","resize":"Выбери вещи для перешива","clo":"Одежда","sell":"Продажа вещей"}.get(pair[1],"Городской рынок")
         if pair in titles45: return titles45[pair]
         if pair[0] in titles44: return titles44[pair[0]]
         if pair not in names41:
@@ -92,6 +95,8 @@ init python:
         options43(add)
         options44(add)
         options45(add)
+        work_options46(add)
+        cloth_options46(add)
         for a,b,out,back in walks41:
             if node41==a: add(b,name41(b),b,out)
             if node41==b: add(a,name41(a),a,back)
@@ -188,6 +193,12 @@ init python:
                 return
         if key=="continue" and exit_chance42 and exit42(): return
         note41=pending41=""
+        if str(key).startswith("a46_"):
+            work_action46(key[4:],target,n,value)
+            return
+        if str(key).startswith("c46_"):
+            cloth_action46(key[4:],target,n,price)
+            return
         if str(key).startswith("p45_"):
             perform45(key,target,n,price)
             return
@@ -263,11 +274,13 @@ init python:
 
 screen routes41():
     style_prefix "edit"
-    key "game_menu" action Return("leave42")
+    if not shift46():
+        key "game_menu" action Return("leave42")
     add Solid("#0d1722")
     text "Санкт-Петербург" pos (54,32) color "#91e3cc" size 23
     text ("День %d   ·   %02d:%02d   ·   наличные %d ₽   ·   банк %d ₽"%(day,clock//60,clock%60,money,bank26)) pos (360,35) size 19
-    textbutton "К игре" pos (1100,22) action Return("leave42")
+    if not shift46():
+        textbutton "К игре" pos (1100,22) action Return("leave42")
     text name41(node41) pos (54,88) size 34 bold True
     vbox:
         pos (54,155)
@@ -303,6 +316,9 @@ label travel41:
         return
     $ origin41,action41=_return
     $ value41=None
+    if action41=="a46_price":
+        $ raw41=renpy.input("Введи стоимость",allow="0123456789",length=9)
+        $ value41=int(raw41 or "0")
     if action41 in ("p43_normal","p43_better"):
         $ raw41=renpy.input("На сколько дней ты хочешь остановиться?",allow="0123456789",length=9)
         $ value41=int(raw41 or "0")

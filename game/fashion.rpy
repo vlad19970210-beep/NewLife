@@ -18,6 +18,7 @@ init python:
         owned15=[j for j,r in enumerate(raw15) if not r[4] or j in wear13]
 
     def summary13():
+        if worn46: return garment46(worn46)
         if not use13:
             return items9[0][wardrobe9[0]][0] if wardrobe9[0]>=0 else clothing[outfit][0]
         return " + ".join(pieces13[j][0] for j in wear13[:4] if j>=0)
@@ -85,6 +86,8 @@ init python:
         activate13("Выбрано — "+pieces13[j][0].lower()+".")
 
     def activate13(msg):
+        global worn46
+        worn46=0
         global use13,memo13,outfit,cosmetic9,madeup
         if used301=="sanitary_pads" and wear13[4]!=used_slot301: clear301()
         look[5]=(5,2,2,4,0,3,5,2,1,5)[wear13[10]-126]

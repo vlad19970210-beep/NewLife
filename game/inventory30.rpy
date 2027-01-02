@@ -309,6 +309,8 @@ screen shop30(browse=False):
         pos (38,91)
         spacing 8
         textbutton "Инвентарь" action SetScreenVariable("section30","bag") selected (section30=="bag") text_size 17 padding (12,10)
+        if size46 and not open30():
+            textbutton "Одежда" action SetScreenVariable("section30","wardrobe46") text_size 17 padding (10,10)
         textbutton "Быт" action SetScreenVariable("section30","house") selected (section30=="house") text_size 17 padding (10,10)
         if place==home25():
             textbutton "Кухня" action Return("kitchen31") text_size 17 padding (10,10)
@@ -324,7 +326,9 @@ screen shop30(browse=False):
         pos (36,153)
         xysize (1208,423)
         padding (18,16)
-        if section30=="owned44":
+        if section30=="wardrobe46":
+            use wardrobe46
+        elif section30=="owned44":
             use owned_view44
         elif section30=="goods44":
             use stock_view44
