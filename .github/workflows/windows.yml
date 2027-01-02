@@ -19,6 +19,8 @@ jobs:
         run: ./qa/windows.ps1 sdk
       - name: Lint and package
         run: ./qa/windows.ps1 package
+      - name: Run sewing test in NewLife.exe
+        run: ./qa/windows.ps1 sewing
       - name: Run Arthur, tailor and resale tests in NewLife.exe
         run: ./qa/windows.ps1 arthur
       - name: Run wardrobe pagination in NewLife.exe
@@ -51,8 +53,6 @@ jobs:
         run: ./qa/windows.ps1 training
       - name: Run equipment test in NewLife.exe
         run: ./qa/windows.ps1 equipment
-      - name: Run sewing test in NewLife.exe
-        run: ./qa/windows.ps1 sewing
       - name: Run inventory regression in NewLife.exe
         run: ./qa/windows.ps1 inventory
       - name: Run kitchen regression in NewLife.exe
