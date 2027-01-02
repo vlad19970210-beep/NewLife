@@ -21,19 +21,22 @@ init python:
         auto_note40=msg
         record26(msg)
 
-    def course_reason40():
+    def course_reason40(source41=False):
         if licence40: return "Права получены"
         if years<18: return "Приём с 18 лет"
-        if place!="Коворкинг": return "Автошкола в коворкинге"
+        if source41:
+            if node41!=("city_commcenter","drivingschool"): return "Кабинет 201"
+            if lessons40>=0 and (u_weekday()>=5 or not 540<=clock<1080): return "Занятия с 09 до 18"
+        elif place!="Коворкинг": return "Автошкола в коворкинге"
         if open_date20(): return "Сначала заверши встречу"
-        if u_weekday()>=5 or not 540<=clock<1020: return "Будни · с 09:00 до 17:00"
+        if not source41 and (u_weekday()>=5 or not 540<=clock<1020): return "Будни · с 09:00 до 17:00"
         if attended40==day: return "Следующее занятие в другой будний день"
         if lessons40<0 and not can_afford26(30000): return "На курс нужно 30 000 ₽"
         return ""
 
-    def course40(expected):
+    def course40(expected,source41=False):
         global attended40,licence40,lessons40
-        if lessons40!=expected or course_reason40(): return
+        if lessons40!=expected or course_reason40(source41): return
         if lessons40<0:
             if not spend_any26(30000): return
             lessons40=0
@@ -349,6 +352,9 @@ label garage_loop40:
 
 label route_map40:
     call screen map24
+    if _return=="qsp41":
+        call travel41
+        jump daily
     if _return=="garage40":
         jump garage_loop40
     if isinstance(_return, tuple) and _return[0]=="drive40":
