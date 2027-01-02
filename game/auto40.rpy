@@ -138,7 +138,7 @@ init python:
     def services40():
         if not car40 or open_date20(): return {}
         rows={}
-        if place=="Магазин" and 480<=clock<1320:
+        if place=="Магазин":
             if cans40<5: rows["can"]=("Канистра 5 л",150,0)
             if here40() and fuel40<cars40[car40][3]:
                 rows["fill"]=("Полный бак",30*(cars40[car40][3]-fuel40),0)
@@ -328,12 +328,9 @@ screen transport40():
                             if "pour" in services40():
                                 textbutton "Залить 5 л из канистры" action Function(service40,"pour",services40()["pour"]) text_size 17
                             text "Продажа в бизнес-центре · вт–вс 09:00–18:00. Машина нужна на месте." size 17
-                            if appraisal40:
-                                textbutton ("Продать · %d ₽ · 60 мин"%appraisal40) sensitive (market40() and here40()) action Confirm("Продать машину за %d ₽?"%appraisal40,Function(sell_car40,appraisal40)) text_size 17
-                            else:
-                                textbutton "Оценить машину" sensitive (market40() and here40()) action Function(quote_car40) text_size 17
+                            textbutton "Оценить машину" sensitive (market40() and here40()) action Return("appraise42") text_size 17
                         else:
-                            text "АЗС у магазина · 08:00–22:00 · 30 ₽/л. Сервис в бизнес-центре · пн–сб 09:00–21:00." size 17
+                            text "АЗС у магазина · круглосуточно · 30 ₽/л. Сервис в бизнес-центре · пн–сб 09:00–21:00." size 17
                             text ("После аварийного ремонта максимальный ресурс снизится до %d."%max(1,maxhp40//2) if wreck40 else "Плановый ремонт доступен при ресурсе ниже 75%.") size 16 color "#efd2a8"
                             for op40,item40 in services40().items():
                                 textbutton ("%s · %d ₽ · %d мин"%item40) sensitive can_afford26(item40[1]) action (Confirm("Оплатить услугу за %d ₽?"%item40[1],Function(service40,op40,item40)) if item40[2] else Function(service40,op40,item40)) text_size 17 padding (10,4)
@@ -344,8 +341,34 @@ screen transport40():
                     textbutton (caption40+(" · здесь" if dest40==place else " · %d мин"%trip24(dest40))) sensitive (place!=dest40 and clock+trip24(dest40)<1440 and not open_date20()) action Function(route29,dest40) text_size 17
                 textbutton "Открыть карту" action Return("map40") text_size 17
 
+screen dealer42():
+    style_prefix "edit"
+    key "game_menu" action Return(None)
+    add Solid("#0d1722")
+    vbox:
+        align (0.5,0.5)
+        spacing 20
+        text "Авторынок" size 32 color "#91e3cc"
+        text auto_note40 size 21
+        if appraisal40:
+            textbutton ("Продать · %d ₽ · 60 мин"%appraisal40) action Confirm("Продать машину за %d ₽?"%appraisal40,Return(appraisal40))
+        textbutton "Вернуться · 5 мин" action Return(None)
+
 label garage_loop40:
+    $ appraisal40=0
     call screen transport40
+    if _return=="appraise42":
+        $ quote_car40()
+        if appraisal40:
+            call screen dealer42
+            if _return:
+                $ sell_car40(_return)
+                call screen dealer42
+            else:
+                $ auto_note40="Предложение снято."
+            $ appraisal40=0
+            $ effort26(5,"inventory30")
+        jump garage_loop40
     if _return=="map40":
         jump route_map40
     jump daily

@@ -30,8 +30,22 @@ testcase transport42qa:
 
 init python:
     def setup42qa():
-        global day,clock,money,bank26,hidden13,node41,bus_until42,train_until42
+        global day,clock,money,bank26,hidden13,node41,bus_until42,train_until42,until41
         day,clock,money,bank26,hidden13=1,540,10000,0,False
+        for station in stations41:
+            node41=("metro",station)
+            for clock,until41 in ((540,1),(540,2),(60,1)):
+                expected=[50,250,750,6500] if station in ("industrial","suburbs") and until41==1 and clock==540 else []
+                assert sorted(row[3] for key,row in choices41().items() if str(key).startswith("pass_"))==expected
+        clock=540
+        node41=("metro","industrial")
+        for period,price in ((1,50),(7,250),(30,750),(365,6500)):
+            until41=day
+            before=money
+            go41(node41,"pass_"+str(period))
+            assert until41==day+period and money==before-price and "machine" not in choices41()
+        until41=0
+        money=10000
         for kind,data,count in (("train",train42,20),("bus",buses42,32)):
             checked=0
             for src in data:

@@ -115,7 +115,7 @@ init python:
                     if wait<=60 or machine:
                         add("ride_"+dst,("Доехать · " if active else "Билет · ")+stations41[dst][0],
                             ("metro",dst),actual,0 if active else fare,wait<=60,shown)
-            if not active and (machine or (src=="suburbs" and available)):
+            if not active and (machine or (src in ("industrial","suburbs") and available)):
                 for days,price in ((1,50),(7,250),(30,750),(365,6500)):
                     add("pass_"+str(days),"Проездной · %d дн."%days,("metro",src),0,price)
         if node41==ind41:
