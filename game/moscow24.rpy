@@ -193,7 +193,7 @@ screen map24():
     textbutton "К игре" pos (1110,23) action Return(None)
     if car40:
         $ why40=drive_block40(places[dest])
-        textbutton (why40 or "За рулём · %d мин · 1 л"%drive_time40(places[dest])) pos (847,680) xsize 389 action Return(("drive40",places[dest])) sensitive (not why40) text_size 16 padding (9,5)
+        textbutton (why40 or ("За рулём · %d мин · 1 л"%drive_time40(places[dest])+(" · риск" if alcohol10>0 else ""))) pos (847,680) xsize 389 action Return(("drive40",places[dest])) sensitive (not why40) text_size 16 padding (9,5)
     fixed:
         pos (34,89)
         xysize (780,586)

@@ -12,14 +12,18 @@ testcase auto40qa:
     click "Автосалон"
     click "Рынок и сервис"
     $ salon40qa()
+    $ road401qa()
     click "Далее"
     click "Далее"
     screenshot "catalog40"
     click "Моя машина"
+    $ alcohol10=120
     click "Открыть карту"
     click "Бирюлёво Восточное"
     click "Магазин"
     click "За рулём"
+    if screen "patrol_choice40":
+        click "Дать взятку"
     $ arrival40qa()
     click "Карьера и банк"
     click "Автомобили"
@@ -77,14 +81,16 @@ init python:
         renpy.restart_interaction()
 
     def arrival40qa():
-        global place,parked40,wreck40
+        global place,parked40,wreck40,alcohol10
         if not trips40:
-            assert wreck40 and place==parked40=="Бизнес-центр" and fuel40==3
+            assert (wreck40 or "Инспектор" in auto_note40) and not patrol40
+            assert place==parked40=="Бизнес-центр" and fuel40==3
             # Continue the service fixture even on the rare failed start.
             place=parked40="Магазин"
             wreck40=False
         else:
             assert trips40==1 and place==parked40=="Магазин" and fuel40==2 and 397<=hp40<=399
+        alcohol10=0
         renpy.restart_interaction()
 
     def service40qa():
@@ -131,3 +137,39 @@ init python:
         assert wreck40 and car40==1 and fuel40==3 and offers40[-1]==(-1,-1)
         assert drive_block40("Магазин")
         renpy.restart_interaction()
+
+    def road401qa():
+        global alcohol10,money,licence40,hp40,wreck40,parked40,trips40,fuel40,auto_note40,note,result26
+        old=(money,licence40,hp40,wreck40,parked40,trips40,fuel40,alcohol10,auto_note40,note,result26)
+        entries=list(ledger26)
+        def draws(*values):
+            it=iter(values)
+            def roll(a,b):
+                n=next(it)
+                assert a<=n<=b
+                return n
+            return roll
+        dest="Магазин"
+        alcohol10=180
+        assert alcohol_level40()==3 and not drive_block40(dest)
+        assert not depart40(dest,draws(999,2)) and patrol40
+        money=49999
+        settle_patrol40(True)
+        assert patrol40 and money==49999
+        money=50000
+        settle_patrol40(True)
+        settle_patrol40(False)
+        assert not money and licence40 and not patrol40
+        assert not depart40(dest,draws(999,0))
+        settle_patrol40(False)
+        assert not licence40 and drive_block40(dest) and here40()
+        licence40=True
+        alcohol10=541
+        assert alcohol_level40()==10 and not depart40(dest,draws(999,10,49))
+        assert not patrol40 and wreck40 and hp40==200 and here40() and fuel40==3
+        wreck40=False
+        hp40=400
+        assert depart40(dest,draws(999,10,50,1))
+        assert parked40==dest and fuel40==2 and hp40==399
+        money,licence40,hp40,wreck40,parked40,trips40,fuel40,alcohol10,auto_note40,note,result26=old
+        ledger26[:]=entries
