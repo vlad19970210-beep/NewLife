@@ -12,6 +12,7 @@ default wreck40 = False
 default offers40 = {}
 default appraisal40 = 0
 default trips40 = 0
+default patrol40 = False
 default auto_note40 = "Начни с автошколы. Уже есть права? Выбери машину в салоне или на рынке."
 
 init python:
@@ -178,7 +179,7 @@ init python:
         if not here40(): return "Парковка · "+parked40
         if wreck40 or hp40<=0: return "Нужен ремонт"
         if not fuel40: return "Бак пуст"
-        if alcohol10: return "Сначала протрезвей"
+        if patrol40: return "Заверши разговор с инспектором"
         if open_date20(): return "Заверши встречу"
         if dest not in places or dest==place: return "Выбери другую точку"
         if clock+drive_time40(dest)>=1440: return "Слишком поздно"
@@ -187,21 +188,65 @@ init python:
     def failure40():
         return (600,200,10,1)[grade40(hp40,maxhp40)-1]
 
-    def depart40(dest):
+    def alcohol_level40():
+        return max(0,(alcohol10+59)//60)
+
+    def settle_patrol40(pay):
+        global money,licence40,patrol40,note
+        if not patrol40 or (pay and money<50000): return
+        patrol40=False
+        if pay:
+            money-=50000
+            note="Инспектор забрал 50 000 ₽ наличными. Поездка прервана, машина осталась на месте."
+        else:
+            licence40=False
+            note="Инспектор составил протокол. Права отобрали. Чтобы снова сесть за руль, пройди автошколу."
+        receipt40(note)
+
+    def depart40(dest,roll=None):
+        global patrol40
         global parked40,hp40,fuel40,wreck40,trips40,appraisal40,note
         if drive_block40(dest): return False
         appraisal40=0
-        if renpy.random.randint(0,999)<failure40():
+        if roll is None: roll=renpy.random.randint
+        if roll(0,999)<failure40():
             wreck40=True
             note="Машина не завелась. Вызови эвакуатор в бизнес-центре."
             receipt40(note)
             return False
-        hp40=max(0,hp40-renpy.random.randint(1,3))
+        # carF 129–158. Only test for a crash if the police check did not trigger.
+        level=alcohol_level40()
+        if level and roll(0,99)<level:
+            patrol40=True
+            return False
+        if level>=10 and roll(0,99)<level*5:
+            hp40//=2
+            wreck40=True
+            note="Авария. Машина разбита, ресурс уменьшился вдвое. Эвакуатор можно вызвать из бизнес-центра."
+            receipt40(note)
+            return False
+        hp40=max(0,hp40-roll(1,3))
         wreck40=hp40==0
         fuel40-=1
         parked40=dest
         trips40+=1
         return True
+
+screen patrol_choice40():
+    modal True
+    style_prefix "edit"
+    add Solid("#0d1722")
+    frame:
+        align (0.5,0.5)
+        xsize 820
+        padding (32,30)
+        vbox:
+            spacing 18
+            text "Проверка на дороге" size 28 color "#91e3cc"
+            text "Инспектор заметил признаки опьянения и остановил машину. Он предлагает решить вопрос за 50 000 ₽ наличными." size 20 xmaximum 735
+            text ("В кошельке %d ₽"%money) size 18 color "#efd2a8"
+            textbutton "Дать взятку · 50 000 ₽" sensitive (money>=50000) action Return(True) text_size 19
+            textbutton "Подписать протокол · лишиться прав" action Return(False) text_size 19
 
 screen transport40():
     style_prefix "edit"
@@ -308,6 +353,9 @@ label route_map40:
         jump garage_loop40
     if isinstance(_return, tuple) and _return[0]=="drive40":
         $ act(_return[1],True)
+        if patrol40:
+            call screen patrol_choice40
+            $ settle_patrol40(_return)
         jump daily
     if isinstance(_return, tuple):
         $ selected11=_return[1]
